@@ -2,7 +2,7 @@ import { Locale } from '@suivi/shared'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from './api'
-import { useAuth } from './auth'
+import { useOptionalAuth } from './auth'
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@/i18n'
 
 /**
@@ -12,7 +12,7 @@ import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@/i18n'
  */
 export function useLanguage() {
   const { i18n } = useTranslation()
-  const { me } = useAuth()
+  const me = useOptionalAuth()?.me ?? null
 
   const current = (SUPPORTED_LOCALES.find((l) => l === i18n.language) ?? DEFAULT_LOCALE) as Locale
 

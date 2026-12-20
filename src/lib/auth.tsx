@@ -89,6 +89,11 @@ export function useAuth(): AuthState {
   return context
 }
 
+/** Comme useAuth mais renvoie null hors d'un AuthProvider, sans lever (ex. aperçu du Landing dans la console éditeur). */
+export function useOptionalAuth(): AuthState | null {
+  return useContext(AuthContext)
+}
+
 /** Utilisateur connecté (à utiliser sous une route protégée). */
 export function useMe(): Me {
   const { me } = useAuth()
