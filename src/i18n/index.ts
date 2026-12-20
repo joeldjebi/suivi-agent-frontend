@@ -66,9 +66,12 @@ import frUsers from './locales/fr/users.json'
 import frVanSales from './locales/fr/van-sales.json'
 import frZones from './locales/fr/zones.json'
 
-/** Langues de l'interface. Le français est la langue par défaut (cf. structure CI). */
+/**
+ * Langues de l'interface. On suit la langue du navigateur ; l'anglais est le repli
+ * par défaut quand la langue détectée n'est ni le français ni l'anglais.
+ */
 export const SUPPORTED_LOCALES = Object.values(Locale) as Locale[]
-export const DEFAULT_LOCALE: Locale = Locale.Fr
+export const DEFAULT_LOCALE: Locale = Locale.En
 
 /**
  * Chaque domaine fonctionnel a son « namespace » (fichier de traduction), pour charger
@@ -190,7 +193,7 @@ void i18n
     defaultNS: 'common',
     interpolation: { escapeValue: false },
     detection: {
-      // Choix mémorisé en local ; sinon la langue du navigateur ; sinon le français.
+      // Choix mémorisé en local ; sinon la langue du navigateur ; sinon l'anglais.
       order: ['localStorage', 'navigator'],
       lookupLocalStorage: I18N_STORAGE_KEY,
       caches: ['localStorage'],
