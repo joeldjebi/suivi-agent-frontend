@@ -18,6 +18,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { PeriodPicker } from '@/components/app/period-picker'
 import { Button } from '@/components/ui/button'
@@ -53,6 +54,7 @@ const sorters: Record<SortKey, (a: LeadStats, b: LeadStats) => number> = {
 }
 
 export function TeamLeadsPage() {
+  const { t } = useTranslation('teams')
   const period = usePeriod()
   const [search, setSearch] = useState('')
   const [alertsOnly, setAlertsOnly] = useState(false)
@@ -79,10 +81,10 @@ export function TeamLeadsPage() {
     const needle = search.trim().toLowerCase()
     const list = leads
       .filter((l) => !needle || `${fullName(l)} ${l.email} ${l.groups.map((g) => g.name).join(' ')}`.toLowerCase().includes(needle))
-      .filter((l) => !alertsOnly || leadAlerts(l).length > 0)
+      .filter((l) => !alertsOnly || leadAlerts(l, t).length > 0)
       .sort(sorters[sort.key])
     return sort.desc ? list.reverse() : list
-  }, [leads, search, alertsOnly, sort])
+  }, [leads, search, alertsOnly, sort, t])
 
   // Vue d'ensemble : délai moyen pondéré par le nombre de décisions.
   const decided = leads.reduce((s, l) => s + l.requestsDecided, 0)
@@ -101,19 +103,18 @@ export function TeamLeadsPage() {
   return (
     <Page>
       <PageHeader
-        title="Chefs d’équipe"
-        description="Réactivité sur les demandes de zone, encadrement des agents et présence de chaque chef."
+        title={t('leads.title')}
+        description={t('leads.desc')}
         actions={!noGroup && <CreateAction groupsOn={settings.useGroups} onCreate={setCreating} />}
       />
       {noGroup && (
         <div className="flex flex-col gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4 sm:flex-row sm:items-center">
           <UsersRound className="size-5 shrink-0 text-primary" aria-hidden />
           <p className="flex-1 text-sm">
-            <span className="font-medium">Commencez par créer un groupe.</span> Un chef d’équipe encadre un groupe d’agents et ses zones :
-            créez le groupe, puis nommez son chef.
+            <span className="font-medium">{t('leads.noGroupTitle')}</span> {t('leads.noGroupText')}
           </p>
           <Button onClick={() => setCreating('group')}>
-            <Plus aria-hidden /> Créer un groupe
+            <Plus aria-hidden /> {t('leads.createGroup')}
           </Button>
         </div>
       )}
@@ -122,13 +123,13 @@ export function TeamLeadsPage() {
         <PeriodPicker period={period} />
         <div className="flex flex-wrap items-end gap-4">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="lead-search">Recherche</Label>
+            <Label htmlFor="lead-search">{t('leads.search')}</Label>
             <div className="relative">
               <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
               <Input
                 id="lead-search"
                 type="search"
-                placeholder="Nom, email ou groupe"
+                placeholder={t('leads.searchPlaceholder')}
                 className="w-64 pl-8"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -136,8 +137,8 @@ export function TeamLeadsPage() {
             </div>
           </div>
           <label className="flex h-9 items-center gap-2 text-sm">
-            <Switch checked={alertsOnly} onCheckedChange={setAlertsOnly} aria-label="Avec points d’attention seulement" />
-            Points d’attention seulement
+            <Switch checked={alertsOnly} onCheckedChange={setAlertsOnly} aria-label={t('leads.alertsOnlyAria')} />
+            {t('leads.alertsOnly')}
           </label>
         </div>
       </div>
@@ -148,37 +149,33 @@ export function TeamLeadsPage() {
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <Kpi
                 icon={Clock}
-                label="Délai moyen de réponse"
+                label={t('leads.kpiAvgResponse')}
                 value={formatResponse(decided ? Math.round(weighted / decided) : null)}
                 valueClass={responseTone(decided ? weighted / decided : null)}
-                hint={`${decided} demande${decided > 1 ? 's' : ''} traitée${decided > 1 ? 's' : ''}`}
+                hint={t('leads.kpiDecidedHint', { count: decided })}
               />
               <Kpi
                 icon={AlertTriangle}
-                label="Demandes sans réponse"
+                label={t('leads.kpiUnanswered')}
                 value={String(unanswered)}
                 valueClass={unanswered ? 'text-status-alert' : undefined}
-                hint="Expirées ou validées automatiquement"
+                hint={t('leads.kpiUnansweredHint')}
               />
-              <Kpi icon={Hourglass} label="En attente maintenant" value={String(pending)} hint="Demandes à traiter par les chefs" />
+              <Kpi icon={Hourglass} label={t('leads.kpiPending')} value={String(pending)} hint={t('leads.kpiPendingHint')} />
               <Kpi
                 icon={WifiOff}
-                label="Chefs absents"
+                label={t('leads.kpiAbsent')}
                 value={`${absent} / ${leads.length}`}
                 valueClass={absent ? 'text-status-paused' : undefined}
-                hint={`Sans connexion depuis ${ABSENT_DAYS} jours ou plus`}
+                hint={t('leads.kpiAbsentHint', { days: ABSENT_DAYS })}
               />
             </div>
 
             {rows.length === 0 ? (
               <EmptyState
                 icon={UserCog}
-                title={leads.length ? 'Aucun chef ne correspond' : 'Aucun chef d’équipe'}
-                description={
-                  leads.length
-                    ? 'Modifiez la recherche ou les filtres.'
-                    : 'Le chef d’équipe suit ses agents sur la carte et valide leurs demandes de zone, depuis le web ou l’application.'
-                }
+                title={leads.length ? t('leads.emptyNoMatch') : t('leads.empty')}
+                description={leads.length ? t('leads.emptyMatchDesc') : t('leads.emptyDesc')}
                 action={!leads.length && !noGroup && <CreateAction groupsOn={settings.useGroups} onCreate={setCreating} />}
               />
             ) : (
@@ -186,24 +183,24 @@ export function TeamLeadsPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <SortHead label="Chef" sortKey="name" sort={sort} onSort={toggleSort} />
-                      <TableHead>Équipe</TableHead>
-                      <SortHead label="Demandes traitées" sortKey="decided" sort={sort} onSort={toggleSort} align="right" />
-                      <SortHead label="Délai moyen" sortKey="response" sort={sort} onSort={toggleSort} align="right" />
-                      <SortHead label="Sans réponse" sortKey="unanswered" sort={sort} onSort={toggleSort} align="right" />
-                      <TableHead className="text-right" title="Formulaires rejetés, missions créées, réaffectations">
-                        Encadrement
+                      <SortHead label={t('leads.colLead')} sortKey="name" sort={sort} onSort={toggleSort} />
+                      <TableHead>{t('leads.colTeam')}</TableHead>
+                      <SortHead label={t('leads.colDecided')} sortKey="decided" sort={sort} onSort={toggleSort} align="right" />
+                      <SortHead label={t('leads.colAvgDelay')} sortKey="response" sort={sort} onSort={toggleSort} align="right" />
+                      <SortHead label={t('leads.colUnanswered')} sortKey="unanswered" sort={sort} onSort={toggleSort} align="right" />
+                      <TableHead className="text-right" title={t('leads.colSupervisionTitle')}>
+                        {t('leads.colSupervision')}
                       </TableHead>
-                      <SortHead label="Dernière connexion" sortKey="lastLogin" sort={sort} onSort={toggleSort} />
-                      <TableHead>Points d’attention</TableHead>
+                      <SortHead label={t('leads.colLastLogin')} sortKey="lastLogin" sort={sort} onSort={toggleSort} />
+                      <TableHead>{t('leads.colAlerts')}</TableHead>
                       <TableHead>
-                        <span className="sr-only">Actions</span>
+                        <span className="sr-only">{t('leads.colActions')}</span>
                       </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {rows.map((l) => {
-                      const alerts = leadAlerts(l)
+                      const alerts = leadAlerts(l, t)
                       const absentDays = daysSince(l.lastLoginAt)
                       return (
                         <TableRow key={l.id} className="relative">
@@ -229,8 +226,7 @@ export function TeamLeadsPage() {
                               ))}
                             </div>
                             <div className="mt-0.5 text-xs text-muted-foreground">
-                              {l.agents} agent{l.agents > 1 ? 's' : ''} · {l.teamActiveAgents} actif
-                              {l.teamActiveAgents > 1 ? 's' : ''}
+                              {t('leads.teamAgents', { count: l.agents })} · {t('leads.teamActive', { count: l.teamActiveAgents })}
                             </div>
                           </TableCell>
                           <TableCell className="text-right tabular-nums">
@@ -238,8 +234,7 @@ export function TeamLeadsPage() {
                             <span className="text-muted-foreground"> / {l.requestsReceived}</span>
                             {l.requestsRejected > 0 && (
                               <div className="text-xs text-muted-foreground">
-                                {l.requestsRejected} refusée
-                                {l.requestsRejected > 1 ? 's' : ''}
+                                {t('leads.requestsRejected', { count: l.requestsRejected })}
                               </div>
                             )}
                           </TableCell>
@@ -250,25 +245,19 @@ export function TeamLeadsPage() {
                             {l.requestsUnanswered}
                           </TableCell>
                           <TableCell className="text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums">
-                            <div>
-                              {l.formsRejected} rejet{l.formsRejected > 1 ? 's' : ''}
-                            </div>
-                            <div>
-                              {l.missionsCreated} miss. · {l.reassignments} réaff.
-                            </div>
+                            <div>{t('leads.formsRejected', { count: l.formsRejected })}</div>
+                            <div>{t('leads.missReassign', { miss: l.missionsCreated, reass: l.reassignments })}</div>
                           </TableCell>
                           <TableCell className="whitespace-nowrap">
                             <div className={cn(absentDays === null || absentDays >= ABSENT_DAYS ? 'text-status-paused' : undefined)}>
-                              {l.lastLoginAt ? formatRelative(l.lastLoginAt) : 'Jamais'}
+                              {l.lastLoginAt ? formatRelative(l.lastLoginAt) : t('leads.neverLogin')}
                             </div>
-                            <div className="text-xs text-muted-foreground">
-                              {l.loginDays} jour{l.loginDays > 1 ? 's' : ''} connecté{l.loginDays > 1 ? 's' : ''}
-                            </div>
+                            <div className="text-xs text-muted-foreground">{t('leads.loginDays', { count: l.loginDays })}</div>
                           </TableCell>
                           <TableCell>
                             {alerts.length === 0 ? (
                               <span className="inline-flex items-center gap-1 text-xs text-status-active">
-                                <ShieldCheck className="size-3.5" aria-hidden /> RAS
+                                <ShieldCheck className="size-3.5" aria-hidden /> {t('leads.ras')}
                               </span>
                             ) : (
                               <ul className="flex max-w-44 flex-col gap-0.5 text-xs text-status-alert">
@@ -365,15 +354,16 @@ function SortHead({
 
 /** Groupes désactivés : on les active ; sinon : nouveau chef (sans groupe, le bandeau propose d'en créer un). */
 function CreateAction({ groupsOn, onCreate }: { groupsOn: boolean; onCreate: (what: 'lead' | 'group') => void }) {
+  const { t } = useTranslation('teams')
   if (!groupsOn)
     return (
       <Button variant="outline" nativeButton={false} render={<Link to="/settings" />}>
-        <Settings aria-hidden /> Activer les groupes
+        <Settings aria-hidden /> {t('leads.enableGroups')}
       </Button>
     )
   return (
     <Button onClick={() => onCreate('lead')}>
-      <Plus aria-hidden /> Nouveau chef d’équipe
+      <Plus aria-hidden /> {t('leads.newLead')}
     </Button>
   )
 }

@@ -1,0 +1,263 @@
+{
+  "status": {
+    "new": "Nouveau",
+    "prospect": "Prospect",
+    "active": "Client actif",
+    "inactive": "Inactif",
+    "closed": "Fermé"
+  },
+  "g": {
+    "all": "Tous",
+    "edit": "Modifier",
+    "reject": "Rejeter",
+    "transfer": "Transférer",
+    "choose": "Choisir",
+    "outOfZone": "Hors zone",
+    "toLocate": "À localiser",
+    "overdue": "En retard",
+    "noneMatch": "Aucun point de vente ne correspond.",
+    "filterByStatus": "Filtrer par statut",
+    "searchLabel": "Rechercher un point de vente",
+    "atMeters": "à {{distance}} m",
+    "noAgent": "Sans responsable",
+    "agentFallback": "Agent"
+  },
+  "field": {
+    "yes": "Oui",
+    "no": "Non",
+    "manager": "Gérant",
+    "phone": "Téléphone",
+    "landmark": "Repère",
+    "added": "Ajouté",
+    "status": "Statut"
+  },
+  "visit": {
+    "never": "Jamais visité",
+    "today": "Visité aujourd’hui",
+    "daysAgo": "Visité il y a {{days}} j"
+  },
+  "toast": {
+    "frequencySaved": "Fréquence de visite enregistrée",
+    "commentAdded": "Commentaire ajouté",
+    "statusChanged": "Statut : {{status}}",
+    "merged": "Fiches fusionnées",
+    "removed": "Point de vente supprimé",
+    "visitRejected": "Visite rejetée",
+    "nothingToChange": "Rien à changer : déjà suivi par cet agent",
+    "transferred_one": "{{count}} point de vente transféré",
+    "transferred_other": "{{count}} points de vente transférés",
+    "updated": "Point de vente mis à jour",
+    "added": "Point de vente ajouté",
+    "sheetSaved": "Fiche enregistrée",
+    "visitFormsSaved": "Formulaires de visite enregistrés"
+  },
+  "freq": {
+    "sectionAria": "Visites",
+    "notTracked": "Fréquence de visite non suivie.",
+    "overdue_one": "En retard de {{count}} jour : visite attendue le {{date}}",
+    "overdue_other": "En retard de {{count}} jours : visite attendue le {{date}}",
+    "nextBefore": "Prochaine visite avant le {{date}}",
+    "visit": "Visiter",
+    "frequencyAria": "Fréquence de visite",
+    "defaultDays": "Par défaut ({{days}} j)",
+    "defaultUntracked": "Par défaut (non suivi)",
+    "everyDays": "Tous les {{days}} jours",
+    "likeOrgDays": "Comme la structure (tous les {{days}} j)",
+    "likeOrgUntracked": "Comme la structure (non suivi)"
+  },
+  "picker": {
+    "chooseZonesFirst": "Choisissez d’abord les zones.",
+    "searchPlaceholder": "Nom, gérant, repère",
+    "selectedCount_one": "{{count}} sélectionné",
+    "selectedCount_other": "{{count}} sélectionnés",
+    "deselectShown": "Désélectionner l’affichage",
+    "selectAllShown": "Tout sélectionner ({{count}})",
+    "noneInZones": "Aucun point de vente dans ces zones.",
+    "truncated": "Seuls les 200 premiers points de vente de chaque zone sont proposés : utilisez la recherche.",
+    "outsideZones_one": "{{count}} point de vente choisi hors des zones affichées.",
+    "outsideZones_other": "{{count}} points de vente choisis hors des zones affichées."
+  },
+  "place": {
+    "moveTo": "Cliquez sur la nouvelle position de",
+    "clickSpot": "Cliquez à l’endroit du point de vente"
+  },
+  "page": {
+    "title": "Points de vente",
+    "count_one": "{{count}} point de vente",
+    "count_other": "{{count}} points de vente",
+    "add": "Ajouter",
+    "cancel": "Annuler",
+    "moreActions": "Plus d’actions"
+  },
+  "menu": {
+    "import": "Importer une liste…",
+    "fields": "Champs de la fiche…",
+    "visitForms": "Formulaires de visite…"
+  },
+  "filter": {
+    "searchPlaceholder": "Nom, gérant, téléphone, repère",
+    "zone": "Zone",
+    "allZones": "Toutes les zones",
+    "zoneFallback": "Zone",
+    "agent": "Agent responsable",
+    "allAgents": "Tous les agents",
+    "transferAll": "Tout transférer",
+    "exportDescription": "Points de vente affichés (filtres compris)"
+  },
+  "empty": {
+    "title": "Aucun point de vente",
+    "desc": "Vos agents les ajoutent sur place depuis l’app. Vous pouvez aussi cliquer sur « Ajouter » puis sur la carte, ou importer une liste."
+  },
+  "legend": {
+    "statusColor": "Statut (couleur)",
+    "marker": "Repère",
+    "overdue": "En retard de visite",
+    "category": "Type de commerce (icône)"
+  },
+  "category": {
+    "shop": "Boutique",
+    "minimarket": "Supérette",
+    "kiosk": "Kiosque",
+    "pharmacy": "Pharmacie",
+    "bar": "Maquis / Bar",
+    "restaurant": "Restaurant",
+    "wholesaler": "Grossiste",
+    "gasStation": "Station-service",
+    "marketStall": "Étal de marché"
+  },
+  "hint": {
+    "visitForms": "Vos agents ne peuvent pas encore visiter un point de vente sans mission : choisissez les formulaires de visite.",
+    "choose": "Choisir"
+  },
+  "sheet": {
+    "titleFallback": "Point de vente",
+    "zone": "Zone {{name}}",
+    "since": "depuis {{time}}",
+    "toLocateNote": "À localiser : le premier agent sur place enregistre sa position.",
+    "actions": "Actions",
+    "place": "Placer sur la carte",
+    "move": "Déplacer sur la carte",
+    "merge": "Fusionner avec un doublon…",
+    "delete": "Supprimer…",
+    "addedBy": "par {{name}}",
+    "photoAria": "Photo : {{name}}",
+    "visits": "Visites",
+    "freeVisit": "Visite libre",
+    "rejectedSuffix": "rejetée",
+    "history": "Historique",
+    "historyAdded": "Ajouté · {{status}}",
+    "note": "Note",
+    "becomes": "devient"
+  },
+  "statusForm": {
+    "title": "Changer le statut",
+    "statusAria": "Statut",
+    "commentPlaceholder": "Commentaire (facultatif) : première commande passée, fermé pour travaux…",
+    "commentAria": "Commentaire"
+  },
+  "merge": {
+    "title": "Fusionner « {{name}} »",
+    "desc": "Choisissez la fiche à conserver : elle reprend l’historique, les photos et les informations qui lui manquent. « {{name}} » est ensuite supprimée.",
+    "searchPlaceholder": "Nom, gérant, téléphone",
+    "searchLabel": "Rechercher la fiche à conserver",
+    "noMatch": "Aucune autre fiche ne correspond.",
+    "confirm": "Fusionner dans « {{name}} »",
+    "confirmPlaceholder": "…"
+  },
+  "remove": {
+    "title": "Supprimer « {{name}} » ?",
+    "desc": "La fiche, son historique et ses photos sont supprimés définitivement. Pour un commerce qui a cessé son activité, préférez le statut « Fermé ».",
+    "confirm": "Supprimer définitivement"
+  },
+  "rejectVisit": {
+    "title": "Rejeter la visite ?",
+    "desc": "Elle ne comptera plus : dernière visite, retards, relevés et tableau de bord. L’agent est prévenu du motif.",
+    "reasonPlaceholder": "Motif (ex. : photo floue)",
+    "reasonAria": "Motif du rejet"
+  },
+  "transfer": {
+    "allOf_one": "le {{count}} point de vente de {{name}}",
+    "allOf_other": "les {{count}} points de vente de {{name}}",
+    "title": "Transférer {{what}}",
+    "desc": "Le nouvel agent responsable les retrouve dans son app ; l’ancien ne les voit plus (sauf mission de visites). Le changement est noté dans l’historique de chaque fiche.",
+    "newAgent": "Nouveau responsable",
+    "chooseAgent": "Choisir un agent",
+    "noAgentZone": "Sans responsable (agents de la zone)",
+    "reasonLabel": "Motif (facultatif)",
+    "reasonPlaceholder": "Ex. : réorganisation des tournées, départ en congé",
+    "reasonHint": "Envoyé aux agents concernés et conservé dans l’historique."
+  },
+  "agent": {
+    "title": "Agent responsable",
+    "noneVisible": "Sans responsable : visible des agents de la zone",
+    "historyAria": "Historique des responsables",
+    "then": "puis",
+    "by": "par {{name}}"
+  },
+  "form": {
+    "errName": "Donnez un nom au point de vente.",
+    "errRequired": "Le champ « {{label}} » est obligatoire.",
+    "editTitle": "Modifier le point de vente",
+    "newTitle": "Nouveau point de vente",
+    "newPosition": "Nouvelle position choisie sur la carte",
+    "position": "Position choisie sur la carte",
+    "appNote": "Les agents ajoutent aussi les points de vente depuis l’app, sur place.",
+    "dupTitle": "Un point de vente semblable existe déjà tout près",
+    "dupSame": "C’est le même : annuler",
+    "dupOther": "C’est un autre commerce : ajouter",
+    "name": "Nom",
+    "namePlaceholder": "Ex. : Boutique Awa",
+    "category": "Type de commerce",
+    "categoryPlaceholder": "Boutique, Kiosque…",
+    "landmarkPlaceholder": "Ex. : en face de la pharmacie du marché",
+    "comment": "Commentaire (facultatif)",
+    "sheet": "Fiche",
+    "photoNote": "Photo prise sur place depuis l’app mobile."
+  },
+  "fields": {
+    "title": "Fiche du point de vente",
+    "desc": "Le nom, le type, le gérant, le téléphone, le repère, la photo et la position sont toujours demandés. Ajoutez ici ce que votre structure veut savoir en plus : surface, possède un frigo, jour de marché…",
+    "extraTitle": "Champs en plus",
+    "empty": "Aucun champ en plus : la fiche se limite aux informations de base."
+  },
+  "import": {
+    "title": "Importer des points de vente",
+    "desc": "Une ligne par point de vente. La position (latitude, longitude) est facultative : sans elle, le point de vente est « à localiser » et le premier agent sur place l’enregistre.",
+    "noun": {
+      "one": "point de vente",
+      "many": "points de vente",
+      "added": "ajouté",
+      "addedMany": "ajoutés"
+    },
+    "hint": "Colonnes reconnues : Nom, Type, Gérant, Téléphone, Repère, Latitude, Longitude, Statut et les champs de la fiche."
+  },
+  "visitForms": {
+    "title": "Formulaires de visite",
+    "desc": "Les formulaires que l’agent peut remplir en visitant un point de vente, sans mission. Ce sont les mêmes que ceux des missions : créez-les ou modifiez-les dans Missions → Formulaires.",
+    "none": "Aucun formulaire.",
+    "create": "Créer un formulaire",
+    "fieldCount_one": "{{count}} champ",
+    "fieldCount_other": "{{count}} champs",
+    "perProduct": "relevé par produit",
+    "warning": "Sans formulaire, les agents ne peuvent visiter un point de vente qu’à travers une mission."
+  },
+  "visitDetail": {
+    "title": "Visite · {{name}}",
+    "titleFallback": "Visite",
+    "atMetersFull": "à {{distance}} m du point de vente",
+    "rejected": "Visite rejetée",
+    "rejectedReason": "Visite rejetée : {{reason}}",
+    "answers": "Réponses",
+    "readings": "Produits relevés",
+    "competitor": "concurrent",
+    "outOfStock": "Rupture",
+    "stock": "Stock {{qty}}",
+    "sold": "Vendu {{qty}}",
+    "present": "Présent",
+    "photos": "Photos",
+    "noPhotos": "Aucune photo pour cette visite.",
+    "shelfScore": "Rayon : {{score}} / 100",
+    "analyze": "Analyser avec l’IA",
+    "shelfAnalysis": "Analyse des rayons par l’IA"
+  }
+}

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { ExportButton } from '@/components/app/export-button'
 import { Page, PageHeader, QueryState } from '@/components/app/page'
 import { StatusPill } from '@/components/app/status'
@@ -26,7 +27,6 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
-import { ALERT_META } from '@/lib/alerts'
 import { api } from '@/lib/api'
 import { useMe } from '@/lib/auth'
 import { formatDate, formatPhone, formatTime, formatWorkday, fullName } from '@/lib/format'
@@ -44,14 +44,15 @@ function hours(minutes: number) {
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 const STATUS: Record<DailyReportAgent['status'], [string, 'ended' | 'active' | 'paused' | 'alert', typeof Clock]> = {
-  not_started: ['Pas de journée', 'ended', CircleDashed],
-  working: ['En cours', 'active', Clock],
-  ended: ['Terminée', 'ended', CheckCircle2],
-  auto: ['Non clôturée', 'paused', MoonStar],
+  not_started: ['statusNotStarted', 'ended', CircleDashed],
+  working: ['statusWorking', 'active', Clock],
+  ended: ['statusEnded', 'ended', CheckCircle2],
+  auto: ['statusAuto', 'paused', MoonStar],
 }
 
 /** Bilan d'une journée : l'équipe du chef, ou toute la structure pour l'administrateur. */
 export function ReportPage() {
+  const { t } = useTranslation('report')
   const { settings, user } = useMe()
   const groups = useGroups()
   const [today] = useState(() => iso(new Date()))
@@ -77,47 +78,45 @@ export function ReportPage() {
   return (
     <Page>
       <PageHeader
-        title="Bilan du jour"
+        title={t('title')}
         description={
-          settings.dailyReportTime
-            ? `Envoyé aussi aux responsables chaque jour à ${settings.dailyReportTime}.`
-            : 'Qui a travaillé, combien de temps, et ce qui demande votre attention.'
+          settings.dailyReportTime ? t('descScheduled', { time: settings.dailyReportTime }) : t('descDefault')
         }
         actions={
           <>
             <ExportButton
               path="/exports/days"
               params={{ from: date, to: date, groupId: groupId === ALL ? undefined : groupId }}
-              description={`Journées du ${formatDate(date)}`}
+              description={t('exportDesc', { date: formatDate(date) })}
             />
             <Button onClick={() => setMessaging(true)}>
-              <Megaphone aria-hidden /> Message à l’équipe
+              <Megaphone aria-hidden /> {t('btnMessage')}
             </Button>
           </>
         }
       />
       <div className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-3">
         <div className="flex items-end gap-1">
-          <Button variant="outline" size="icon" aria-label="Jour précédent" onClick={() => shift(-1)}>
+          <Button variant="outline" size="icon" aria-label={t('prevDay')} onClick={() => shift(-1)}>
             <ChevronLeft aria-hidden />
           </Button>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="report-date">Jour</Label>
+            <Label htmlFor="report-date">{t('dayLabel')}</Label>
             <Input id="report-date" type="date" max={today} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
           </div>
-          <Button variant="outline" size="icon" aria-label="Jour suivant" disabled={date >= today} onClick={() => shift(1)}>
+          <Button variant="outline" size="icon" aria-label={t('nextDay')} disabled={date >= today} onClick={() => shift(1)}>
             <ChevronRight aria-hidden />
           </Button>
         </div>
         {user.role === Role.Admin && (groups.data?.length ?? 0) > 0 && (
           <div className="flex w-56 flex-col gap-1.5">
-            <Label>Groupe</Label>
+            <Label>{t('filterGroup')}</Label>
             <Select value={groupId} onValueChange={(v) => setGroupId(v ?? ALL)}>
-              <SelectTrigger className="w-full" aria-label="Groupe">
-                <SelectValue>{(v: string) => (v === ALL ? 'Toute la structure' : groups.data?.find((g) => g.id === v)?.name)}</SelectValue>
+              <SelectTrigger className="w-full" aria-label={t('filterGroup')}>
+                <SelectValue>{(v: string) => (v === ALL ? t('allStructure') : groups.data?.find((g) => g.id === v)?.name)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={ALL}>Toute la structure</SelectItem>
+                <SelectItem value={ALL}>{t('allStructure')}</SelectItem>
                 {groups.data?.map((g) => (
                   <SelectItem key={g.id} value={g.id}>
                     {g.name}
@@ -132,22 +131,22 @@ export function ReportPage() {
       <QueryState query={query}>
         {r && (
           <>
-            <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-label="Résumé">
+            <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5" aria-label={t('summaryAria')}>
               {(
                 [
                   [
                     `${r.summary.worked} / ${r.summary.agents}`,
-                    date === today ? 'agents en journée ou partis' : 'agents ont travaillé',
+                    date === today ? t('statWorkedToday') : t('statWorkedPast'),
                     null,
                   ],
-                  [hours(r.summary.workedMinutes), 'temps travaillé', null],
+                  [hours(r.summary.workedMinutes), t('statTimeWorked'), null],
                   [
                     String(r.summary.formsAccepted),
-                    r.summary.formsRejected ? `formulaires · ${r.summary.formsRejected} rejeté(s)` : 'formulaires',
+                    r.summary.formsRejected ? t('statFormsRejected', { count: r.summary.formsRejected }) : t('statForms'),
                     null,
                   ],
-                  [String(r.summary.alerts), 'alertes', r.summary.alerts ? 'text-status-alert' : null],
-                  [String(r.summary.zoneExits), 'sorties de zone', r.summary.zoneExits ? 'text-status-paused' : null],
+                  [String(r.summary.alerts), t('statAlerts'), r.summary.alerts ? 'text-status-alert' : null],
+                  [String(r.summary.zoneExits), t('statZoneExits'), r.summary.zoneExits ? 'text-status-paused' : null],
                 ] as const
               ).map(([value, label, tone]) => (
                 <div key={label} className="flex flex-col rounded-lg border bg-card p-4">
@@ -159,9 +158,12 @@ export function ReportPage() {
             {(r.summary.late > 0 || r.summary.autoClosed > 0 || absent.length > 0) && (
               <p className="text-sm text-muted-foreground">
                 {[
-                  absent.length && `${absent.length} ${date === today ? 'pas encore démarré(s)' : 'absent(s)'}`,
-                  r.summary.late && `${r.summary.late} en retard`,
-                  r.summary.autoClosed && `${r.summary.autoClosed} journée(s) non clôturée(s)`,
+                  absent.length &&
+                    (date === today
+                      ? t('sublineAbsentToday', { count: absent.length })
+                      : t('sublineAbsentPast', { count: absent.length })),
+                  r.summary.late && t('sublineLate', { count: r.summary.late }),
+                  r.summary.autoClosed && t('sublineAutoClosed', { count: r.summary.autoClosed }),
                 ]
                   .filter(Boolean)
                   .join(' · ')}
@@ -171,19 +173,19 @@ export function ReportPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Agent</TableHead>
-                    <TableHead>Statut</TableHead>
-                    <TableHead>Zone</TableHead>
-                    <TableHead>Horaires</TableHead>
-                    <TableHead className="text-right">Travaillé</TableHead>
-                    <TableHead className="text-right">Formulaires</TableHead>
-                    <TableHead>À noter</TableHead>
-                    <TableHead className="sr-only">Contacter</TableHead>
+                    <TableHead>{t('colAgent')}</TableHead>
+                    <TableHead>{t('colStatus')}</TableHead>
+                    <TableHead>{t('colZone')}</TableHead>
+                    <TableHead>{t('colSchedule')}</TableHead>
+                    <TableHead className="text-right">{t('colWorked')}</TableHead>
+                    <TableHead className="text-right">{t('colForms')}</TableHead>
+                    <TableHead>{t('colNotes')}</TableHead>
+                    <TableHead className="sr-only">{t('colContact')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {[...absent, ...worked].map((a) => {
-                    const [label, tone, icon] = STATUS[a.status]
+                    const [labelKey, tone, icon] = STATUS[a.status]
                     return (
                       <TableRow key={a.id}>
                         <TableCell className="font-medium">
@@ -191,39 +193,44 @@ export function ReportPage() {
                           {a.group && <span className="block text-xs font-normal text-muted-foreground">{a.group}</span>}
                         </TableCell>
                         <TableCell>
-                          <StatusPill tone={tone} icon={icon} label={label} />
+                          <StatusPill tone={tone} icon={icon} label={t(labelKey)} />
                         </TableCell>
                         <TableCell>{a.zone ?? '—'}</TableCell>
                         <TableCell className="tabular-nums">
                           {a.startedAt
-                            ? `${formatTime(a.startedAt, settings.timezone)} → ${a.endedAt ? formatTime(a.endedAt, settings.timezone) : 'en cours'}`
+                            ? `${formatTime(a.startedAt, settings.timezone)} → ${a.endedAt ? formatTime(a.endedAt, settings.timezone) : t('scheduleOngoing')}`
                             : '—'}
                         </TableCell>
                         <TableCell className="text-right tabular-nums">
                           {a.startedAt ? hours(a.workedMinutes) : '—'}
                           {a.startedAt && a.targetMinutes ? (
                             <span className="block text-xs text-muted-foreground">
-                              {Math.round((a.workedMinutes / a.targetMinutes) * 100)} % de {formatWorkday(a.targetMinutes)}
+                              {t('workedPercent', {
+                                percent: Math.round((a.workedMinutes / a.targetMinutes) * 100),
+                                target: formatWorkday(a.targetMinutes),
+                              })}
                             </span>
                           ) : null}
                         </TableCell>
                         <TableCell className="text-right tabular-nums">
                           {a.formsAccepted}
-                          {a.formsRejected > 0 && <span className="text-xs text-muted-foreground"> (+{a.formsRejected} rejeté)</span>}
+                          {a.formsRejected > 0 && (
+                            <span className="text-xs text-muted-foreground">{t('formsRejectedInline', { count: a.formsRejected })}</span>
+                          )}
                         </TableCell>
                         <TableCell>
                           <div className="flex flex-wrap gap-1 text-xs">
-                            {a.late && <span className="rounded-full bg-status-paused/10 px-2 text-status-paused">En retard</span>}
+                            {a.late && <span className="rounded-full bg-status-paused/10 px-2 text-status-paused">{t('noteLate')}</span>}
                             {a.zoneExits > 0 && (
                               <span className="rounded-full bg-status-paused/10 px-2 text-status-paused">
-                                {a.zoneExits} sortie(s) · {a.outsideMinutes} min
+                                {t('noteZoneExits', { count: a.zoneExits, minutes: a.outsideMinutes })}
                               </span>
                             )}
                             {a.alerts
-                              .filter((t) => t !== AlertType.LateStart)
-                              .map((t) => (
-                                <span key={t} className="rounded-full bg-status-alert/10 px-2 text-status-alert">
-                                  {ALERT_META[t as AlertType]?.label ?? t}
+                              .filter((at) => at !== AlertType.LateStart)
+                              .map((at) => (
+                                <span key={at} className="rounded-full bg-status-alert/10 px-2 text-status-alert">
+                                  {t(`live:type.${at}.label`)}
                                 </span>
                               ))}
                           </div>
@@ -234,7 +241,7 @@ export function ReportPage() {
                               <Button
                                 variant="ghost"
                                 size="icon-sm"
-                                aria-label={`Appeler ${fullName(a)} (${formatPhone(a.phone)})`}
+                                aria-label={t('callAria', { name: fullName(a), phone: formatPhone(a.phone) })}
                                 nativeButton={false}
                                 render={<a href={`tel:${a.phone}`} />}
                               >
@@ -243,7 +250,7 @@ export function ReportPage() {
                               <Button
                                 variant="ghost"
                                 size="icon-sm"
-                                aria-label={`WhatsApp ${fullName(a)}`}
+                                aria-label={t('whatsappAria', { name: fullName(a) })}
                                 nativeButton={false}
                                 render={
                                   <a href={`https://wa.me/${a.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer noopener" />
@@ -269,6 +276,7 @@ export function ReportPage() {
 }
 
 function MessageDialog({ open, onOpenChange, agents }: { open: boolean; onOpenChange: (o: boolean) => void; agents: DailyReportAgent[] }) {
+  const { t } = useTranslation('report')
   const [body, setBody] = useState('')
   const [everyone, setEveryone] = useState(true)
   const [chosen, setChosen] = useState<Set<string>>(new Set())
@@ -277,7 +285,7 @@ function MessageDialog({ open, onOpenChange, agents }: { open: boolean; onOpenCh
     {
       invalidate: [['team-messages']],
       onSuccess: (res) => {
-        toast.success(`Message envoyé à ${res.data.recipients} agent${res.data.recipients > 1 ? 's' : ''}`)
+        toast.success(t('msgSent', { count: res.data.recipients }))
         setBody('')
         onOpenChange(false)
       },
@@ -288,23 +296,23 @@ function MessageDialog({ open, onOpenChange, agents }: { open: boolean; onOpenCh
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Message à l’équipe</DialogTitle>
-          <DialogDescription>Chaque agent le reçoit en notification dans l’application.</DialogDescription>
+          <DialogTitle>{t('msgTitle')}</DialogTitle>
+          <DialogDescription>{t('msgDesc')}</DialogDescription>
         </DialogHeader>
         <Field>
-          <FieldLabel htmlFor="team-message">Message</FieldLabel>
+          <FieldLabel htmlFor="team-message">{t('msgLabel')}</FieldLabel>
           <Textarea
             id="team-message"
             rows={4}
             maxLength={500}
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            placeholder="Ex. Réunion à 17 h au bureau du Plateau."
+            placeholder={t('msgPlaceholder')}
           />
         </Field>
         <div className="flex flex-col gap-2">
           <label className="flex items-center gap-2 text-sm">
-            <Checkbox checked={everyone} onCheckedChange={(v) => setEveryone(!!v)} /> Toute l’équipe ({agents.length} agents)
+            <Checkbox checked={everyone} onCheckedChange={(v) => setEveryone(!!v)} /> {t('msgEveryone', { count: agents.length })}
           </label>
           {!everyone && (
             <div className="grid max-h-56 gap-1.5 overflow-y-auto rounded-md border p-2 sm:grid-cols-2">
@@ -327,11 +335,11 @@ function MessageDialog({ open, onOpenChange, agents }: { open: boolean; onOpenCh
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Annuler
+            {t('cancel')}
           </Button>
           <Button disabled={!ready || send.isPending} onClick={() => send.mutate(undefined)}>
             {send.isPending && <Loader2 className="animate-spin" aria-hidden />}
-            Envoyer
+            {t('send')}
           </Button>
         </DialogFooter>
       </DialogContent>

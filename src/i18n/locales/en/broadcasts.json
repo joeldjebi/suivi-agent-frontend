@@ -1,0 +1,193 @@
+{
+  "page": {
+    "title": "Team notifications",
+    "description": "Reach your agents and team leads on their phone, even when the app is closed."
+  },
+  "target": {
+    "all": {
+      "label": "Everyone",
+      "hint": "Agents and team leads"
+    },
+    "agents": {
+      "label": "Agents",
+      "hint": "All active agents"
+    },
+    "leads": {
+      "label": "Team leads",
+      "hint": "All active leads"
+    },
+    "users": {
+      "label": "Selected people",
+      "hint": "One or more agents or leads"
+    },
+    "zones": {
+      "label": "By zone",
+      "hint": "The agents of these zones"
+    },
+    "missions": {
+      "label": "By mission",
+      "hint": "The agents of these missions"
+    }
+  },
+  "summary": {
+    "people_one": "{{count}} selected person",
+    "people_other": "{{count}} selected people",
+    "zones_one": "{{count}} zone",
+    "zones_other": "{{count}} zones",
+    "missions_one": "{{count}} mission",
+    "missions_other": "{{count}} missions",
+    "leadsSuffix": ", leads included"
+  },
+  "compose": {
+    "title": "New notification",
+    "description": "Choose the recipients, then write a short, clear message.",
+    "recipients": "Recipients",
+    "includeLeads": "Include team leads",
+    "includeLeadsHint": "The leads of the relevant groups also receive the notification.",
+    "zonesNote": "Agents of the groups linked to these zones, and agents who worked there in the last 30 days.",
+    "missionsNote": "Assigned agent or group; for an open mission, the agents of its zones.",
+    "titleLabel": "Title",
+    "titlePlaceholder": "E.g. Team meeting tomorrow",
+    "titleRequired": "Title required",
+    "bodyLabel": "Message",
+    "bodyPlaceholder": "E.g. Meet at 8 a.m. at head office in your uniforms.",
+    "bodyRequired": "Message required",
+    "bodyHint": "The phone shows the first lines; the full message is in the app.",
+    "selectAtLeastOne": "Select at least one item.",
+    "noMatch": "No one matches these recipients.",
+    "recipientCount_one": "{{count}} recipient",
+    "recipientCount_other": "{{count}} recipients",
+    "send": "Send",
+    "titleEnLabel": "Title (English)",
+    "bodyEnLabel": "Message (English)",
+    "enPlaceholder": "English translation (optional)",
+    "enHint": "English-language agents see this version; otherwise, French."
+  },
+  "phone": {
+    "preview": "Phone preview",
+    "now": "now",
+    "titlePlaceholder": "Notification title",
+    "bodyPlaceholder": "Your message will appear here."
+  },
+  "reach": {
+    "title": "Recipients",
+    "agents_one": "{{count}} agent",
+    "agents_other": "{{count}} agents",
+    "leads_one": "{{count}} lead",
+    "leads_other": "{{count}} leads",
+    "enabled": "Notifications enabled",
+    "someUnreachable": "The others will see it in the app's notification list.",
+    "allReachable": "Everyone will receive it on their phone.",
+    "progressAria": "Share of recipients reachable on their phone",
+    "more_one": "and {{count}} other",
+    "more_other": "and {{count}} others"
+  },
+  "confirm": {
+    "title_one": "Send to {{count}} person?",
+    "title_other": "Send to {{count}} people?",
+    "description": "{{summary}}. The notification cannot be recalled once sent."
+  },
+  "picker": {
+    "selected_one": "{{count}} selected",
+    "selected_other": "{{count}} selected",
+    "clearAll": "Clear all",
+    "selectAll": "Select all",
+    "noResults": "No results.",
+    "peoplePlaceholder": "Search for an agent or a lead",
+    "peopleEmpty": "No active agent or lead.",
+    "zonesPlaceholder": "Search for a zone",
+    "zonesEmpty": "No active zone.",
+    "missionsPlaceholder": "Search for a mission",
+    "missionsEmpty": "No mission in progress.",
+    "missionHint": {
+      "agent": "Assigned to an agent",
+      "group": "Assigned to a group",
+      "open": "Open"
+    }
+  },
+  "toast": {
+    "sent": "Notification sent",
+    "resent": "Notification resent"
+  },
+  "status": {
+    "sent": "Sent",
+    "partial": "Partial",
+    "failed": "Failed",
+    "pending": "In progress",
+    "legacy": "Legacy send"
+  },
+  "delivery": {
+    "sent": "Sent to phone",
+    "failed": "Failed",
+    "no_device": "No phone",
+    "pending": "In progress"
+  },
+  "failure": {
+    "uninstalled": "App uninstalled or phone changed",
+    "unknownPhone": "Phone not recognized",
+    "appleRefused": "Refused by Apple (iPhone notification settings)",
+    "badSettings": "Incorrect notification settings",
+    "notInPlan": "Not included in your plan",
+    "unavailable": "Notifications temporarily unavailable",
+    "generic": "Could not send, try again"
+  },
+  "filter": {
+    "all": "All",
+    "sent": "Sent",
+    "partial": "Partial",
+    "failed": "Failed"
+  },
+  "history": {
+    "title": "Previous sends",
+    "filterByStatus": "Filter by status",
+    "searchPlaceholder": "Search for a title",
+    "searchLabel": "Search a send",
+    "emptyTitle": "No notification sent",
+    "emptyDesc": "Your sends will appear here.",
+    "emptyFilteredTitle": "No matching send",
+    "emptyFilteredDesc": "Change the search or the filter.",
+    "col": {
+      "date": "Date",
+      "notification": "Notification",
+      "recipients": "Recipients",
+      "status": "Status",
+      "tracking": "Tracking",
+      "detail": "Detail"
+    },
+    "peopleCount_one": "{{count}} person",
+    "peopleCount_other": "{{count}} people",
+    "onPhone": "{{count}} on phone",
+    "sentCount_one": "{{count}} sent",
+    "sentCount_other": "{{count}} sent",
+    "failedCount": "{{count}} failed",
+    "noDeviceCount": "{{count}} without a phone",
+    "readCount_one": "{{count}} read",
+    "readCount_other": "{{count}} read",
+    "viewDetail": "View detail of “{{title}}”"
+  },
+  "recipientFilter": {
+    "all": "All",
+    "failed": "Failed",
+    "no_device": "No phone",
+    "unread": "Unread"
+  },
+  "detail": {
+    "fallbackTitle": "Send",
+    "filterRecipients": "Filter recipients",
+    "selectAll": "Select all",
+    "col": {
+      "person": "Person",
+      "state": "State",
+      "resend": "Resend"
+    },
+    "emptyCategory": "No one in this category.",
+    "selectOne": "Select {{name}}",
+    "read": "Read",
+    "attempts": "{{count}} attempts",
+    "noDeviceReason": "Not connected to the app, or notifications not allowed",
+    "resend": "Resend",
+    "resendSelected": "Resend to selected people",
+    "resendTo_one": "Resend to {{count}} person",
+    "resendTo_other": "Resend to {{count}} people"
+  }
+}

@@ -1,6 +1,7 @@
 import { AlertTriangle, RefreshCw } from 'lucide-react'
 import { Component, lazy, type ComponentType, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
+import i18n from '@/i18n'
 import { reportError } from '@/lib/monitoring'
 
 const RELOAD_KEY = 'suivi.chunkReload'
@@ -57,11 +58,9 @@ export class RouteErrorBoundary extends Component<{ children: ReactNode }, { err
     return (
       <div role="alert" className="flex h-full min-h-80 flex-col items-center justify-center gap-3 p-6 text-center">
         <AlertTriangle className="size-8 text-status-paused" aria-hidden />
-        <p className="font-medium">{chunk ? 'Cette page n’a pas pu être chargée' : 'Cette page a rencontré un problème'}</p>
+        <p className="font-medium">{i18n.t(chunk ? 'shared:routeError.chunkTitle' : 'shared:routeError.errorTitle')}</p>
         <p className="max-w-sm text-sm text-muted-foreground">
-          {chunk
-            ? 'Une nouvelle version de l’application est peut-être disponible. Rechargez pour continuer.'
-            : 'Rechargez la page. Si le problème persiste, contactez le support.'}
+          {i18n.t(chunk ? 'shared:routeError.chunkBody' : 'shared:routeError.errorBody')}
         </p>
         <Button
           variant="outline"
@@ -74,7 +73,7 @@ export class RouteErrorBoundary extends Component<{ children: ReactNode }, { err
             window.location.reload()
           }}
         >
-          <RefreshCw aria-hidden /> Recharger
+          <RefreshCw aria-hidden /> {i18n.t('shared:routeError.reload')}
         </Button>
       </div>
     )

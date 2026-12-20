@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react'
 import { Fragment, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { Page, QueryState } from '@/components/app/page'
 import { Pagination } from '@/components/app/pagination'
@@ -36,10 +37,11 @@ import { useApiMutation } from '@/lib/queries'
 import { formatMoney } from '@/lib/subscription'
 import type { PayRunDetail, PayRunLine } from '@/lib/types'
 import { cn } from '@/lib/utils'
-import { RUN_TONE, exportAccounting, exportPayments, runStatusLabel } from './helpers'
+import { RUN_TONE, exportAccounting, exportPayments } from './helpers'
 import { ItemsList } from './PayrollPage'
 
 export function PayRunPage() {
+  const { t } = useTranslation('payroll')
   const { id } = useParams<{ id: string }>()
   const { user } = useMe()
   const admin = user.role === Role.Admin
@@ -63,25 +65,25 @@ export function PayRunPage() {
   const unpaid = (r?.lines ?? []).filter((l) => l.total > 0 && !l.paidAt)
 
   const invalidate = [['pay']]
-  const recalc = useApiMutation(() => api.post(`/pay/runs/${id}/recalculate`), { success: 'Paie recalculée', invalidate })
+  const recalc = useApiMutation(() => api.post(`/pay/runs/${id}/recalculate`), { success: t('toast.runRecalculated'), invalidate })
   const validate = useApiMutation(() => api.post(`/pay/runs/${id}/validate`), {
-    success: 'Paie validée : chacun a été prévenu de ses gains',
+    success: t('toast.runValidated'),
     invalidate,
   })
   const decide = useApiMutation(
     ({ adj, approve }: { adj: string; approve: boolean }) => api.post(`/pay/adjustments/${adj}/decision`, { approve }),
     {
-      success: 'Décision enregistrée',
+      success: t('toast.decisionSaved'),
       invalidate,
     },
   )
-  const removeAdj = useApiMutation((adj: string) => api.delete(`/pay/adjustments/${adj}`), { success: 'Ajustement retiré', invalidate })
+  const removeAdj = useApiMutation((adj: string) => api.delete(`/pay/adjustments/${adj}`), { success: t('toast.adjRemoved'), invalidate })
   const name = (userId: string) => fullName(r?.lines.find((l) => l.userId === userId))
 
   return (
     <Page>
       <Link to="/pay" className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" aria-hidden /> Rémunération
+        <ArrowLeft className="size-4" aria-hidden /> {t('page.title')}
       </Link>
       <QueryState query={run}>
         {r && (
@@ -89,16 +91,16 @@ export function PayRunPage() {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h1 className="flex flex-wrap items-center gap-2 text-xl font-semibold tracking-tight first-letter:uppercase">
-                  Paie de {r.label}
+                  {t('run.heading', { label: r.label })}
                   <StatusPill
                     tone={RUN_TONE[r.status]}
                     icon={r.status === 'paid' ? CheckCircle2 : r.status === 'validated' ? Lock : Clock}
-                    label={runStatusLabel[r.status]}
+                    label={t(`runStatus.${r.status}`)}
                   />
                 </h1>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Du {formatDate(r.periodStart)} au {formatDate(r.periodEnd)} · calculée le {formatDate(r.computedAt)}
-                  {r.validatedAt && ` · validée le ${formatDate(r.validatedAt)}`}
+                  {t('run.periodLine', { start: formatDate(r.periodStart), end: formatDate(r.periodEnd), computed: formatDate(r.computedAt) })}
+                  {r.validatedAt && t('run.validatedOn', { date: formatDate(r.validatedAt) })}
                 </p>
               </div>
               {admin && (
@@ -106,27 +108,27 @@ export function PayRunPage() {
                   {draft && (
                     <>
                       <Button variant="outline" disabled={recalc.isPending} onClick={() => recalc.mutate(undefined)}>
-                        <RefreshCw aria-hidden /> Recalculer
+                        <RefreshCw aria-hidden /> {t('run.recalc')}
                       </Button>
                       <Button
                         disabled={validate.isPending || pending.length > 0}
-                        title={pending.length ? 'Décidez d’abord les ajustements proposés' : undefined}
+                        title={pending.length ? t('run.decideFirst') : undefined}
                         onClick={() => validate.mutate(undefined)}
                       >
-                        <Lock aria-hidden /> Valider la paie
+                        <Lock aria-hidden /> {t('run.validate')}
                       </Button>
                     </>
                   )}
                   {!draft && (
                     <>
-                      <Button variant="outline" disabled={!unpaid.length} onClick={() => exportPayments(r)}>
-                        <Download aria-hidden /> Fichier de paiement
+                      <Button variant="outline" disabled={!unpaid.length} onClick={() => exportPayments(r, t)}>
+                        <Download aria-hidden /> {t('run.paymentFile')}
                       </Button>
-                      <Button variant="outline" onClick={() => exportAccounting(r)}>
-                        <FileSpreadsheet aria-hidden /> Export comptable
+                      <Button variant="outline" onClick={() => exportAccounting(r, t)}>
+                        <FileSpreadsheet aria-hidden /> {t('run.accountingExport')}
                       </Button>
                       <Button disabled={!unpaid.length} onClick={() => setPaying(selected.size ? [...selected] : [])}>
-                        <Check aria-hidden /> {selected.size ? `Marquer ${selected.size} payé(s)` : 'Tout marquer payé'}
+                        <Check aria-hidden /> {selected.size ? t('run.markSelectedPaid', { count: selected.size }) : t('run.markAllPaid')}
                       </Button>
                     </>
                   )}
@@ -136,32 +138,32 @@ export function PayRunPage() {
 
             <div className="grid gap-3 sm:grid-cols-4">
               <Kpi
-                label="Net à payer"
+                label={t('run.kpiNet')}
                 value={formatMoney(
                   r.lines.reduce((s, l) => s + l.total, 0),
                   r.currency,
                 )}
               />
               <Kpi
-                label="Calculé"
+                label={t('run.kpiGross')}
                 value={formatMoney(
                   r.lines.reduce((s, l) => s + l.gross, 0),
                   r.currency,
                 )}
               />
               <Kpi
-                label="Ajustements"
+                label={t('run.kpiAdjustments')}
                 value={formatMoney(
                   r.lines.reduce((s, l) => s + l.adjustments, 0),
                   r.currency,
                 )}
               />
-              <Kpi label="Payé" value={`${r.lines.filter((l) => l.paidAt).length} / ${r.lines.filter((l) => l.total > 0).length}`} />
+              <Kpi label={t('run.kpiPaid')} value={`${r.lines.filter((l) => l.paidAt).length} / ${r.lines.filter((l) => l.total > 0).length}`} />
             </div>
 
             {pending.length > 0 && (
               <section className="rounded-lg border border-status-paused/30 bg-status-paused/5 p-4">
-                <h2 className="mb-2 text-sm font-semibold">Ajustements proposés par les chefs d’équipe</h2>
+                <h2 className="mb-2 text-sm font-semibold">{t('run.pendingTitle')}</h2>
                 <ul className="flex flex-col gap-2">
                   {pending.map((a) => (
                     <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-card px-3 py-2 text-sm">
@@ -169,15 +171,15 @@ export function PayRunPage() {
                         <strong>{name(a.userId)}</strong> :{' '}
                         <span className={cn('tabular-nums', a.amount < 0 && 'text-status-alert')}>{formatMoney(a.amount, r.currency)}</span>{' '}
                         — {a.reason}
-                        {a.proposedBy && <span className="text-xs text-muted-foreground"> (proposé par {a.proposedBy})</span>}
+                        {a.proposedBy && <span className="text-xs text-muted-foreground"> {t('run.proposedBy', { name: a.proposedBy })}</span>}
                       </span>
                       {admin && (
                         <span className="flex gap-1">
                           <Button size="sm" variant="outline" onClick={() => decide.mutate({ adj: a.id, approve: false })}>
-                            <X aria-hidden /> Refuser
+                            <X aria-hidden /> {t('run.reject')}
                           </Button>
                           <Button size="sm" onClick={() => decide.mutate({ adj: a.id, approve: true })}>
-                            <Check aria-hidden /> Accepter
+                            <Check aria-hidden /> {t('run.accept')}
                           </Button>
                         </span>
                       )}
@@ -190,8 +192,8 @@ export function PayRunPage() {
             <SearchInput
               value={search}
               onChange={setSearch}
-              placeholder="Personne, groupe ou grille"
-              label="Rechercher dans la paie"
+              placeholder={t('run.searchPlaceholder')}
+              label={t('run.searchLabel')}
               className="w-full sm:w-80"
             />
 
@@ -201,16 +203,16 @@ export function PayRunPage() {
                   <TableRow>
                     {admin && !draft && (
                       <TableHead className="w-8">
-                        <span className="sr-only">Sélection</span>
+                        <span className="sr-only">{t('run.selection')}</span>
                       </TableHead>
                     )}
                     <TableHead className="w-8" />
-                    <TableHead>Personne</TableHead>
-                    <TableHead>Grille</TableHead>
-                    <TableHead className="text-right">Calculé</TableHead>
-                    <TableHead className="text-right">Ajustements</TableHead>
-                    <TableHead className="text-right">Net</TableHead>
-                    <TableHead>Paiement</TableHead>
+                    <TableHead>{t('col.person')}</TableHead>
+                    <TableHead>{t('col.grid')}</TableHead>
+                    <TableHead className="text-right">{t('run.colGross')}</TableHead>
+                    <TableHead className="text-right">{t('run.colAdjustments')}</TableHead>
+                    <TableHead className="text-right">{t('run.colNet')}</TableHead>
+                    <TableHead>{t('run.colPayment')}</TableHead>
                     {draft && <TableHead className="w-24" />}
                   </TableRow>
                 </TableHeader>
@@ -223,7 +225,7 @@ export function PayRunPage() {
                           {admin && !draft && (
                             <TableCell>
                               <Checkbox
-                                aria-label={`Sélectionner ${fullName(l)}`}
+                                aria-label={t('run.selectAria', { name: fullName(l) })}
                                 disabled={!!l.paidAt || l.total === 0}
                                 checked={selected.has(l.userId)}
                                 onCheckedChange={(v) => {
@@ -240,7 +242,7 @@ export function PayRunPage() {
                               variant="ghost"
                               size="icon-xs"
                               aria-expanded={open === l.id}
-                              aria-label={`Détail de ${fullName(l)}`}
+                              aria-label={t('current.detailAria', { name: fullName(l) })}
                               onClick={() => setOpen(open === l.id ? null : l.id)}
                             >
                               {open === l.id ? <ChevronDown aria-hidden /> : <ChevronRight aria-hidden />}
@@ -249,11 +251,11 @@ export function PayRunPage() {
                           <TableCell>
                             <div className="font-medium">{fullName(l)}</div>
                             <div className="text-xs text-muted-foreground">
-                              {l.role === Role.TeamLead ? 'Chef d’équipe' : 'Agent'}
+                              {t(l.role === Role.TeamLead ? 'common:roles.team_lead' : 'common:roles.agent')}
                               {l.groupName && ` · ${l.groupName}`} · {formatPhone(l.phone)}
                             </div>
                           </TableCell>
-                          <TableCell>{l.gridName ?? <span className="text-status-paused">Aucune</span>}</TableCell>
+                          <TableCell>{l.gridName ?? <span className="text-status-paused">{t('run.noGridCell')}</span>}</TableCell>
                           <TableCell className="text-right tabular-nums">{formatMoney(l.gross, r.currency)}</TableCell>
                           <TableCell className={cn('text-right tabular-nums', l.adjustments < 0 && 'text-status-alert')}>
                             {l.adjustments ? formatMoney(l.adjustments, r.currency) : '—'}
@@ -262,17 +264,17 @@ export function PayRunPage() {
                           <TableCell className="text-sm whitespace-nowrap">
                             {l.paidAt ? (
                               <span className="text-status-active">
-                                Payé le {formatDate(l.paidAt)}
+                                {t('run.paidOn', { date: formatDate(l.paidAt) })}
                                 {l.paymentReference && <span className="block text-xs text-muted-foreground">{l.paymentReference}</span>}
                               </span>
                             ) : (
-                              <span className="text-muted-foreground">{l.total > 0 ? 'À payer' : '—'}</span>
+                              <span className="text-muted-foreground">{l.total > 0 ? t('run.toPay') : '—'}</span>
                             )}
                           </TableCell>
                           {draft && (
                             <TableCell>
                               <Button size="sm" variant="ghost" onClick={() => setAdjusting(l)}>
-                                <SlidersHorizontal aria-hidden /> {admin ? 'Ajuster' : 'Proposer'}
+                                <SlidersHorizontal aria-hidden /> {admin ? t('run.adjust') : t('run.propose')}
                               </Button>
                             </TableCell>
                           )}
@@ -284,7 +286,7 @@ export function PayRunPage() {
                               {l.items.length ? (
                                 <ItemsList items={l.items} currency={r.currency} />
                               ) : (
-                                <p className="text-sm text-muted-foreground">Aucun élément calculé.</p>
+                                <p className="text-sm text-muted-foreground">{t('run.noItems')}</p>
                               )}
                               {adjs.length > 0 && (
                                 <ul className="mt-2 flex flex-col gap-1 border-t pt-2 text-sm">
@@ -297,9 +299,9 @@ export function PayRunPage() {
                                       )}
                                     >
                                       <span>
-                                        Ajustement : {a.reason}
+                                        {t('run.adjustmentLabel', { reason: a.reason })}
                                         {a.status === AdjustmentStatus.Proposed && (
-                                          <span className="text-xs text-status-paused"> (en attente)</span>
+                                          <span className="text-xs text-status-paused"> {t('run.adjPending')}</span>
                                         )}
                                       </span>
                                       <span className="flex items-center gap-1">
@@ -310,7 +312,7 @@ export function PayRunPage() {
                                           <Button
                                             variant="ghost"
                                             size="icon-xs"
-                                            aria-label="Retirer l’ajustement"
+                                            aria-label={t('run.removeAdjAria')}
                                             onClick={() => removeAdj.mutate(a.id)}
                                           >
                                             <Trash2 aria-hidden />
@@ -362,12 +364,13 @@ function AdjustDialog({
   currency: string
   onClose: () => void
 }) {
+  const { t } = useTranslation('payroll')
   const [amount, setAmount] = useState('')
   const [reason, setReason] = useState('')
   const save = useApiMutation(
     () => api.post(`/pay/runs/${runId}/adjustments`, { userId: line!.userId, amount: Number(amount), reason: reason.trim() }),
     {
-      success: admin ? 'Ajustement appliqué' : 'Ajustement proposé à l’administrateur',
+      success: admin ? t('toast.adjApplied') : t('toast.adjProposed'),
       invalidate: [['pay']],
       onSuccess: () => {
         setAmount('')
@@ -381,42 +384,39 @@ function AdjustDialog({
     <Dialog open={!!line} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>
-            {admin ? 'Ajuster' : 'Proposer un ajustement pour'} {fullName(line)}
-          </DialogTitle>
+          <DialogTitle>{admin ? t('adjust.titleAdmin', { name: fullName(line) }) : t('adjust.titleLead', { name: fullName(line) })}</DialogTitle>
           <DialogDescription>
-            Montant positif pour une prime, négatif pour une retenue.{' '}
-            {admin ? 'Il s’applique tout de suite.' : 'L’administrateur décidera.'}
+            {t('adjust.descBase')} {admin ? t('adjust.appliesNow') : t('adjust.adminDecides')}
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-3">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="adj-amount">Montant ({currency})</Label>
+            <Label htmlFor="adj-amount">{t('adjust.amountLabel', { currency })}</Label>
             <Input
               id="adj-amount"
               inputMode="numeric"
               value={amount}
               onChange={(e) => setAmount(e.target.value.replace(/[^0-9-]/g, ''))}
-              placeholder="Ex. 5000 ou -2000"
+              placeholder={t('adjust.amountPlaceholder')}
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="adj-reason">Motif (visible par la personne)</Label>
+            <Label htmlFor="adj-reason">{t('adjust.reasonLabel')}</Label>
             <Textarea
               id="adj-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               maxLength={300}
-              placeholder="Ex. Prime de résultat exceptionnelle"
+              placeholder={t('adjust.reasonPlaceholder')}
             />
           </div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Annuler
+            {t('common:cancel')}
           </Button>
           <Button disabled={!value || reason.trim().length < 3 || save.isPending} onClick={() => save.mutate(undefined)}>
-            {admin ? 'Appliquer' : 'Proposer'}
+            {admin ? t('adjust.apply') : t('adjust.propose')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -425,11 +425,12 @@ function AdjustDialog({
 }
 
 function PayDialog({ runId, userIds, count, onClose }: { runId: string; userIds: string[] | null; count: number; onClose: () => void }) {
+  const { t } = useTranslation('payroll')
   const [reference, setReference] = useState('')
   const save = useApiMutation(
     () => api.post(`/pay/runs/${runId}/paid`, { userIds: userIds?.length ? userIds : undefined, reference: reference.trim() || undefined }),
     {
-      success: 'Paiement enregistré : les personnes ont été prévenues',
+      success: t('toast.paymentSaved'),
       invalidate: [['pay']],
       onSuccess: () => {
         setReference('')
@@ -441,28 +442,25 @@ function PayDialog({ runId, userIds, count, onClose }: { runId: string; userIds:
     <Dialog open={userIds !== null} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Enregistrer le paiement</DialogTitle>
-          <DialogDescription>
-            À faire après avoir payé {count} personne{count > 1 ? 's' : ''} hors de la plateforme (Mobile Money, virement…). Chacune sera
-            prévenue dans l’app.
-          </DialogDescription>
+          <DialogTitle>{t('payDialog.title')}</DialogTitle>
+          <DialogDescription>{t('payDialog.desc', { count })}</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="pay-ref">Référence du paiement (facultatif)</Label>
+          <Label htmlFor="pay-ref">{t('payDialog.refLabel')}</Label>
           <Input
             id="pay-ref"
             value={reference}
             onChange={(e) => setReference(e.target.value)}
-            placeholder="Ex. Lot Orange Money du 1er octobre"
+            placeholder={t('payDialog.refPlaceholder')}
             maxLength={120}
           />
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Annuler
+            {t('common:cancel')}
           </Button>
           <Button disabled={save.isPending} onClick={() => save.mutate(undefined)}>
-            <Check aria-hidden /> Marquer payé
+            <Check aria-hidden /> {t('payDialog.markPaid')}
           </Button>
         </DialogFooter>
       </DialogContent>

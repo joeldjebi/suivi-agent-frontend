@@ -1,0 +1,61 @@
+{
+  "category": {
+    "question": "Question",
+    "bug": "Problème",
+    "billing": "Facturation",
+    "account": "Compte et accès",
+    "feature": "Suggestion",
+    "other": "Autre"
+  },
+  "status": {
+    "open": "En attente du support",
+    "answered": "Réponse reçue",
+    "closed": "Fermée"
+  },
+  "help": {
+    "title": "Documentation",
+    "desc": "Le manuel d’utilisation de PerformX : prise en main, terrain, organisation, application mobile.",
+    "startGuide": "Guide « Bien démarrer »",
+    "tocAria": "Sommaire",
+    "searchPlaceholder": "Rechercher",
+    "searchLabel": "Rechercher dans la documentation",
+    "noMatch": "Aucun article ne correspond.",
+    "emptyTitle": "Aucun article",
+    "emptyDesc": "La documentation n’est pas encore disponible.",
+    "updatedAt": "Mis à jour le {{date}} · © PerformX, documentation réservée aux clients. Reproduction interdite.",
+    "contactSupport": "Contacter le support"
+  },
+  "page": {
+    "title": "Support",
+    "desc": "Une question, un problème ? Écrivez à l’équipe PerformX : la réponse arrive ici et dans vos notifications.",
+    "newRequest": "Nouvelle demande",
+    "emptyTitle": "Aucune demande",
+    "emptyDesc": "Consultez la documentation, ou écrivez-nous si elle ne répond pas à votre question.",
+    "openDocs": "Ouvrir la documentation"
+  },
+  "dialog": {
+    "title": "Nouvelle demande",
+    "desc": "Décrivez la situation : l’écran concerné, le nom de l’agent ou de la mission, ce que vous attendiez.",
+    "subject": "Sujet",
+    "subjectPlaceholder": "Ex. Export de la paie",
+    "category": "Catégorie",
+    "message": "Message",
+    "messageHint": "10 caractères au moins.",
+    "send": "Envoyer"
+  },
+  "toast": {
+    "sent": "Demande envoyée : le support vous répond ici",
+    "replySent": "Message envoyé",
+    "closed": "Demande fermée"
+  },
+  "ticket": {
+    "back": "Support",
+    "headerDesc": "{{category}} · ouverte par {{name}}",
+    "close": "Fermer la demande",
+    "closedPrefix": "Demande fermée. Pour une nouvelle question, ",
+    "closedLink": "ouvrez une nouvelle demande",
+    "messageAria": "Votre message",
+    "messagePlaceholder": "Précisez ou répondez au support…",
+    "send": "Envoyer"
+  }
+}

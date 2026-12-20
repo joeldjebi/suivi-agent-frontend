@@ -1,6 +1,7 @@
 import { Feature, OrderKind, OrderStatus, Role, SaleFlag } from '@suivi/shared'
 import { AlertTriangle, Banknote, CircleSlash, HandCoins, MapPin, ShoppingCart, Tags, Truck, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { EmptyState, Page, PageHeader, QueryState } from '@/components/app/page'
 import { Pagination } from '@/components/app/pagination'
@@ -15,7 +16,7 @@ import { formatDateTime } from '@/lib/format'
 import { usePeriod } from '@/lib/period'
 import { formatMoney, useFeature } from '@/lib/subscription'
 import { OrderSheet, OrderStatusPill } from './OrderSheet'
-import { ORDER_STATUS, useOrders, useOrdersSummary } from './orders'
+import { orderStatusLabel, useOrders, useOrdersSummary } from './orders'
 
 const ALL = 'all'
 const PAGE_SIZE = 25
@@ -25,6 +26,7 @@ const PAGE_SIZE = 25
  * liste à suivre (livrer, encaisser) ; le détail s'ouvre au clic.
  */
 export function OrdersPage() {
+  const { t } = useTranslation('orders')
   const { user } = useMe()
   const period = usePeriod()
   const vanSales = useFeature(Feature.VanSales)
@@ -47,12 +49,12 @@ export function OrdersPage() {
   return (
     <Page>
       <PageHeader
-        title="Commandes"
-        description="Les commandes prises par vos agents chez les points de vente, aux prix de leur type de client : à livrer, à encaisser."
+        title={t('page.title')}
+        description={t('page.desc')}
         actions={
           user.role === Role.Admin && (
             <Button variant="outline" nativeButton={false} render={<Link to="/prices" />}>
-              <Tags aria-hidden /> Types de client et prix
+              <Tags aria-hidden /> {t('page.clientTypes')}
             </Button>
           )
         }
@@ -61,17 +63,17 @@ export function OrdersPage() {
       <QueryState query={summary} rows={1}>
         {s && (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Kpi icon={ShoppingCart} label="Commandes" value={String(s.count)} hint="Hors annulées" />
-            <Kpi icon={Banknote} label="Montant" value={money(s.amount)} hint={`Dont ${money(s.collected)} encaissés`} />
+            <Kpi icon={ShoppingCart} label={t('kpi.orders')} value={String(s.count)} hint={t('kpi.ordersHint')} />
+            <Kpi icon={Banknote} label={t('kpi.amount')} value={money(s.amount)} hint={t('kpi.amountHint', { amount: money(s.collected) })} />
             <Kpi
               icon={HandCoins}
-              label="À encaisser"
+              label={t('kpi.toCollect')}
               value={money(s.toCollect)}
-              hint={`${s.byStatus.delivered.count} livrée(s) non payée(s)`}
+              hint={t('kpi.toCollectHint', { count: s.byStatus.delivered.count })}
             />
             <Kpi
               icon={CircleSlash}
-              label="Annulées"
+              label={t('kpi.cancelled')}
               value={String(s.byStatus.cancelled.count)}
               hint={s.byStatus.cancelled.count ? money(s.byStatus.cancelled.amount) : undefined}
             />
@@ -86,17 +88,17 @@ export function OrdersPage() {
             setPage(1)
           }}
         >
-          <SelectTrigger className="w-56" aria-label="Commandes ou ventes directes">
+          <SelectTrigger className="w-56" aria-label={t('kindFilter.aria')}>
             <SelectValue>
               {(v: string) =>
-                v === OrderKind.Sale ? 'Ventes directes (camions)' : v === OrderKind.Order ? 'Commandes à livrer' : 'Commandes et ventes'
+                v === OrderKind.Sale ? t('kindFilter.sales') : v === OrderKind.Order ? t('kindFilter.orders') : t('kindFilter.all')
               }
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>Commandes et ventes</SelectItem>
-            <SelectItem value={OrderKind.Order}>Commandes à livrer</SelectItem>
-            <SelectItem value={OrderKind.Sale}>Ventes directes (camions)</SelectItem>
+            <SelectItem value={ALL}>{t('kindFilter.all')}</SelectItem>
+            <SelectItem value={OrderKind.Order}>{t('kindFilter.orders')}</SelectItem>
+            <SelectItem value={OrderKind.Sale}>{t('kindFilter.sales')}</SelectItem>
           </SelectContent>
         </Select>
       )}
@@ -108,10 +110,10 @@ export function OrdersPage() {
         }}
       >
         <TabsList>
-          <TabsTrigger value={ALL}>Toutes</TabsTrigger>
+          <TabsTrigger value={ALL}>{t('tabs.all')}</TabsTrigger>
           {Object.values(OrderStatus).map((st) => (
             <TabsTrigger key={st} value={st}>
-              {ORDER_STATUS[st].label}
+              {orderStatusLabel(st, t)}
               {s ? ` (${s.byStatus[st].count})` : ''}
             </TabsTrigger>
           ))}
@@ -119,22 +121,18 @@ export function OrdersPage() {
       </Tabs>
       <QueryState query={orders}>
         {!orders.data?.items.length ? (
-          <EmptyState
-            icon={ShoppingCart}
-            title="Aucune commande"
-            description="Les commandes prises par les agents depuis l’app (fiche d’un point de vente → « Prendre une commande ») apparaissent ici."
-          />
+          <EmptyState icon={ShoppingCart} title={t('empty.title')} description={t('empty.desc')} />
         ) : (
           <div className="flex flex-col gap-3">
             <div className="overflow-x-auto rounded-lg border bg-card">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Commande</TableHead>
-                    <TableHead>Point de vente</TableHead>
-                    <TableHead>Agent</TableHead>
-                    <TableHead>Statut</TableHead>
-                    <TableHead className="text-right">Total</TableHead>
+                    <TableHead>{t('col.order')}</TableHead>
+                    <TableHead>{t('col.outlet')}</TableHead>
+                    <TableHead>{t('col.agent')}</TableHead>
+                    <TableHead>{t('col.status')}</TableHead>
+                    <TableHead className="text-right">{t('col.total')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -146,16 +144,16 @@ export function OrdersPage() {
                         </button>
                         {o.kind === OrderKind.Sale && (
                           <Badge variant="outline" className="ml-2 gap-1">
-                            <Truck className="size-3" aria-hidden /> Vente
+                            <Truck className="size-3" aria-hidden /> {t('badge.sale')}
                           </Badge>
                         )}
                         {o.flags.includes(SaleFlag.OutOfZone) && (
                           <Badge variant="outline" className="ml-1 gap-1 text-status-paused">
-                            <MapPin className="size-3" aria-hidden /> Hors zone
+                            <MapPin className="size-3" aria-hidden /> {t('badge.outOfZone')}
                           </Badge>
                         )}
                         {o.flags.some((f) => f !== SaleFlag.OutOfZone) && (
-                          <AlertTriangle className="ml-1 inline size-4 text-status-alert" aria-label="Vente à vérifier" />
+                          <AlertTriangle className="ml-1 inline size-4 text-status-alert" aria-label={t('badge.toCheckAria')} />
                         )}
                         <span className="block text-xs text-muted-foreground">{formatDateTime(o.takenAt)}</span>
                       </TableCell>
@@ -171,8 +169,8 @@ export function OrdersPage() {
                         {formatMoney(o.total, o.currency)}
                         <span className="block text-xs text-muted-foreground">
                           {o.status === OrderStatus.Delivered && o.due > 0 && o.due < o.total
-                            ? `reste ${formatMoney(o.due, o.currency)}`
-                            : `${o.lines} produit${o.lines > 1 ? 's' : ''}`}
+                            ? t('row.remaining', { amount: formatMoney(o.due, o.currency) })
+                            : t('row.products', { count: o.lines })}
                         </span>
                       </TableCell>
                     </TableRow>

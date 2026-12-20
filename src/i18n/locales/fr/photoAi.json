@@ -1,0 +1,118 @@
+{
+  "confidence": {
+    "high": "sûre",
+    "medium": "moyenne",
+    "low": "faible"
+  },
+  "g": {
+    "remove": "Retirer"
+  },
+  "months": [
+    "janvier",
+    "février",
+    "mars",
+    "avril",
+    "mai",
+    "juin",
+    "juillet",
+    "août",
+    "septembre",
+    "octobre",
+    "novembre",
+    "décembre"
+  ],
+  "ref": {
+    "label": "Photo de référence (IA photo)",
+    "change": "Changer la photo",
+    "add": "Ajouter une photo",
+    "inputAria": "Photo de référence du produit",
+    "hint": "Le produit seul, de face, bien éclairé : l’IA le reconnaît mieux sur les rayons.",
+    "alt": "Photo de référence"
+  },
+  "toast": {
+    "refSaved": "Photo de référence enregistrée",
+    "refRemoved": "Photo de référence retirée",
+    "requested": "Analyse demandée : le résultat arrive dans un instant"
+  },
+  "panel": {
+    "loading": "Chargement de l’analyse…",
+    "notAnalyzed": "Photo pas encore analysée par l’IA.",
+    "analyzeShelf": "Analyser le rayon",
+    "retryScheduled": "Nouvel essai prévu ({{error}})",
+    "analyzing": "Analyse en cours…",
+    "skipped": "Pas analysée : {{label}}",
+    "failed": "L’analyse a échoué",
+    "failedReason": "L’analyse a échoué : {{error}}",
+    "retry": "Relancer",
+    "score": "Score du rayon : {{score}} / 100",
+    "retryAnalysis": "Relancer l’analyse",
+    "present": "Présent",
+    "absent": "Absent",
+    "competitor": "concurrent",
+    "facings_one": "{{count}} face",
+    "facings_other": "{{count}} faces",
+    "absentShelf": "Absent du rayon",
+    "confidenceTitle": "Confiance de l’IA",
+    "confidence": "(confiance {{level}})",
+    "alsoSeen": "Aussi vus (hors catalogue) : ",
+    "analyzed": "Analysée",
+    "analyzedOn": "Analysée le {{date}}",
+    "byProvider": " par {{provider}}",
+    "aiNote": " · résultat proposé par l’IA, à vérifier"
+  },
+  "page": {
+    "title": "Rayons",
+    "desc": "Les photos de rayon analysées par l’IA : présence de nos produits, part de rayon face à la concurrence, prix affichés."
+  },
+  "usage": {
+    "photosIn": "photos analysées en {{month}}",
+    "bonus_one": "(dont {{count}} offerte)",
+    "bonus_other": "(dont {{count}} offertes)",
+    "autoOff": "analyse automatique coupée",
+    "unavailable": "IA momentanément indisponible",
+    "settings": "Réglages"
+  },
+  "empty": {
+    "title": "Aucune photo de rayon analysée sur la période",
+    "desc": "Les photos « rayon » prises par vos agents pendant leurs visites sont analysées automatiquement. Vous pouvez aussi lancer l’analyse d’une photo depuis le détail d’une visite."
+  },
+  "kpi": {
+    "analyzed": "Photos analysées",
+    "avgScore": "Score moyen du rayon",
+    "scoreSuffix": "/ 100",
+    "share": "Part de rayon (nos produits)",
+    "shareHint": "Nos faces sur toutes les faces vues",
+    "outlets": "Points de vente photographiés"
+  },
+  "card": {
+    "weekScore": "Score moyen par semaine",
+    "weekShare": "Part de rayon par semaine (%)",
+    "productsVsComp": "Nos produits et la concurrence",
+    "lastShelf": "Points de vente : dernière photo de rayon"
+  },
+  "chart": {
+    "avgScore": "Score moyen (sur 100)",
+    "share": "Part de rayon (%)"
+  },
+  "col": {
+    "product": "Produit",
+    "presence": "Présence sur les photos",
+    "avgFacings": "Faces en moyenne",
+    "avgPrice": "Prix lu en moyenne",
+    "outlet": "Point de vente",
+    "score": "Score",
+    "sharePct": "Part de rayon",
+    "missing": "Nos produits absents",
+    "photo": "Photo"
+  },
+  "row": {
+    "competitor": "concurrent",
+    "presenceAria": "Présence {{percent}} %",
+    "outOf": "sur {{count}}"
+  },
+  "shelves": {
+    "noOutlets": "Aucune photo rattachée à un point de vente sur la période.",
+    "none": "Aucun",
+    "weekLabel": "sem. du {{date}}"
+  }
+}

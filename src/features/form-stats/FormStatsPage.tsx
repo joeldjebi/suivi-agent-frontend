@@ -2,6 +2,7 @@ import type { Packaging } from '@suivi/shared'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { ClipboardList } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { EmptyState, Page, PageHeader, QueryState } from '@/components/app/page'
 import { PeriodPicker } from '@/components/app/period-picker'
 import { Label } from '@/components/ui/label'
@@ -55,6 +56,7 @@ interface FormStats {
  * équipe. Formulaires acceptés seulement.
  */
 export function FormStatsPage() {
+  const { t } = useTranslation('formStats')
   const period = usePeriod()
   const range = { from: period.from, to: period.to }
   const forms = useQuery({
@@ -72,18 +74,15 @@ export function FormStatsPage() {
 
   return (
     <Page>
-      <PageHeader
-        title="Réponses aux formulaires"
-        description="Chaque champ de vos formulaires résumé selon son type : totaux et moyennes, part de « Oui », répartition des choix, photos, relevés produits. Formulaires acceptés seulement."
-      />
+      <PageHeader title={t('title')} description={t('desc')} />
       <div className="flex flex-wrap items-end gap-3">
         <PeriodPicker period={period} />
         {!!forms.data?.length && (
           <div className="flex flex-col gap-1.5">
-            <Label>Formulaire</Label>
+            <Label>{t('filterForm')}</Label>
             <Select value={selected?.id ?? ''} onValueChange={(v) => v && setChosen(v)}>
-              <SelectTrigger className="w-72" aria-label="Formulaire">
-                <SelectValue>{(v: string) => forms.data?.find((f) => f.id === v)?.name ?? 'Formulaire'}</SelectValue>
+              <SelectTrigger className="w-72" aria-label={t('filterForm')}>
+                <SelectValue>{(v: string) => forms.data?.find((f) => f.id === v)?.name ?? t('formFallback')}</SelectValue>
               </SelectTrigger>
               <SelectContent>
                 {forms.data.map((f) => (
@@ -98,18 +97,14 @@ export function FormStatsPage() {
       </div>
       <QueryState query={forms}>
         {!forms.data?.length ? (
-          <EmptyState
-            icon={ClipboardList}
-            title="Aucun formulaire envoyé sur la période"
-            description="Les chiffres apparaissent dès que vos agents remplissent des formulaires, en mission ou en visite."
-          />
+          <EmptyState icon={ClipboardList} title={t('empty')} description={t('emptyDesc')} />
         ) : (
           <QueryState query={stats}>
             {stats.data && (
               <div className="flex flex-col gap-3">
                 <p className="text-sm text-muted-foreground">
-                  {stats.data.submissions} formulaire{stats.data.submissions > 1 ? 's' : ''}
-                  {stats.data.outlets > 0 && ` · ${stats.data.outlets} point${stats.data.outlets > 1 ? 's' : ''} de vente`}
+                  {t('submissionsCount', { count: stats.data.submissions })}
+                  {stats.data.outlets > 0 && t('outletsCount', { count: stats.data.outlets })}
                 </p>
                 <div className="grid gap-3 md:grid-cols-2">
                   {stats.data.fields.map((f) => (
@@ -135,7 +130,8 @@ function Bar({ value }: { value: number }) {
 
 /** Un champ du formulaire, résumé selon son type. */
 function FieldCard({ label, stats: s, total }: { label: string; stats: FieldStats; total: number }) {
-  const replies = `${s.answered} réponse${s.answered > 1 ? 's' : ''} sur ${total}`
+  const { t } = useTranslation('formStats')
+  const replies = t('repliesCount', { answered: s.answered, total })
   return (
     <section
       className={`flex flex-col gap-2 rounded-lg border bg-card p-4 ${s.kind === 'products' ? 'md:col-span-2' : ''}`}
@@ -148,17 +144,20 @@ function FieldCard({ label, stats: s, total }: { label: string; stats: FieldStat
           <p className="text-xs text-muted-foreground">
             {s.avg === null
               ? replies
-              : `moyenne ${formatNumber(s.avg)} · de ${formatNumber(s.min ?? 0)} à ${formatNumber(s.max ?? 0)} · ${replies}`}
+              : t('numberStats', {
+                  avg: formatNumber(s.avg),
+                  min: formatNumber(s.min ?? 0),
+                  max: formatNumber(s.max ?? 0),
+                  replies,
+                })}
           </p>
         </>
       )}
       {s.kind === 'boolean' && (
         <>
-          <p className="text-2xl font-semibold tabular-nums">{s.yesRate === null ? '—' : `${s.yesRate} % de Oui`}</p>
+          <p className="text-2xl font-semibold tabular-nums">{s.yesRate === null ? '—' : t('yesRate', { rate: s.yesRate })}</p>
           {s.yesRate !== null && <Bar value={s.yesRate} />}
-          <p className="text-xs text-muted-foreground">
-            Oui {s.yes} · Non {s.no}
-          </p>
+          <p className="text-xs text-muted-foreground">{t('yesNo', { yes: s.yes, no: s.no })}</p>
         </>
       )}
       {s.kind === 'select' && (
@@ -184,27 +183,23 @@ function FieldCard({ label, stats: s, total }: { label: string; stats: FieldStat
       )}
       {s.kind === 'photo' && (
         <>
-          <p className="text-2xl font-semibold tabular-nums">
-            {s.answered} photo{s.answered > 1 ? 's' : ''}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            prises sur {total} formulaire{total > 1 ? 's' : ''}
-          </p>
+          <p className="text-2xl font-semibold tabular-nums">{t('photoCount', { count: s.answered })}</p>
+          <p className="text-xs text-muted-foreground">{t('photoTaken', { count: total })}</p>
         </>
       )}
       {s.kind === 'products' &&
         (s.products.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Aucun produit relevé.</p>
+          <p className="text-sm text-muted-foreground">{t('noProducts')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="text-left text-xs text-muted-foreground">
                 <tr>
-                  <th className="py-1 pr-3 font-medium">Produit</th>
-                  <th className="py-1 pr-3 font-medium">Ruptures</th>
-                  <th className="py-1 pr-3 font-medium">Stock moyen</th>
-                  <th className="py-1 pr-3 font-medium">Prix moyen</th>
-                  <th className="py-1 font-medium">Vendu</th>
+                  <th className="py-1 pr-3 font-medium">{t('colProduct')}</th>
+                  <th className="py-1 pr-3 font-medium">{t('colStockouts')}</th>
+                  <th className="py-1 pr-3 font-medium">{t('colAvgStock')}</th>
+                  <th className="py-1 pr-3 font-medium">{t('colAvgPrice')}</th>
+                  <th className="py-1 font-medium">{t('colSold')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
@@ -212,7 +207,7 @@ function FieldCard({ label, stats: s, total }: { label: string; stats: FieldStat
                   <tr key={p.productId}>
                     <td className="py-1.5 pr-3">
                       {productName(p)}
-                      {!p.own && <span className="ml-1.5 text-xs text-status-paused">concurrent</span>}
+                      {!p.own && <span className="ml-1.5 text-xs text-status-paused">{t('competitor')}</span>}
                     </td>
                     <td className={`py-1.5 pr-3 tabular-nums ${p.stockouts ? 'text-status-alert' : ''}`}>
                       {p.checked ? `${p.stockouts}/${p.checked}` : '—'}
@@ -226,9 +221,7 @@ function FieldCard({ label, stats: s, total }: { label: string; stats: FieldStat
             </table>
           </div>
         ))}
-      {s.kind === 'text' && (
-        <p className="text-sm text-muted-foreground">{replies} · réponses libres, à lire dans les formulaires reçus.</p>
-      )}
+      {s.kind === 'text' && <p className="text-sm text-muted-foreground">{t('textNote', { replies })}</p>}
     </section>
   )
 }

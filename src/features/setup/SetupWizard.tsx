@@ -20,6 +20,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CircleMarker, Polygon, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
@@ -76,7 +77,7 @@ const ICONS: Record<string, LucideIcon> = {
   other: Wrench,
 }
 
-const STEPS = ['Votre métier', 'Vos lieux de travail', 'Vos agents', 'C’est parti'] as const
+const STEP_KEYS = ['business', 'places', 'agents', 'ready'] as const
 
 const emptyRow = (): AgentRow => ({ firstName: '', lastName: '', phone: '' })
 
@@ -115,6 +116,7 @@ function circleArea(c: CustomArea): Zone['area'] {
  * prête — zones, formulaires adaptés, première mission de la semaine, comptes des agents.
  */
 export function SetupWizard() {
+  const { t } = useTranslation('setup')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { tenant } = useMe()
@@ -181,15 +183,15 @@ export function SetupWizard() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 p-4 sm:p-8">
       <div className="flex flex-col gap-2">
-        <p className="text-sm font-medium text-primary">Démarrage rapide · 2 minutes</p>
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Préparons {tenant.name} ensemble</h1>
-        <p className="text-muted-foreground">Répondez à 3 questions : nous créons tout pour vous. Vous pourrez tout modifier ensuite.</p>
+        <p className="text-sm font-medium text-primary">{t('header.quickStart')}</p>
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t('header.prepare', { name: tenant.name })}</h1>
+        <p className="text-muted-foreground">{t('header.intro')}</p>
       </div>
 
-      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="Étapes">
-        {STEPS.map((label, i) => (
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label={t('header.stepsAria')}>
+        {STEP_KEYS.map((key, i) => (
           <li
-            key={label}
+            key={key}
             aria-current={i === step ? 'step' : undefined}
             className={cn(
               'flex items-center gap-2 rounded-lg border px-3 py-2 text-sm',
@@ -205,22 +207,22 @@ export function SetupWizard() {
             >
               {i < step ? <Check className="size-3.5" aria-hidden /> : i + 1}
             </span>
-            {label}
+            {t(`steps.${key}`)}
           </li>
         ))}
       </ol>
 
       {catalog.isPending ? (
         <div className="flex justify-center p-12">
-          <Loader2 className="size-6 animate-spin text-muted-foreground" aria-label="Chargement" />
+          <Loader2 className="size-6 animate-spin text-muted-foreground" aria-label={t('header.loading')} />
         </div>
       ) : step === 0 ? (
         <section className="flex flex-col gap-4" aria-labelledby="q1">
           <div>
             <h2 id="q1" className="text-xl font-semibold">
-              Que font vos agents sur le terrain ?
+              {t('q1.title')}
             </h2>
-            <p className="mt-1 text-muted-foreground">Touchez une ou plusieurs activités.</p>
+            <p className="mt-1 text-muted-foreground">{t('q1.hint')}</p>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-labelledby="q1">
             {data?.activities.map((a) => {
@@ -264,11 +266,7 @@ export function SetupWizard() {
           </div>
           {chosen.length > 0 && (
             <div className="flex flex-col gap-3 rounded-xl border bg-card p-4">
-              <p className="text-sm font-medium">
-                {chosen.length > 1
-                  ? `Les ${chosen.length} formulaires que vos agents rempliront :`
-                  : 'Le formulaire que vos agents rempliront :'}
-              </p>
+              <p className="text-sm font-medium">{t('q1.forms', { count: chosen.length })}</p>
               {chosen.map((c) => (
                 <div key={c.key}>
                   {chosen.length > 1 && <p className="mb-1.5 text-xs font-semibold text-muted-foreground uppercase">{c.label}</p>}
@@ -281,7 +279,7 @@ export function SetupWizard() {
                   </ul>
                 </div>
               ))}
-              <p className="text-xs text-muted-foreground">Vous pourrez ajouter ou retirer des questions plus tard.</p>
+              <p className="text-xs text-muted-foreground">{t('q1.editLater')}</p>
             </div>
           )}
         </section>
@@ -289,9 +287,9 @@ export function SetupWizard() {
         <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" aria-labelledby="q2">
           <div className="flex flex-col gap-4">
             <h2 id="q2" className="text-xl font-semibold">
-              Où travaillent vos agents ?
+              {t('q2.title')}
             </h2>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Ville">
+            <div className="flex flex-wrap gap-2" role="group" aria-label={t('q2.cityAria')}>
               {data?.cities.map((c) => (
                 <Button key={c.key} size="sm" variant={c.key === cityKey ? 'default' : 'outline'} onClick={() => setCityKey(c.key)}>
                   {c.name}
@@ -299,7 +297,7 @@ export function SetupWizard() {
               ))}
             </div>
             <div>
-              <p className="mb-2 text-sm text-muted-foreground">Touchez les communes où vos agents travaillent :</p>
+              <p className="mb-2 text-sm text-muted-foreground">{t('q2.touchTowns')}</p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {city?.areas.map((a) => {
                   const on = areaKeys.includes(a.key)
@@ -329,33 +327,31 @@ export function SetupWizard() {
               </div>
             </div>
             <div className="rounded-xl border bg-card p-4">
-              <p className="text-sm font-medium">Un endroit plus précis ? (facultatif)</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Touchez la carte à l’endroit voulu : un marché, un quartier, une zone industrielle…
-              </p>
+              <p className="text-sm font-medium">{t('q2.preciseTitle')}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t('q2.preciseHint')}</p>
               {pending && (
                 <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
                   <div className="flex-1">
-                    <Label htmlFor="custom-name">Nom de l’endroit</Label>
+                    <Label htmlFor="custom-name">{t('q2.placeName')}</Label>
                     <Input
                       id="custom-name"
                       value={pendingName}
-                      placeholder="Ex. Marché d’Adjamé"
+                      placeholder={t('q2.placeNamePlaceholder')}
                       onChange={(e) => setPendingName(e.target.value)}
                     />
                   </div>
                   <div>
-                    <Label htmlFor="custom-radius">Taille</Label>
+                    <Label htmlFor="custom-radius">{t('q2.size')}</Label>
                     <select
                       id="custom-radius"
                       value={pendingRadius}
                       onChange={(e) => setPendingRadius(Number(e.target.value))}
                       className="h-9 rounded-md border bg-background px-2 text-sm"
                     >
-                      <option value={500}>500 m autour</option>
-                      <option value={1000}>1 km autour</option>
-                      <option value={2000}>2 km autour</option>
-                      <option value={5000}>5 km autour</option>
+                      <option value={500}>{t('q2.radius500')}</option>
+                      <option value={1000}>{t('q2.radius1000')}</option>
+                      <option value={2000}>{t('q2.radius2000')}</option>
+                      <option value={5000}>{t('q2.radius5000')}</option>
                     </select>
                   </div>
                   <Button
@@ -366,7 +362,7 @@ export function SetupWizard() {
                       setPendingName('')
                     }}
                   >
-                    <Plus aria-hidden /> Ajouter
+                    <Plus aria-hidden /> {t('q2.add')}
                   </Button>
                 </div>
               )}
@@ -378,7 +374,7 @@ export function SetupWizard() {
                       <Button
                         size="icon-sm"
                         variant="ghost"
-                        aria-label={`Retirer ${c.name}`}
+                        aria-label={t('q2.removeArea', { name: c.name })}
                         onClick={() => setCustom(custom.filter((_, j) => j !== i))}
                       >
                         <Trash2 aria-hidden />
@@ -409,29 +405,26 @@ export function SetupWizard() {
                 {shownOnMap.length > 0 && <FitZones zones={shownOnMap} />}
               </BaseMap>
             </div>
-            <p className="text-xs text-muted-foreground">Contours simplifiés : vous pourrez les ajuster sur la carte dans « Zones ».</p>
+            <p className="text-xs text-muted-foreground">{t('q2.mapNote')}</p>
           </div>
         </section>
       ) : step === 2 ? (
         <section className="flex flex-col gap-4" aria-labelledby="q3">
           <div>
             <h2 id="q3" className="text-xl font-semibold">
-              Qui sont vos agents ?
+              {t('q3.title')}
             </h2>
-            <p className="mt-1 text-muted-foreground">
-              Un nom et un numéro de téléphone suffisent : le numéro sert à se connecter à l’application. Vous pouvez aussi passer cette
-              étape.
-            </p>
+            <p className="mt-1 text-muted-foreground">{t('q3.hint')}</p>
           </div>
           <div className="overflow-x-auto rounded-xl border bg-card">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b text-left text-muted-foreground">
-                  <th className="px-3 py-2 font-medium">Prénom</th>
-                  <th className="px-3 py-2 font-medium">Nom</th>
-                  <th className="px-3 py-2 font-medium">Téléphone</th>
+                  <th className="px-3 py-2 font-medium">{t('col.firstName')}</th>
+                  <th className="px-3 py-2 font-medium">{t('col.lastName')}</th>
+                  <th className="px-3 py-2 font-medium">{t('col.phone')}</th>
                   <th className="w-10 px-3 py-2">
-                    <span className="sr-only">Retirer</span>
+                    <span className="sr-only">{t('col.remove')}</span>
                   </th>
                 </tr>
               </thead>
@@ -441,7 +434,7 @@ export function SetupWizard() {
                     {(['firstName', 'lastName', 'phone'] as const).map((k) => (
                       <td key={k} className="px-2 py-1.5">
                         <Input
-                          aria-label={`${k === 'firstName' ? 'Prénom' : k === 'lastName' ? 'Nom' : 'Téléphone'} de l’agent ${i + 1}`}
+                          aria-label={t('q3.fieldAria', { field: t(`col.${k}`), n: i + 1 })}
                           value={r[k]}
                           inputMode={k === 'phone' ? 'tel' : undefined}
                           placeholder={k === 'firstName' ? 'Koffi' : k === 'lastName' ? 'Brou' : '07 01 02 03 04'}
@@ -453,7 +446,7 @@ export function SetupWizard() {
                       <Button
                         size="icon-sm"
                         variant="ghost"
-                        aria-label={`Retirer la ligne ${i + 1}`}
+                        aria-label={t('q3.removeRow', { n: i + 1 })}
                         onClick={() => setRows(rows.filter((_, j) => j !== i))}
                       >
                         <Trash2 aria-hidden />
@@ -466,15 +459,15 @@ export function SetupWizard() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" onClick={() => setRows([...rows, emptyRow()])}>
-              <Plus aria-hidden /> Ajouter un agent
+              <Plus aria-hidden /> {t('q3.addAgent')}
             </Button>
             <Button variant="outline" onClick={() => setPasting(!pasting)}>
-              <ClipboardList aria-hidden /> Coller une liste
+              <ClipboardList aria-hidden /> {t('q3.pasteList')}
             </Button>
           </div>
           {pasting && (
             <div className="flex flex-col gap-2 rounded-xl border bg-card p-4">
-              <Label htmlFor="paste">Une ligne par agent : prénom, nom et numéro (copié depuis Excel ou WhatsApp)</Label>
+              <Label htmlFor="paste">{t('q3.pasteLabel')}</Label>
               <Textarea
                 id="paste"
                 rows={5}
@@ -490,10 +483,10 @@ export function SetupWizard() {
                     setRows([...rows.filter((r) => r.firstName || r.phone), ...parsed])
                     setPasted('')
                     setPasting(false)
-                    toast.success(`${parsed.length} agent${parsed.length > 1 ? 's' : ''} ajouté${parsed.length > 1 ? 's' : ''} à la liste`)
+                    toast.success(t('toast.addedToList', { count: parsed.length }))
                   }}
                 >
-                  Ajouter ces agents
+                  {t('q3.addThese')}
                 </Button>
               </div>
             </div>
@@ -502,30 +495,26 @@ export function SetupWizard() {
       ) : (
         <section className="flex flex-col gap-4" aria-labelledby="q4">
           <h2 id="q4" className="text-xl font-semibold">
-            Tout est prêt à être créé
+            {t('q4.title')}
           </h2>
           <ul className="flex flex-col gap-3">
             <Summary
               icon={ShieldCheck}
-              title={`${chosen.length > 1 ? 'Métiers' : 'Métier'} : ${chosen.map((c) => c.label).join(', ')}`}
-              detail={
-                chosen.length > 1
-                  ? 'Pour chaque métier : son formulaire et une mission « objectif de la semaine ».'
-                  : 'Le formulaire adapté et une mission « objectif de la semaine ».'
-              }
+              title={t('summary.jobs', { count: chosen.length, list: chosen.map((c) => c.label).join(', ') })}
+              detail={t('summary.jobsDetail', { count: chosen.length })}
             />
             <Summary
               icon={MapPin}
-              title={`${selected.length + custom.length} lieu${selected.length + custom.length > 1 ? 'x' : ''} de travail`}
+              title={t('summary.places', { count: selected.length + custom.length })}
               detail={[...selected.map((a) => a.name), ...custom.map((c) => c.name)].join(', ')}
             />
             <Summary
               icon={Users}
-              title={agents.length ? `${agents.length} agent${agents.length > 1 ? 's' : ''}` : 'Aucun agent pour l’instant'}
+              title={agents.length ? t('summary.agents', { count: agents.length }) : t('summary.noAgents')}
               detail={
                 agents.length
                   ? agents.map((a) => `${a.firstName} ${a.lastName}`.trim()).join(', ')
-                  : 'Vous pourrez les ajouter plus tard dans « Équipe ».'
+                  : t('summary.agentsDetailNone')
               }
             />
           </ul>
@@ -534,22 +523,22 @@ export function SetupWizard() {
 
       <div className="flex flex-col-reverse gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
         <Button variant="ghost" onClick={later}>
-          Je configurerai plus tard
+          {t('footer.later')}
         </Button>
         <div className="flex gap-2">
           {step > 0 && (
             <Button variant="outline" size="lg" onClick={() => setStep(step - 1)}>
-              <ArrowLeft aria-hidden /> Retour
+              <ArrowLeft aria-hidden /> {t('footer.back')}
             </Button>
           )}
           {step < 3 ? (
             <Button size="lg" disabled={!canNext} onClick={() => setStep(step + 1)}>
-              {step === 2 && !agents.length ? 'Passer cette étape' : 'Continuer'} <ArrowRight aria-hidden />
+              {step === 2 && !agents.length ? t('footer.skipStep') : t('footer.continue')} <ArrowRight aria-hidden />
             </Button>
           ) : (
             <Button size="lg" disabled={saving} onClick={finish}>
               {saving ? <Loader2 className="animate-spin" aria-hidden /> : <Check aria-hidden />}
-              Tout créer
+              {t('footer.createAll')}
             </Button>
           )}
         </div>
@@ -587,13 +576,14 @@ function CenterOn({ lat, lng, zoom }: { lat: number; lng: number; zoom: number }
 
 /** Fin : ce qui a été créé, et les identifiants à remettre aux agents. */
 function Done({ result, structure }: { result: Result; structure: string }) {
+  const { t } = useTranslation('setup')
   const navigate = useNavigate()
   const credentials = result.agents.created
   const text = [
-    `Bienvenue sur PerformX (${structure}) !`,
-    'Installez l’application puis connectez-vous :',
+    t('done.whatsappWelcome', { structure }),
+    t('done.whatsappInstall'),
     ...credentials.map((a) => `• ${a.name} : ${formatPhone(a.phone)}`),
-    `Mot de passe de départ : ${result.agentPassword ?? ''}`,
+    t('done.whatsappPassword', { password: result.agentPassword ?? '' }),
   ].join('\n')
   const skipped = [...result.zones.skipped.filter((s) => s.reason !== 'Existe déjà'), ...result.agents.skipped]
   return (
@@ -602,35 +592,33 @@ function Done({ result, structure }: { result: Result; structure: string }) {
         <span className="flex size-14 items-center justify-center rounded-full bg-status-active text-white">
           <Check className="size-7" aria-hidden />
         </span>
-        <h1 className="text-2xl font-semibold tracking-tight">C’est prêt !</h1>
-        <p className="text-muted-foreground">Vos agents peuvent démarrer leur journée dès qu’ils ont installé l’application.</p>
+        <h1 className="text-2xl font-semibold tracking-tight">{t('done.title')}</h1>
+        <p className="text-muted-foreground">{t('done.subtitle')}</p>
       </div>
       <ul className="grid gap-3 sm:grid-cols-3">
         <li className="rounded-xl border bg-card p-4 text-center">
           <p className="text-3xl font-semibold tabular-nums">{result.zones.created.length}</p>
-          <p className="text-sm text-muted-foreground">lieux de travail</p>
+          <p className="text-sm text-muted-foreground">{t('done.places')}</p>
         </li>
         <li className="rounded-xl border bg-card p-4 text-center">
           <p className="text-3xl font-semibold tabular-nums">{result.missionTypes.length}</p>
           <p className="text-sm text-muted-foreground">
-            formulaire{result.missionTypes.length > 1 ? 's' : ''} prêt{result.missionTypes.length > 1 ? 's' : ''}
-            {result.missions.length > 0 && ` + ${result.missions.length} mission${result.missions.length > 1 ? 's' : ''} de la semaine`}
+            {t('done.formsReady', { count: result.missionTypes.length })}
+            {result.missions.length > 0 && t('done.plusMissions', { count: result.missions.length })}
           </p>
         </li>
         <li className="rounded-xl border bg-card p-4 text-center">
           <p className="text-3xl font-semibold tabular-nums">{credentials.length}</p>
-          <p className="text-sm text-muted-foreground">agents</p>
+          <p className="text-sm text-muted-foreground">{t('done.agents')}</p>
         </li>
       </ul>
 
       {credentials.length > 0 && (
         <section className="rounded-xl border bg-card p-4" aria-labelledby="ids">
           <h2 id="ids" className="font-semibold">
-            Identifiants à remettre à vos agents
+            {t('done.credsTitle')}
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Chaque agent se connecte avec son numéro et ce mot de passe de départ, puis le change dans son profil.
-          </p>
+          <p className="mt-1 text-sm text-muted-foreground">{t('done.credsHint')}</p>
           <table className="mt-3 w-full text-sm">
             <tbody>
               {credentials.map((a) => (
@@ -647,15 +635,15 @@ function Done({ result, structure }: { result: Result; structure: string }) {
               variant="outline"
               onClick={() => {
                 void navigator.clipboard.writeText(text).then(
-                  () => toast.success('Copié : collez-le dans WhatsApp ou un SMS'),
-                  () => toast.error('Copie impossible'),
+                  () => toast.success(t('toast.copied')),
+                  () => toast.error(t('toast.copyFailed')),
                 )
               }}
             >
-              <Copy aria-hidden /> Copier pour WhatsApp
+              <Copy aria-hidden /> {t('done.copyWhatsapp')}
             </Button>
             <Button variant="outline" onClick={() => window.print()}>
-              <Printer aria-hidden /> Imprimer
+              <Printer aria-hidden /> {t('done.print')}
             </Button>
           </div>
         </section>
@@ -664,7 +652,7 @@ function Done({ result, structure }: { result: Result; structure: string }) {
       {skipped.length > 0 && (
         <section className="rounded-xl border border-status-paused/40 bg-status-paused/5 p-4" aria-labelledby="skipped">
           <h2 id="skipped" className="font-semibold">
-            À vérifier
+            {t('done.toCheck')}
           </h2>
           <ul className="mt-2 flex flex-col gap-1 text-sm">
             {skipped.map((s) => (
@@ -678,10 +666,10 @@ function Done({ result, structure }: { result: Result; structure: string }) {
 
       <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
         <Button size="lg" onClick={() => navigate('/map')}>
-          Voir la carte en temps réel <ArrowRight aria-hidden />
+          {t('done.seeMap')} <ArrowRight aria-hidden />
         </Button>
         <Button size="lg" variant="outline" onClick={() => navigate('/start')}>
-          Suite du guide « Bien démarrer »
+          {t('done.guideNext')}
         </Button>
       </div>
     </div>

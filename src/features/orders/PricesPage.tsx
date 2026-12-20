@@ -2,6 +2,7 @@ import type { Packaging } from '@suivi/shared'
 import { useQuery } from '@tanstack/react-query'
 import { Loader2, MoreHorizontal, Package, PenLine, Plus, Star, Tags, Trash2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { EmptyState, Page, PageHeader, QueryState } from '@/components/app/page'
 import { Badge } from '@/components/ui/badge'
@@ -39,9 +40,9 @@ const cell = (listId: string, productId: string) => `${listId}:${productId}`
 
 /** « 1 500 » → 1500 ; vide → null ; illisible → undefined. */
 function parsePrice(text: string): number | null | undefined {
-  const t = text.replace(/\s/g, '').replace(',', '.')
-  if (!t) return null
-  const n = Number(t)
+  const txt = text.replace(/\s/g, '').replace(',', '.')
+  if (!txt) return null
+  const n = Number(txt)
   return Number.isFinite(n) && n >= 0 ? n : undefined
 }
 
@@ -50,6 +51,7 @@ function parsePrice(text: string): number | null | undefined {
  * agents prennent les commandes à ces prix, selon le type de client du point de vente.
  */
 export function PricesPage() {
+  const { t } = useTranslation('orders')
   const lists = usePriceLists()
   const grid = useQuery({
     queryKey: ['orders', 'prices'],
@@ -75,31 +77,27 @@ export function PricesPage() {
           return { priceListId, productId, price: parsePrice(v) }
         }),
       }),
-    { success: 'Prix enregistrés', invalidate: [['orders']], onSuccess: () => setDraft({}) },
+    { success: t('toast.pricesSaved'), invalidate: [['orders']], onSuccess: () => setDraft({}) },
   )
   const setDefault = useApiMutation((l: PriceList) => api.patch(`/orders/price-lists/${l.id}`, { isDefault: true }), {
-    success: 'Type de client par défaut changé',
+    success: t('toast.defaultChanged'),
     invalidate: [['orders']],
   })
 
   return (
     <Page>
       <PageHeader
-        title="Types de client et prix"
-        description="Créez vos types de client (Grossiste, Détaillant…) et fixez le prix de chaque produit pour chacun. Un point de vente sans type de client a les prix du type par défaut."
+        title={t('pp.title')}
+        description={t('pp.desc')}
         actions={
           <Button onClick={() => setEditing(null)}>
-            <Plus aria-hidden /> Nouveau type de client
+            <Plus aria-hidden /> {t('pp.newType')}
           </Button>
         }
       />
       <QueryState query={lists} rows={1}>
         {!lists.data?.length ? (
-          <EmptyState
-            icon={Tags}
-            title="Aucun type de client"
-            description="Commencez par « Détaillant » par exemple : il s’appliquera par défaut à tous vos points de vente."
-          />
+          <EmptyState icon={Tags} title={t('pp.emptyTitle')} description={t('pp.emptyDesc')} />
         ) : (
           <div className="flex flex-wrap gap-2">
             {lists.data.map((l) => (
@@ -107,27 +105,27 @@ export function PricesPage() {
                 <span className="font-medium">{l.name}</span>
                 {l.isDefault && (
                   <Badge variant="secondary">
-                    <Star className="size-3" aria-hidden /> Par défaut
+                    <Star className="size-3" aria-hidden /> {t('pp.default')}
                   </Badge>
                 )}
                 <span className="text-xs text-muted-foreground">
-                  {l.isDefault ? 'tous les points de vente sans type' : `${l.outlets} point${l.outlets > 1 ? 's' : ''} de vente`}
+                  {l.isDefault ? t('pp.defaultOutlets') : t('pp.outletCount', { count: l.outlets })}
                 </span>
                 <DropdownMenu>
-                  <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={`Actions sur ${l.name}`} />}>
+                  <DropdownMenuTrigger render={<Button variant="ghost" size="icon-sm" aria-label={t('pp.actionsAria', { name: l.name })} />}>
                     <MoreHorizontal aria-hidden />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={() => setEditing(l)}>
-                      <PenLine aria-hidden /> Renommer
+                      <PenLine aria-hidden /> {t('pp.rename')}
                     </DropdownMenuItem>
                     {!l.isDefault && (
                       <>
                         <DropdownMenuItem onClick={() => setDefault.mutate(l)}>
-                          <Star aria-hidden /> Utiliser par défaut
+                          <Star aria-hidden /> {t('pp.useDefault')}
                         </DropdownMenuItem>
                         <DropdownMenuItem variant="destructive" onClick={() => setRemoving(l)}>
-                          <Trash2 aria-hidden /> Supprimer…
+                          <Trash2 aria-hidden /> {t('pp.delete')}
                         </DropdownMenuItem>
                       </>
                     )}
@@ -145,11 +143,11 @@ export function PricesPage() {
             (!data.products.length ? (
               <EmptyState
                 icon={Package}
-                title="Aucun produit à vendre"
-                description="Ajoutez vos produits au catalogue (Points de vente → Produits) pour leur fixer un prix."
+                title={t('pp.noProductsTitle')}
+                description={t('pp.noProductsDesc')}
                 action={
                   <Button variant="outline" nativeButton={false} render={<Link to="/products" />}>
-                    Ouvrir le catalogue
+                    {t('pp.openCatalog')}
                   </Button>
                 }
               />
@@ -159,7 +157,7 @@ export function PricesPage() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Produit</TableHead>
+                        <TableHead>{t('col.product')}</TableHead>
                         {data.priceLists.map((l) => (
                           <TableHead key={l.id} className="min-w-36">
                             {l.name}
@@ -173,9 +171,9 @@ export function PricesPage() {
                           <TableCell>
                             <span className="block font-medium">{productName(p)}</span>
                             <span className="text-xs text-muted-foreground">
-                              Prix par {p.unit.toLowerCase()}
+                              {t('pp.pricePerUnit', { unit: p.unit.toLowerCase() })}
                               {p.packagings.length > 0 &&
-                                ` · ${p.packagings.map((k) => `${k.name.toLowerCase()} de ${k.units}`).join(', ')}`}
+                                ` · ${p.packagings.map((k) => t('pp.packItem', { name: k.name.toLowerCase(), units: k.units })).join(', ')}`}
                             </span>
                           </TableCell>
                           {data.priceLists.map((l) => {
@@ -188,9 +186,9 @@ export function PricesPage() {
                               <TableCell key={l.id}>
                                 <Input
                                   inputMode="decimal"
-                                  aria-label={`Prix de ${productName(p)} pour ${l.name}`}
+                                  aria-label={t('pp.priceAria', { product: productName(p), list: l.name })}
                                   aria-invalid={bad || undefined}
-                                  placeholder="Non vendu"
+                                  placeholder={t('pp.notSold')}
                                   value={value}
                                   onChange={(e) => setDraft((d) => ({ ...d, [key]: e.target.value }))}
                                   className="h-8 w-32 tabular-nums"
@@ -210,20 +208,16 @@ export function PricesPage() {
                 </div>
                 <div className="flex flex-wrap items-center justify-end gap-3">
                   <span className="text-sm text-muted-foreground">
-                    {invalid
-                      ? 'Un prix est illisible : un nombre, sans lettres.'
-                      : changed.length
-                        ? `${changed.length} prix modifié${changed.length > 1 ? 's' : ''}`
-                        : 'Laissez une case vide si le produit n’est pas vendu à ce type de client.'}
+                    {invalid ? t('pp.invalid') : changed.length ? t('pp.changedCount', { count: changed.length }) : t('pp.hint')}
                   </span>
                   {changed.length > 0 && (
                     <Button variant="outline" onClick={() => setDraft({})}>
-                      Annuler
+                      {t('common:cancel')}
                     </Button>
                   )}
                   <Button disabled={!changed.length || invalid || save.isPending} onClick={() => save.mutate(undefined)}>
                     {save.isPending && <Loader2 className="animate-spin" aria-hidden />}
-                    Enregistrer les prix
+                    {t('pp.savePrices')}
                   </Button>
                 </div>
               </div>
@@ -248,11 +242,12 @@ function PriceListDialog({ list, onClose }: { list: PriceList | null | undefined
 }
 
 function PriceListForm({ list, onClose }: { list: PriceList | null; onClose: () => void }) {
+  const { t } = useTranslation('orders')
   const [name, setName] = useState(list?.name ?? '')
   const save = useApiMutation(
     () =>
       list ? api.patch(`/orders/price-lists/${list.id}`, { name: name.trim() }) : api.post('/orders/price-lists', { name: name.trim() }),
-    { success: list ? 'Type de client renommé' : 'Type de client créé', invalidate: [['orders'], ['outlets']], onSuccess: onClose },
+    { success: list ? t('toast.listRenamed') : t('toast.listCreated'), invalidate: [['orders'], ['outlets']], onSuccess: onClose },
   )
   return (
     <form
@@ -263,20 +258,20 @@ function PriceListForm({ list, onClose }: { list: PriceList | null; onClose: () 
       }}
     >
       <DialogHeader>
-        <DialogTitle>{list ? 'Renommer le type de client' : 'Nouveau type de client'}</DialogTitle>
-        <DialogDescription>Ex. : Grossiste, Demi-grossiste, Détaillant, Supermarché.</DialogDescription>
+        <DialogTitle>{list ? t('dialog.renameTitle') : t('dialog.newTitle')}</DialogTitle>
+        <DialogDescription>{t('dialog.desc')}</DialogDescription>
       </DialogHeader>
       <Field>
-        <FieldLabel htmlFor="price-list-name">Nom</FieldLabel>
+        <FieldLabel htmlFor="price-list-name">{t('dialog.name')}</FieldLabel>
         <Input id="price-list-name" autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
       </Field>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose}>
-          Annuler
+          {t('common:cancel')}
         </Button>
         <Button type="submit" disabled={!name.trim() || save.isPending}>
           {save.isPending && <Loader2 className="animate-spin" aria-hidden />}
-          Enregistrer
+          {t('common:save')}
         </Button>
       </DialogFooter>
     </form>
@@ -284,8 +279,9 @@ function PriceListForm({ list, onClose }: { list: PriceList | null; onClose: () 
 }
 
 function RemovePriceListDialog({ list, onClose }: { list: PriceList | null; onClose: () => void }) {
+  const { t } = useTranslation('orders')
   const remove = useApiMutation(() => api.delete(`/orders/price-lists/${list!.id}`), {
-    success: 'Type de client supprimé',
+    success: t('toast.listRemoved'),
     invalidate: [['orders'], ['outlets']],
     onSuccess: onClose,
   })
@@ -293,21 +289,18 @@ function RemovePriceListDialog({ list, onClose }: { list: PriceList | null; onCl
     <Dialog open={!!list} onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Supprimer « {list?.name} » ?</DialogTitle>
+          <DialogTitle>{t('remove.title', { name: list?.name })}</DialogTitle>
           <DialogDescription>
-            {list?.outlets
-              ? `Ses ${list.outlets} point(s) de vente passeront au type de client par défaut et à ses prix.`
-              : 'Ses prix seront supprimés.'}{' '}
-            Les commandes déjà prises gardent leurs prix.
+            {list?.outlets ? t('remove.descWithOutlets', { count: list.outlets }) : t('remove.descNoOutlets')} {t('remove.descRest')}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Annuler
+            {t('common:cancel')}
           </Button>
           <Button variant="destructive" disabled={remove.isPending} onClick={() => remove.mutate(undefined)}>
             {remove.isPending && <Loader2 className="animate-spin" aria-hidden />}
-            Supprimer
+            {t('remove.confirm')}
           </Button>
         </DialogFooter>
       </DialogContent>

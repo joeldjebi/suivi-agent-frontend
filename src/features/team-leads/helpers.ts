@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next'
 import type { LeadStats } from '@/lib/types'
 
 /** « 8 min », « 1 h 05 » */
@@ -27,13 +28,13 @@ export function daysSince(value: string | null): number | null {
 export const ABSENT_DAYS = 3
 
 /** Points d'attention d'un chef sur la période. */
-export function leadAlerts(l: LeadStats): string[] {
+export function leadAlerts(l: LeadStats, t: TFunction<'teams'>): string[] {
   const alerts: string[] = []
   const absent = daysSince(l.lastLoginAt)
-  if (l.requestsUnanswered > 0) alerts.push(`${l.requestsUnanswered} demande${l.requestsUnanswered > 1 ? 's' : ''} sans réponse`)
-  if (absent === null) alerts.push('Jamais connecté')
-  else if (absent >= ABSENT_DAYS) alerts.push(`Pas connecté depuis ${absent} jours`)
-  if (l.groups.length === 0) alerts.push('Aucun groupe')
-  if (!l.isActive) alerts.push('Compte désactivé')
+  if (l.requestsUnanswered > 0) alerts.push(t('leads.alertUnanswered', { count: l.requestsUnanswered }))
+  if (absent === null) alerts.push(t('leads.alertNever'))
+  else if (absent >= ABSENT_DAYS) alerts.push(t('leads.alertNotSince', { days: absent }))
+  if (l.groups.length === 0) alerts.push(t('leads.alertNoGroup'))
+  if (!l.isActive) alerts.push(t('leads.alertDisabled'))
   return alerts
 }

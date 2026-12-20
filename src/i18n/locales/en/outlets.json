@@ -1,0 +1,263 @@
+{
+  "status": {
+    "new": "New",
+    "prospect": "Prospect",
+    "active": "Active customer",
+    "inactive": "Inactive",
+    "closed": "Closed"
+  },
+  "g": {
+    "all": "All",
+    "edit": "Edit",
+    "reject": "Reject",
+    "transfer": "Transfer",
+    "choose": "Choose",
+    "outOfZone": "Out of zone",
+    "toLocate": "To locate",
+    "overdue": "Overdue",
+    "noneMatch": "No matching outlet.",
+    "filterByStatus": "Filter by status",
+    "searchLabel": "Search for an outlet",
+    "atMeters": "{{distance}} m away",
+    "noAgent": "No owner",
+    "agentFallback": "Agent"
+  },
+  "field": {
+    "yes": "Yes",
+    "no": "No",
+    "manager": "Manager",
+    "phone": "Phone",
+    "landmark": "Landmark",
+    "added": "Added",
+    "status": "Status"
+  },
+  "visit": {
+    "never": "Never visited",
+    "today": "Visited today",
+    "daysAgo": "Visited {{days}} d ago"
+  },
+  "toast": {
+    "frequencySaved": "Visit frequency saved",
+    "commentAdded": "Comment added",
+    "statusChanged": "Status: {{status}}",
+    "merged": "Records merged",
+    "removed": "Outlet deleted",
+    "visitRejected": "Visit rejected",
+    "nothingToChange": "Nothing to change: already handled by this agent",
+    "transferred_one": "{{count}} outlet transferred",
+    "transferred_other": "{{count}} outlets transferred",
+    "updated": "Outlet updated",
+    "added": "Outlet added",
+    "sheetSaved": "Record saved",
+    "visitFormsSaved": "Visit forms saved"
+  },
+  "freq": {
+    "sectionAria": "Visits",
+    "notTracked": "Visit frequency not tracked.",
+    "overdue_one": "{{count}} day overdue: visit expected on {{date}}",
+    "overdue_other": "{{count}} days overdue: visit expected on {{date}}",
+    "nextBefore": "Next visit before {{date}}",
+    "visit": "Visit",
+    "frequencyAria": "Visit frequency",
+    "defaultDays": "Default ({{days}} d)",
+    "defaultUntracked": "Default (not tracked)",
+    "everyDays": "Every {{days}} days",
+    "likeOrgDays": "Like the organization (every {{days}} d)",
+    "likeOrgUntracked": "Like the organization (not tracked)"
+  },
+  "picker": {
+    "chooseZonesFirst": "Choose the zones first.",
+    "searchPlaceholder": "Name, manager, landmark",
+    "selectedCount_one": "{{count}} selected",
+    "selectedCount_other": "{{count}} selected",
+    "deselectShown": "Deselect shown",
+    "selectAllShown": "Select all ({{count}})",
+    "noneInZones": "No outlet in these zones.",
+    "truncated": "Only the first 200 outlets of each zone are shown: use the search.",
+    "outsideZones_one": "{{count}} outlet chosen outside the shown zones.",
+    "outsideZones_other": "{{count}} outlets chosen outside the shown zones."
+  },
+  "place": {
+    "moveTo": "Click the new position of",
+    "clickSpot": "Click where the outlet is"
+  },
+  "page": {
+    "title": "Outlets",
+    "count_one": "{{count}} outlet",
+    "count_other": "{{count}} outlets",
+    "add": "Add",
+    "cancel": "Cancel",
+    "moreActions": "More actions"
+  },
+  "menu": {
+    "import": "Import a list…",
+    "fields": "Record fields…",
+    "visitForms": "Visit forms…"
+  },
+  "filter": {
+    "searchPlaceholder": "Name, manager, phone, landmark",
+    "zone": "Zone",
+    "allZones": "All zones",
+    "zoneFallback": "Zone",
+    "agent": "Owner agent",
+    "allAgents": "All agents",
+    "transferAll": "Transfer all",
+    "exportDescription": "Shown outlets (filters included)"
+  },
+  "empty": {
+    "title": "No outlet",
+    "desc": "Your agents add them on site from the app. You can also click “Add” then on the map, or import a list."
+  },
+  "legend": {
+    "statusColor": "Status (color)",
+    "marker": "Marker",
+    "overdue": "Overdue visit",
+    "category": "Business type (icon)"
+  },
+  "category": {
+    "shop": "Shop",
+    "minimarket": "Minimarket",
+    "kiosk": "Kiosk",
+    "pharmacy": "Pharmacy",
+    "bar": "Bar",
+    "restaurant": "Restaurant",
+    "wholesaler": "Wholesaler",
+    "gasStation": "Gas station",
+    "marketStall": "Market stall"
+  },
+  "hint": {
+    "visitForms": "Your agents cannot yet visit an outlet without a mission: choose the visit forms.",
+    "choose": "Choose"
+  },
+  "sheet": {
+    "titleFallback": "Outlet",
+    "zone": "Zone {{name}}",
+    "since": "for {{time}}",
+    "toLocateNote": "To locate: the first agent on site records its position.",
+    "actions": "Actions",
+    "place": "Place on the map",
+    "move": "Move on the map",
+    "merge": "Merge with a duplicate…",
+    "delete": "Delete…",
+    "addedBy": "by {{name}}",
+    "photoAria": "Photo: {{name}}",
+    "visits": "Visits",
+    "freeVisit": "Free visit",
+    "rejectedSuffix": "rejected",
+    "history": "History",
+    "historyAdded": "Added · {{status}}",
+    "note": "Note",
+    "becomes": "becomes"
+  },
+  "statusForm": {
+    "title": "Change the status",
+    "statusAria": "Status",
+    "commentPlaceholder": "Comment (optional): first order placed, closed for works…",
+    "commentAria": "Comment"
+  },
+  "merge": {
+    "title": "Merge “{{name}}”",
+    "desc": "Choose the record to keep: it takes over the history, photos and the information it lacks. “{{name}}” is then deleted.",
+    "searchPlaceholder": "Name, manager, phone",
+    "searchLabel": "Search the record to keep",
+    "noMatch": "No other matching record.",
+    "confirm": "Merge into “{{name}}”",
+    "confirmPlaceholder": "…"
+  },
+  "remove": {
+    "title": "Delete “{{name}}”?",
+    "desc": "The record, its history and its photos are deleted permanently. For a business that has ceased activity, prefer the “Closed” status.",
+    "confirm": "Delete permanently"
+  },
+  "rejectVisit": {
+    "title": "Reject the visit?",
+    "desc": "It will no longer count: last visit, overdue, readings and dashboard. The agent is notified of the reason.",
+    "reasonPlaceholder": "Reason (e.g. blurry photo)",
+    "reasonAria": "Rejection reason"
+  },
+  "transfer": {
+    "allOf_one": "the {{count}} outlet of {{name}}",
+    "allOf_other": "the {{count}} outlets of {{name}}",
+    "title": "Transfer {{what}}",
+    "desc": "The new owner agent finds them in their app; the former one no longer sees them (except on a visit mission). The change is recorded in each record's history.",
+    "newAgent": "New owner",
+    "chooseAgent": "Choose an agent",
+    "noAgentZone": "No owner (zone agents)",
+    "reasonLabel": "Reason (optional)",
+    "reasonPlaceholder": "E.g. route reorganization, leave of absence",
+    "reasonHint": "Sent to the agents concerned and kept in the history."
+  },
+  "agent": {
+    "title": "Owner agent",
+    "noneVisible": "No owner: visible to the zone agents",
+    "historyAria": "Owners history",
+    "then": "then",
+    "by": "by {{name}}"
+  },
+  "form": {
+    "errName": "Give the outlet a name.",
+    "errRequired": "The “{{label}}” field is required.",
+    "editTitle": "Edit the outlet",
+    "newTitle": "New outlet",
+    "newPosition": "New position chosen on the map",
+    "position": "Position chosen on the map",
+    "appNote": "Agents also add outlets from the app, on site.",
+    "dupTitle": "A similar outlet already exists nearby",
+    "dupSame": "It's the same: cancel",
+    "dupOther": "It's another business: add",
+    "name": "Name",
+    "namePlaceholder": "E.g. Awa Shop",
+    "category": "Business type",
+    "categoryPlaceholder": "Shop, Kiosk…",
+    "landmarkPlaceholder": "E.g. across from the market pharmacy",
+    "comment": "Comment (optional)",
+    "sheet": "Record",
+    "photoNote": "Photo taken on site from the mobile app."
+  },
+  "fields": {
+    "title": "Outlet record",
+    "desc": "The name, type, manager, phone, landmark, photo and position are always requested. Add here what your organization wants to know in addition: area, has a fridge, market day…",
+    "extraTitle": "Extra fields",
+    "empty": "No extra field: the record is limited to the basic information."
+  },
+  "import": {
+    "title": "Import outlets",
+    "desc": "One row per outlet. The position (latitude, longitude) is optional: without it, the outlet is “to locate” and the first agent on site records it.",
+    "noun": {
+      "one": "outlet",
+      "many": "outlets",
+      "added": "added",
+      "addedMany": "added"
+    },
+    "hint": "Recognized columns: Name, Type, Manager, Phone, Landmark, Latitude, Longitude, Status and the record fields."
+  },
+  "visitForms": {
+    "title": "Visit forms",
+    "desc": "The forms the agent can fill in while visiting an outlet, without a mission. They are the same as the mission ones: create or edit them in Missions → Forms.",
+    "none": "No form.",
+    "create": "Create a form",
+    "fieldCount_one": "{{count}} field",
+    "fieldCount_other": "{{count}} fields",
+    "perProduct": "per-product reading",
+    "warning": "Without a form, agents can only visit an outlet through a mission."
+  },
+  "visitDetail": {
+    "title": "Visit · {{name}}",
+    "titleFallback": "Visit",
+    "atMetersFull": "{{distance}} m from the outlet",
+    "rejected": "Visit rejected",
+    "rejectedReason": "Visit rejected: {{reason}}",
+    "answers": "Answers",
+    "readings": "Products recorded",
+    "competitor": "competitor",
+    "outOfStock": "Out of stock",
+    "stock": "Stock {{qty}}",
+    "sold": "Sold {{qty}}",
+    "present": "Present",
+    "photos": "Photos",
+    "noPhotos": "No photo for this visit.",
+    "shelfScore": "Shelf: {{score}} / 100",
+    "analyze": "Analyze with AI",
+    "shelfAnalysis": "Shelf analysis by AI"
+  }
+}

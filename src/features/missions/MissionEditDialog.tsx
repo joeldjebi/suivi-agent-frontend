@@ -2,6 +2,7 @@ import { ProgressMethod, VisitMode } from '@suivi/shared'
 import { useQuery } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -38,10 +39,13 @@ export function MissionEditDialog({
 }
 
 function EditForm({ mission, onDone }: { mission: MissionDetail; onDone: () => void }) {
+  const { t } = useTranslation('missions')
   const initialDue = mission.dueDate ? dateInput(new Date(mission.dueDate)) : ''
   const manual = mission.progressMethod === ProgressMethod.Manual
   const [title, setTitle] = useState(mission.title)
+  const [titleEn, setTitleEn] = useState(mission.titleEn ?? '')
   const [description, setDescription] = useState(mission.description ?? '')
+  const [descriptionEn, setDescriptionEn] = useState(mission.descriptionEn ?? '')
   const [target, setTarget] = useState(mission.targetValue != null ? String(mission.targetValue) : '')
   const [dueDate, setDueDate] = useState(initialDue)
   const [error, setError] = useState<string | null>(null)
@@ -79,22 +83,24 @@ function EditForm({ mission, onDone }: { mission: MissionDetail; onDone: () => v
     () =>
       api.patch(`/missions/${mission.id}`, {
         title: title.trim(),
+        title_en: titleEn.trim() || undefined,
         description: description.trim(),
+        description_en: descriptionEn.trim() || undefined,
         ...(manual || listVisits ? {} : { targetValue: Number(target.replace(',', '.')) }),
         ...(listVisits && outletIds ? { outletIds } : {}),
         // Échéance inchangée : renvoyée telle quelle (même si elle est déjà passée).
         ...(dueDate && dueDate !== initialDue ? { dueDate: dueFromInput(dueDate) } : {}),
         ...(zonesChanged ? { zoneIds } : {}),
       }),
-    { success: 'Mission mise à jour', invalidate: [['missions']], onSuccess: onDone },
+    { success: t('edit.updatedToast'), invalidate: [['missions']], onSuccess: onDone },
   )
 
   const submit = () => {
-    if (!title.trim()) return setError('Donnez un titre à la mission.')
-    if (!manual && !listVisits && !(Number(target.replace(',', '.')) > 0)) return setError('L’objectif doit être un nombre supérieur à 0.')
-    if (listVisits && outletIds && !outletIds.length) return setError('Gardez au moins un point de vente à visiter.')
-    if (dueDate !== initialDue && dueDate && dueDate < today) return setError('L’échéance ne peut pas être une date passée.')
-    if (!zoneIds.length) return setError('Choisissez au moins une zone où la mission se fait.')
+    if (!title.trim()) return setError(t('edit.errTitle'))
+    if (!manual && !listVisits && !(Number(target.replace(',', '.')) > 0)) return setError(t('edit.errObjective'))
+    if (listVisits && outletIds && !outletIds.length) return setError(t('edit.errKeepOutlet'))
+    if (dueDate !== initialDue && dueDate && dueDate < today) return setError(t('edit.errDuePast'))
+    if (!zoneIds.length) return setError(t('edit.errZone'))
     setError(null)
     save.mutate(undefined)
   }
@@ -102,32 +108,46 @@ function EditForm({ mission, onDone }: { mission: MissionDetail; onDone: () => v
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Modifier la mission</DialogTitle>
-        <DialogDescription>Le type, l’affectation et la méthode de calcul ne changent pas.</DialogDescription>
+        <DialogTitle>{t('edit.title')}</DialogTitle>
+        <DialogDescription>{t('edit.desc')}</DialogDescription>
       </DialogHeader>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="edit-title">Titre</FieldLabel>
+          <FieldLabel htmlFor="edit-title">{t('edit.titleLabel')}</FieldLabel>
           <Input id="edit-title" value={title} onChange={(e) => setTitle(e.target.value)} />
         </Field>
         <Field>
-          <FieldLabel htmlFor="edit-desc">Consignes (facultatif)</FieldLabel>
+          <FieldLabel htmlFor="edit-title-en">{t('form.titleEn')}</FieldLabel>
+          <Input id="edit-title-en" placeholder={t('form.enPlaceholder')} value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="edit-desc">{t('edit.instructions')}</FieldLabel>
           <Textarea id="edit-desc" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="edit-desc-en">{t('form.instructionsEn')}</FieldLabel>
+          <Textarea
+            id="edit-desc-en"
+            rows={3}
+            placeholder={t('form.enPlaceholder')}
+            value={descriptionEn}
+            onChange={(e) => setDescriptionEn(e.target.value)}
+          />
         </Field>
         {!manual && !listVisits && (
           <Field>
-            <FieldLabel htmlFor="edit-target">{mission.visitMode ? 'Points de vente à visiter' : 'Objectif'}</FieldLabel>
+            <FieldLabel htmlFor="edit-target">{mission.visitMode ? t('edit.objectiveVisits') : t('edit.objective')}</FieldLabel>
             <Input id="edit-target" inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} />
           </Field>
         )}
         {listVisits && (
           <Field>
-            <FieldLabel>Points de vente à visiter</FieldLabel>
+            <FieldLabel>{t('edit.outletsToVisit')}</FieldLabel>
             <OutletPicker zoneIds={zoneIds} value={currentOutlets} onChange={setOutletIds} />
           </Field>
         )}
         <Field>
-          <FieldLabel>Zones</FieldLabel>
+          <FieldLabel>{t('edit.zones')}</FieldLabel>
           <ZonePicker
             zones={eligible}
             value={zoneIds}
@@ -136,7 +156,7 @@ function EditForm({ mission, onDone }: { mission: MissionDetail; onDone: () => v
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="edit-due">Échéance</FieldLabel>
+          <FieldLabel htmlFor="edit-due">{t('edit.dueDate')}</FieldLabel>
           <Input
             id="edit-due"
             type="date"
@@ -144,9 +164,7 @@ function EditForm({ mission, onDone }: { mission: MissionDetail; onDone: () => v
             value={dueDate}
             onChange={(e) => setDueDate(e.target.value)}
           />
-          {initialDue && initialDue < today && (
-            <FieldDescription>Échéance dépassée : choisissez une nouvelle date pour prolonger la mission.</FieldDescription>
-          )}
+          {initialDue && initialDue < today && <FieldDescription>{t('edit.dueOverdue')}</FieldDescription>}
         </Field>
         {error && (
           <p role="alert" className="text-sm text-destructive">
@@ -156,11 +174,11 @@ function EditForm({ mission, onDone }: { mission: MissionDetail; onDone: () => v
       </FieldGroup>
       <DialogFooter>
         <Button variant="outline" onClick={onDone}>
-          Annuler
+          {t('cancel')}
         </Button>
         <Button disabled={save.isPending} onClick={submit}>
           {save.isPending && <Loader2 className="animate-spin" aria-hidden />}
-          Enregistrer
+          {t('save')}
         </Button>
       </DialogFooter>
     </>

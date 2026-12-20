@@ -1,0 +1,66 @@
+{
+  "title": "Access log",
+  "desc": "Logins and changes made in your workspace.",
+  "empty": "Empty log",
+  "col": {
+    "date": "Date",
+    "user": "User",
+    "action": "Action",
+    "result": "Result",
+    "ip": "IP address"
+  },
+  "outcome": {
+    "granted": "Success",
+    "denied": "Denied"
+  },
+  "verb": {
+    "add": "Added",
+    "remove": "Deleted",
+    "decision": "Decision",
+    "refusal": "Rejected",
+    "modification": "Changed"
+  },
+  "entry": "{{subject}} · {{verb}}",
+  "action": {
+    "register": "Workspace created",
+    "login": "Login",
+    "loginFailed": "Failed login"
+  },
+  "subjectFallback": "Workspace",
+  "subject": {
+    "Alerts": "Alerts",
+    "Auth": "Account",
+    "Billing": "Billing",
+    "Branding": "Branding",
+    "Broadcasts": "Team messages",
+    "Days": "Work days",
+    "Devices": "Phones",
+    "Exports": "Exports",
+    "Groups": "Groups",
+    "Me": "Profile",
+    "MissionTypes": "Forms",
+    "Missions": "Missions",
+    "Notifications": "Notifications",
+    "Onboarding": "Getting started",
+    "Orders": "Orders",
+    "Outlets": "Outlets",
+    "Payroll": "Remuneration",
+    "Photos": "Photos",
+    "Positions": "Positions",
+    "Products": "Products",
+    "Reports": "Reports",
+    "Safety": "Safety",
+    "Settings": "Settings",
+    "Setup": "Getting started",
+    "Subscriptions": "Subscription",
+    "Suggestions": "Reported products",
+    "Support": "Support",
+    "TeamLeads": "Team leads",
+    "Users": "Users",
+    "ZoneRequests": "Zone requests",
+    "Zones": "Zones"
+  },
+  "prev": "Previous",
+  "next": "Next",
+  "pageOf": "Page {{page}} / {{pages}}"
+}

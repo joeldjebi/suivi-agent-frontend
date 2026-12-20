@@ -1,6 +1,7 @@
 import { Role, type TransferLegStatus, type TransferStatus } from '@suivi/shared'
 import { CheckCircle2, CircleDashed, Clock, Handshake, Search, ShieldQuestion, Users, XCircle } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { EmptyState, Page, PageHeader, QueryState } from '@/components/app/page'
 import { StatusPill } from '@/components/app/status'
 import { Button } from '@/components/ui/button'
@@ -47,6 +48,7 @@ const LEG_ICON = {
  * collègues, remises. Le chef valide les parts proposées par ses agents à une autre équipe.
  */
 export function TransfersPage() {
+  const { t: tr } = useTranslation('vanSales')
   const [state, setState] = useState<'open' | 'all'>('open')
   const transfers = useTransfers(state)
   const month = useTransfers('all')
@@ -67,43 +69,43 @@ export function TransfersPage() {
     .slice(0, 5)
 
   const approve = useApiMutation((legId: string) => api.post(`/van-sales/transfers/legs/${legId}/approve`, {}), {
-    success: 'Dépannage validé : le collègue est prévenu',
+    success: tr('toast.approve'),
     invalidate: [['stock', 'transfers']],
   })
 
   return (
     <Page>
-      <PageHeader
-        title="Dépannages"
-        description="Un agent en rupture demande des produits ; ses collègues proches prennent chacun une part et la remettent sur place, en scannant son code."
-      />
+      <PageHeader title={tr('page.transfersTitle')} description={tr('page.transfersDesc')} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi icon={Search} label="En recherche" value={String(all.filter((t) => t.status === 'open').length)} />
-        <Kpi icon={Clock} label="Tout réservé, en route" value={String(all.filter((t) => t.status === 'covered').length)} />
+        <Kpi icon={Search} label={tr('tr.kpiSearching')} value={String(all.filter((t) => t.status === 'open').length)} />
+        <Kpi icon={Clock} label={tr('tr.kpiReserved')} value={String(all.filter((t) => t.status === 'covered').length)} />
         <Kpi
           icon={ShieldQuestion}
-          label="Parts à valider"
+          label={tr('tr.kpiToApprove')}
           value={String(toApprove.length)}
           tone={toApprove.length ? 'text-status-alert' : undefined}
         />
-        <Kpi icon={CheckCircle2} label="Terminés (30 jours)" value={String(doneCount)} />
+        <Kpi icon={CheckCircle2} label={tr('tr.kpiDone')} value={String(doneCount)} />
       </div>
 
       {toApprove.length > 0 && user.role !== Role.Agent && (
-        <Card title="Parts à valider (collègue d’une autre équipe)">
+        <Card title={tr('tr.approveCard')}>
           <ul className="flex flex-col divide-y">
             {toApprove.map(({ t, l }) => (
               <li key={l.id} className="flex flex-wrap items-center justify-between gap-3 py-2 text-sm">
                 <span>
-                  <span className="font-medium">{l.giverName}</span> propose de dépanner{' '}
-                  <span className="font-medium">{t.requesterName}</span> : {l.lines.map((x) => `${x.quantity} × ${x.name}`).join(', ')}
+                  <span className="font-medium">{l.giverName}</span>
+                  {tr('tr.proposesVerb')}
+                  <span className="font-medium">{t.requesterName}</span>
+                  {tr('tr.proposesColon')}
+                  {l.lines.map((x) => `${x.quantity} × ${x.name}`).join(', ')}
                 </span>
                 <span className="flex gap-2">
                   <Button size="sm" disabled={approve.isPending} onClick={() => approve.mutate(l.id)}>
-                    Valider
+                    {tr('g.validate')}
                   </Button>
                   <Button size="sm" variant="outline" onClick={() => setRejecting({ legId: l.id, giverName: l.giverName })}>
-                    Refuser
+                    {tr('g.reject')}
                   </Button>
                 </span>
               </li>
@@ -115,14 +117,14 @@ export function TransfersPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Tabs value={state} onValueChange={(v) => setState(v as 'open' | 'all')}>
           <TabsList>
-            <TabsTrigger value="open">En cours</TabsTrigger>
-            <TabsTrigger value="all">30 derniers jours</TabsTrigger>
+            <TabsTrigger value="open">{tr('tr.tabsOpen')}</TabsTrigger>
+            <TabsTrigger value="all">{tr('tr.tabsAll')}</TabsTrigger>
           </TabsList>
         </Tabs>
         {frequent.length > 0 && (
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <Users className="size-4" aria-hidden />
-            Les plus dépannés : {frequent.map((f) => `${f.name} (${f.count})`).join(', ')}
+            {tr('tr.mostHelped', { list: frequent.map((f) => `${f.name} (${f.count})`).join(', ') })}
           </p>
         )}
       </div>
@@ -131,8 +133,8 @@ export function TransfersPage() {
         {list.length === 0 ? (
           <EmptyState
             icon={Handshake}
-            title={state === 'open' ? 'Aucun dépannage en cours' : 'Aucun dépannage ces 30 derniers jours'}
-            description="Depuis l’app, un agent en rupture liste ce qu’il lui faut : ses collègues proches qui ont ces produits sont prévenus."
+            title={state === 'open' ? tr('tr.emptyOpenTitle') : tr('tr.emptyAllTitle')}
+            description={tr('tr.emptyDesc')}
           />
         ) : (
           <div className="flex flex-col gap-4">
@@ -164,14 +166,15 @@ function TransferCard({
   onApprove: (legId: string) => void
   onReject: (leg: { legId: string; giverName: string }) => void
 }) {
+  const { t: tr } = useTranslation('vanSales')
   return (
     <section className="overflow-hidden rounded-lg border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
         <div>
           <h2 className="font-semibold">{t.requesterName}</h2>
           <p className="text-xs text-muted-foreground">
-            Demandé le {formatDateTime(t.createdAt)}
-            {t.widenedAt && ' · élargi aux autres équipes'}
+            {tr('tr.requestedOn', { date: formatDateTime(t.createdAt) })}
+            {t.widenedAt && ` · ${tr('tr.widened')}`}
             {t.note && ` · « ${t.note} »`}
           </p>
         </div>
@@ -181,11 +184,11 @@ function TransferCard({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Produit</TableHead>
-              <TableHead className="text-right">Demandé</TableHead>
-              <TableHead className="text-right">Réservé</TableHead>
-              <TableHead className="text-right">Remis</TableHead>
-              <TableHead className="text-right">Reste</TableHead>
+              <TableHead>{tr('col.product')}</TableHead>
+              <TableHead className="text-right">{tr('tr.colRequested')}</TableHead>
+              <TableHead className="text-right">{tr('tr.colReserved')}</TableHead>
+              <TableHead className="text-right">{tr('tr.colGiven')}</TableHead>
+              <TableHead className="text-right">{tr('tr.colRemaining')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -207,19 +210,23 @@ function TransferCard({
       </div>
       <div className="flex flex-col gap-2 border-t px-4 py-3 text-sm">
         {t.legs.length === 0 ? (
-          <p className="text-muted-foreground">Aucun collègue n’a encore pris de part.</p>
+          <p className="text-muted-foreground">{tr('tr.noLegs')}</p>
         ) : (
           t.legs.map((l) => (
             <div key={l.id} className="flex flex-wrap items-center justify-between gap-2">
               <span className="flex flex-wrap items-center gap-2">
                 <StatusPill tone={LEG_TONE[l.status]} icon={LEG_ICON[l.status]} label={l.statusLabel} className="h-5" />
                 <span className="font-medium">{l.giverName}</span>
-                {l.crossTeam && <span className="text-xs text-muted-foreground">(autre équipe)</span>}
+                {l.crossTeam && <span className="text-xs text-muted-foreground">{tr('tr.otherTeam')}</span>}
                 <span className="text-muted-foreground">
                   {l.status === 'done'
-                    ? `a remis ${l.given.map((g) => `${g.quantity} × ${l.lines.find((x) => x.productId === g.productId)?.name ?? ''}`).join(', ')}`
+                    ? tr('tr.gave', {
+                        lines: l.given
+                          .map((g) => `${g.quantity} × ${l.lines.find((x) => x.productId === g.productId)?.name ?? ''}`)
+                          .join(', '),
+                      })
                     : l.lines.map((x) => `${x.quantity} × ${x.name}`).join(', ')}
-                  {l.status === 'accepted' && l.expiresAt && ` · réservé jusqu’à ${formatTime(l.expiresAt)}`}
+                  {l.status === 'accepted' && l.expiresAt && ` · ${tr('tr.reservedUntil', { time: formatTime(l.expiresAt) })}`}
                   {l.releaseReason && ` · ${l.releaseReason}`}
                   {l.status === 'rejected' && l.decisionNote && ` · ${l.decisionNote}`}
                 </span>
@@ -227,10 +234,10 @@ function TransferCard({
               {canDecide && l.status === 'approval' && (
                 <span className="flex gap-2">
                   <Button size="sm" onClick={() => onApprove(l.id)}>
-                    Valider
+                    {tr('g.validate')}
                   </Button>
                   <Button size="sm" variant="outline" onClick={() => onReject({ legId: l.id, giverName: l.giverName })}>
-                    Refuser
+                    {tr('g.reject')}
                   </Button>
                 </span>
               )}
@@ -243,9 +250,10 @@ function TransferCard({
 }
 
 function RejectDialog({ leg, onClose }: { leg: { legId: string; giverName: string } | null; onClose: () => void }) {
+  const { t } = useTranslation('vanSales')
   const [note, setNote] = useState('')
   const reject = useApiMutation(() => api.post(`/van-sales/transfers/legs/${leg!.legId}/reject`, { note: note.trim() || undefined }), {
-    success: 'Part refusée : la demande reste ouverte aux autres collègues',
+    success: t('toast.rejectLeg'),
     invalidate: [['stock', 'transfers']],
     onSuccess: () => {
       setNote('')
@@ -256,25 +264,25 @@ function RejectDialog({ leg, onClose }: { leg: { legId: string; giverName: strin
     <Dialog open={!!leg} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Refuser la part de {leg?.giverName} ?</DialogTitle>
-          <DialogDescription>Le collègue et le demandeur sont prévenus ; la demande reste ouverte aux autres collègues.</DialogDescription>
+          <DialogTitle>{t('tr.rejectTitle', { name: leg?.giverName })}</DialogTitle>
+          <DialogDescription>{t('tr.rejectDesc')}</DialogDescription>
         </DialogHeader>
         <Field>
-          <FieldLabel htmlFor="transfer-reject-note">Motif (facultatif)</FieldLabel>
+          <FieldLabel htmlFor="transfer-reject-note">{t('tr.reasonOptional')}</FieldLabel>
           <Input
             id="transfer-reject-note"
             value={note}
             maxLength={300}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="Ex. : il a sa tournée à finir"
+            placeholder={t('tr.rejectPlaceholder')}
           />
         </Field>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Annuler
+            {t('common:cancel')}
           </Button>
           <Button variant="destructive" disabled={reject.isPending} onClick={() => reject.mutate(undefined)}>
-            Refuser
+            {t('g.reject')}
           </Button>
         </DialogFooter>
       </DialogContent>

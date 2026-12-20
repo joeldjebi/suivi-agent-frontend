@@ -1,0 +1,150 @@
+{
+  "logout": "Log out",
+  "close": "Close",
+  "period": {
+    "label": "Period",
+    "from": "From",
+    "to": "To",
+    "preset": {
+      "7d": "Last 7 days",
+      "30d": "Last 30 days",
+      "month": "This month",
+      "lastMonth": "Last month",
+      "custom": "Custom"
+    }
+  },
+  "pagination": {
+    "aria": "Pagination",
+    "range": "{{from}}–{{to}} of {{total}}",
+    "prev": "Previous page",
+    "next": "Next page"
+  },
+  "duration": {
+    "aria": "Work duration per day"
+  },
+  "map": {
+    "collapse": "Collapse the panel",
+    "fullscreen": "Full-screen map",
+    "mapAria": "Map"
+  },
+  "suspended": {
+    "title": "Subscription suspended",
+    "body": "An invoice was not paid on time. Agents and team leads no longer have access to the app until payment.",
+    "seeInvoices": "See the invoices",
+    "contactAdmin": "Contact your organization’s administrator."
+  },
+  "pending": {
+    "rejectedTitle": "Registration not accepted",
+    "pendingTitle": "Account awaiting approval",
+    "rejectedBody": "Your registration for “{{tenant}}” was not accepted.",
+    "rejectedReason": " Reason: {{reason}}",
+    "pendingBody": "Your registration for “{{tenant}}” has been received. Our team is approving your account shortly — you will be able to access the app as soon as it is activated.",
+    "loggedAs": "Logged in as {{email}}"
+  },
+  "agentNotice": {
+    "title": "Use the mobile app",
+    "desc": "The web platform is reserved for administrators and team leads.",
+    "body": "Choose your zone, start your day and carry out your missions from the PerformX app on your phone."
+  },
+  "routeError": {
+    "chunkTitle": "This page could not be loaded",
+    "errorTitle": "This page ran into a problem",
+    "chunkBody": "A new version of the app may be available. Reload to continue.",
+    "errorBody": "Reload the page. If the problem persists, contact support.",
+    "reload": "Reload"
+  },
+  "importDlg": {
+    "skipped_one": ", {{count}} row skipped",
+    "skipped_other": ", {{count}} rows skipped",
+    "colRow": "Row",
+    "colName": "Name",
+    "colReason": "Reason",
+    "downloadTemplate": "Download the Excel template",
+    "chooseFile": "Choose an Excel (.xlsx) or CSV file",
+    "import": "Import"
+  },
+  "fe": {
+    "addField": "Add a field",
+    "title": "Form fields",
+    "label": "Label",
+    "labelPlaceholder": "E.g. Amount collected (FCFA)",
+    "identifier": "Identifier: {{key}}",
+    "type": "Type",
+    "typeAria": "Type of field {{n}}",
+    "shelfPhoto": "Shelf photo, analyzed by the AI",
+    "shelfPhotoDesc": "The AI spots our products and competitors’, counts the facings and reads the prices; in the app, the product record is pre-filled.",
+    "options": "Options (one per line)",
+    "required": "Required",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "removeField": "Remove the field",
+    "recorded": "Recorded products",
+    "scopeAll": "All products",
+    "scopeOwn": "Our products",
+    "scopeCompetitor": "Competitors",
+    "scopeSelected": "A selection",
+    "categoryAria": "Category",
+    "categoryValue": "Category: {{category}}",
+    "allCategories": "All categories",
+    "competitor": "competitor",
+    "catalogEmpty": "The catalog is empty.",
+    "concerned_one": "{{count}} product today: {{list}}{{more}}. Products added to the catalog join it automatically.",
+    "concerned_other": "{{count}} products today: {{list}}{{more}}. Products added to the catalog join it automatically.",
+    "noneMatch": "No catalog product matches at the moment.",
+    "eachProduct": "For each product, the agent records",
+    "errProductsMeasures": "The record “{{name}}” must have products and at least one measure.",
+    "errProductsDefault": "per product",
+    "errFieldLabel": "Each field must have a label.",
+    "errDuplicateKey": "Two fields have the same identifier: rename one of them.",
+    "errSelectOptions": "Choice lists must offer at least one option.",
+    "labelEn": "Label (English)",
+    "labelEnPlaceholder": "English translation (optional)",
+    "optionsEn": "Options (English, one per line)",
+    "optionsEnPlaceholder": "English translation (optional)"
+  },
+  "remove": {
+    "deactivateToast": "Deactivated: “{{name}}”. It is reversible.",
+    "removeToast": "Permanently deleted: “{{name}}”.",
+    "chooseTitle": "Remove {{noun}} “{{name}}”",
+    "chooseDesc": "Choose how to remove this item.",
+    "deactivate": "Deactivate",
+    "recommended": "Recommended",
+    "deactivateEffectSuffix": "The history is kept and the operation is reversible.",
+    "deleteForever": "Delete permanently",
+    "deleteDesc": "Deletes the item and, in cascade, the data linked to it. Irreversible.",
+    "deleteTitle": "Permanently delete {{noun}} “{{name}}”?",
+    "irreversible": "This action is irreversible.",
+    "analyzing": "Analyzing linked data…",
+    "noLinked": "No data is linked to this item.",
+    "cascade": "Cascade deletion",
+    "linkedFallback": "linked item(s)",
+    "confirmLabel": "To confirm, type “{{name}}”",
+    "confirmHint": "Deactivation is still possible if you want to keep the history.",
+    "back": "Back"
+  },
+  "impact": {
+    "zone": {
+      "requests": "zone request(s) removed from history",
+      "days": "past day(s) will no longer have a zone",
+      "groups": "group(s) will lose this zone"
+    },
+    "group": {
+      "agents": "agent(s) will no longer belong to any group",
+      "missions": "group mission(s) deleted, with their forms",
+      "zones": "zone assignment(s) removed"
+    },
+    "user": {
+      "days": "work day(s) deleted",
+      "positions": "GPS position(s) deleted",
+      "submissions": "mission form(s) deleted",
+      "missions": "individual mission(s) deleted",
+      "ledGroups": "group(s) will lose their team lead"
+    },
+    "missionType": {
+      "missions": "mission(s) of this type deleted, with their forms"
+    },
+    "mission": {
+      "submissions": "received form(s) deleted"
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "page": {
+    "title": "Getting started",
+    "desc": "The steps to set up your organization. They tick off on their own as you go."
+  },
+  "showInMenu": "Show again in the menu",
+  "hideFromMenu": "Hide from the menu",
+  "wizard": {
+    "title": "Save time: the wizard sets everything up in 3 questions",
+    "desc": "Your business, your towns and your agents: zones, forms and a first mission are created for you.",
+    "launch": "Launch the wizard →"
+  },
+  "progress": {
+    "aria": "Progress",
+    "ready": "Your organization is ready",
+    "count_one": "{{done}} step of {{total}}",
+    "count_other": "{{done}} steps of {{total}}",
+    "stepsDone": "Steps completed",
+    "allDone": "All steps are done. You can hide this guide from the menu; it stays available from the documentation."
+  },
+  "help": {
+    "needHand": "Need a hand getting started?",
+    "writeUs": "Write to us from support"
+  },
+  "card": {
+    "done": "Done",
+    "cancel": "Undo",
+    "markDone": "Mark done",
+    "help": "Help"
+  },
+  "step": {
+    "prerequisites": {
+      "title": "Prepare the prerequisites",
+      "description": "Gather the equipment and information you need before launching your teams.",
+      "checklist": [
+        "One smartphone per agent (Android 7 or iOS 13 minimum), with GPS, SIM and data plan",
+        "The list of agents with their phone number (it is their login)",
+        "Your work areas and, if needed, your team leads",
+        "Your hours: start time, working days, end of day"
+      ],
+      "action": "Read the prerequisites"
+    },
+    "settings": {
+      "title": "Check the settings",
+      "description": "Time zone, expected start time, working days and alerts of your organization.",
+      "action": "Open the settings"
+    },
+    "zones": {
+      "title": "Draw your zones",
+      "description": "Draw on the map the areas where your agents work.",
+      "action": "Create a zone"
+    },
+    "teams": {
+      "title": "Organize your teams",
+      "description": "Name your team leads and assign them agents and zones.",
+      "actionLead": "Add a team lead",
+      "actionGroup": "Create a group"
+    },
+    "agents": {
+      "title": "Add your agents",
+      "description": "Create one account per agent with their phone number.",
+      "action": "Add an agent"
+    },
+    "missions": {
+      "title": "Prepare your forms",
+      "description": "Create a mission type with the information the agent fills in the field.",
+      "action": "Create a mission type"
+    },
+    "payroll": {
+      "title": "Set up remuneration",
+      "description": "Define a grid: fixed, amount per day or per form, bonuses and deductions.",
+      "action": "Create a grid"
+    },
+    "app": {
+      "title": "Install the agents’ app",
+      "description": "Each agent installs PerformX, logs in with their number and allows “Always” location. The step is validated on first login.",
+      "action": "See the agents"
+    },
+    "first_day": {
+      "title": "Start a first day",
+      "description": "An agent starts their day from the app: follow them on the map in real time. Begin with a trial with one or two agents.",
+      "action": "Open the map"
+    }
+  }
+}

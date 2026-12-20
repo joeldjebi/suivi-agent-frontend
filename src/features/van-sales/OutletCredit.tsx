@@ -1,6 +1,7 @@
-import { Feature, PAYMENT_METHOD_LABELS, PaymentMethod, Role } from '@suivi/shared'
+import { Feature, PaymentMethod, Role } from '@suivi/shared'
 import { HandCoins, Loader2 } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldLabel } from '@/components/ui/field'
@@ -20,13 +21,14 @@ const amountOf = (s: string) => Number(s.replace(/\s/g, '').replace(',', '.'))
  * (réglé par l'administrateur), ses ventes à régler, et l'encaissement d'un paiement.
  */
 export function OutletCredit({ outletId }: { outletId: string }) {
+  const { t } = useTranslation('vanSales')
   const enabled = useFeature(Feature.VanSales)
   const { user } = useMe()
   const balance = useOutletBalance(outletId, enabled)
   const [paying, setPaying] = useState(false)
   const [limit, setLimit] = useState<string | null>(null)
   const saveLimit = useApiMutation((value: number | null) => api.put(`/van-sales/outlets/${outletId}/credit-limit`, { limit: value }), {
-    success: 'Plafond de crédit enregistré',
+    success: t('toastCredit.limitSaved'),
     invalidate: [['van-sales', 'balance', outletId]],
     onSuccess: () => setLimit(null),
   })
@@ -34,30 +36,30 @@ export function OutletCredit({ outletId }: { outletId: string }) {
   const b = balance.data
   const isAdmin = user.role === Role.Admin
   return (
-    <section className="flex flex-col gap-2" aria-label="Crédit et paiements">
+    <section className="flex flex-col gap-2" aria-label={t('credit.aria')}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-medium">Crédit et paiements</h3>
+        <h3 className="text-sm font-medium">{t('credit.title')}</h3>
         {user.role !== Role.Agent && b.outstanding > 0 && (
           <Button size="sm" variant="outline" onClick={() => setPaying(true)}>
-            <HandCoins aria-hidden /> Encaisser un paiement
+            <HandCoins aria-hidden /> {t('credit.collect')}
           </Button>
         )}
       </div>
       <dl className="grid grid-cols-3 gap-2 rounded-lg border p-3 text-sm">
         <div>
-          <dt className="text-xs text-muted-foreground">Doit</dt>
+          <dt className="text-xs text-muted-foreground">{t('credit.owes')}</dt>
           <dd className={`font-semibold tabular-nums ${b.outstanding > 0 ? 'text-status-paused' : ''}`}>{formatMoney(b.outstanding)}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted-foreground">Plafond</dt>
-          <dd className="font-medium tabular-nums">{b.creditLimit == null ? 'Pas de crédit' : formatMoney(b.creditLimit)}</dd>
+          <dt className="text-xs text-muted-foreground">{t('credit.limit')}</dt>
+          <dd className="font-medium tabular-nums">{b.creditLimit == null ? t('credit.noCredit') : formatMoney(b.creditLimit)}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted-foreground">Crédit possible</dt>
+          <dt className="text-xs text-muted-foreground">{t('credit.possible')}</dt>
           <dd className="font-medium tabular-nums">{b.creditLimit == null ? '—' : formatMoney(b.available)}</dd>
         </div>
         {b.advance > 0 && (
-          <p className="col-span-3 text-xs text-muted-foreground">Avance versée, pas encore utilisée : {formatMoney(b.advance)}</p>
+          <p className="col-span-3 text-xs text-muted-foreground">{t('credit.advance', { amount: formatMoney(b.advance) })}</p>
         )}
       </dl>
       {isAdmin &&
@@ -68,30 +70,30 @@ export function OutletCredit({ outletId }: { outletId: string }) {
             className="self-start"
             onClick={() => setLimit(b.creditLimit == null ? '' : String(b.creditLimit))}
           >
-            {b.creditLimit == null ? 'Autoriser le crédit…' : 'Modifier le plafond…'}
+            {b.creditLimit == null ? t('credit.allowCredit') : t('credit.editLimit')}
           </Button>
         ) : (
           <div className="flex flex-wrap items-end gap-2">
             <Field className="w-44">
-              <FieldLabel htmlFor={`limit-${outletId}`}>Plafond de crédit (FCFA)</FieldLabel>
+              <FieldLabel htmlFor={`limit-${outletId}`}>{t('credit.limitLabel')}</FieldLabel>
               <Input
                 id={`limit-${outletId}`}
                 inputMode="numeric"
                 value={limit}
                 onChange={(e) => setLimit(e.target.value.replace(/[^\d]/g, ''))}
-                placeholder="Ex. : 50000"
+                placeholder={t('credit.limitPlaceholder')}
               />
             </Field>
             <Button size="sm" disabled={limit === '' || saveLimit.isPending} onClick={() => saveLimit.mutate(amountOf(limit))}>
-              Enregistrer
+              {t('common:save')}
             </Button>
             {b.creditLimit != null && (
               <Button size="sm" variant="outline" disabled={saveLimit.isPending} onClick={() => saveLimit.mutate(null)}>
-                Retirer le crédit
+                {t('credit.removeCredit')}
               </Button>
             )}
             <Button size="sm" variant="ghost" onClick={() => setLimit(null)}>
-              Annuler
+              {t('common:cancel')}
             </Button>
           </div>
         ))}
@@ -102,10 +104,10 @@ export function OutletCredit({ outletId }: { outletId: string }) {
               <span>
                 {d.reference}
                 <span className="block text-xs text-muted-foreground">
-                  {formatDate(d.takenAt)} · total {formatMoney(d.total)}
+                  {formatDate(d.takenAt)} · {t('credit.total', { amount: formatMoney(d.total) })}
                 </span>
               </span>
-              <span className="font-medium text-status-paused tabular-nums">reste {formatMoney(d.due)}</span>
+              <span className="font-medium text-status-paused tabular-nums">{t('credit.remaining', { amount: formatMoney(d.due) })}</span>
             </li>
           ))}
         </ul>
@@ -117,24 +119,23 @@ export function OutletCredit({ outletId }: { outletId: string }) {
 
 /** Paiement reçu du client : il règle ses ventes dues, les plus anciennes d'abord. */
 function PaymentDialog({ balance, onClose }: { balance: OutletBalance; onClose: () => void }) {
+  const { t } = useTranslation('vanSales')
   const [amount, setAmount] = useState(String(balance.outstanding))
   const [method, setMethod] = useState<PaymentMethod>(PaymentMethod.Cash)
   const value = amountOf(amount)
   const pay = useApiMutation(
     () => api.post('/van-sales/payments', { clientId: crypto.randomUUID(), outletId: balance.outletId, amount: value, method }),
-    { success: 'Paiement enregistré', invalidate: [['van-sales'], ['orders']], onSuccess: onClose },
+    { success: t('pay.success'), invalidate: [['van-sales'], ['orders']], onSuccess: onClose },
   )
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Paiement de {balance.outletName}</DialogTitle>
-          <DialogDescription>
-            Il règle ses ventes dues, les plus anciennes d’abord. Doit : {formatMoney(balance.outstanding)}.
-          </DialogDescription>
+          <DialogTitle>{t('pay.title', { name: balance.outletName })}</DialogTitle>
+          <DialogDescription>{t('pay.desc', { amount: formatMoney(balance.outstanding) })}</DialogDescription>
         </DialogHeader>
         <Field>
-          <FieldLabel htmlFor="payment-amount">Montant reçu (FCFA)</FieldLabel>
+          <FieldLabel htmlFor="payment-amount">{t('pay.amountLabel')}</FieldLabel>
           <Input
             id="payment-amount"
             inputMode="decimal"
@@ -143,15 +144,15 @@ function PaymentDialog({ balance, onClose }: { balance: OutletBalance; onClose: 
           />
         </Field>
         <Field>
-          <FieldLabel htmlFor="payment-method">Moyen de paiement</FieldLabel>
+          <FieldLabel htmlFor="payment-method">{t('pay.method')}</FieldLabel>
           <Select value={method} onValueChange={(v) => v && setMethod(v as PaymentMethod)}>
             <SelectTrigger id="payment-method" className="w-full">
-              <SelectValue>{(v: string) => PAYMENT_METHOD_LABELS[v as PaymentMethod]}</SelectValue>
+              <SelectValue>{(v: string) => t(`common:paymentMethod.${v}`)}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               {PAYMENT_METHODS.map((m) => (
                 <SelectItem key={m} value={m}>
-                  {PAYMENT_METHOD_LABELS[m]}
+                  {t(`common:paymentMethod.${m}`)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -159,11 +160,11 @@ function PaymentDialog({ balance, onClose }: { balance: OutletBalance; onClose: 
         </Field>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Annuler
+            {t('common:cancel')}
           </Button>
           <Button disabled={!(value > 0) || value > balance.outstanding || pay.isPending} onClick={() => pay.mutate(undefined)}>
             {pay.isPending && <Loader2 className="animate-spin" aria-hidden />}
-            Enregistrer le paiement
+            {t('pay.submit')}
           </Button>
         </DialogFooter>
       </DialogContent>

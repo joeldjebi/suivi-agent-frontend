@@ -16,7 +16,9 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react'
+import type { TFunction } from 'i18next'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { PeriodPicker } from '@/components/app/period-picker'
 import { EmptyState, Page, QueryState } from '@/components/app/page'
@@ -36,24 +38,24 @@ import { LeadAvatar } from './shared'
 const PAGE_SIZE = 30
 
 /** Filtres du fil : chaque puce regroupe un ou plusieurs types d'actions. */
-const FILTERS: { key: string; label: string; types: TimelineType[] }[] = [
+const FILTERS: { key: string; labelKey: string; types: TimelineType[] }[] = [
   {
     key: 'zones',
-    label: 'Demandes de zone',
+    labelKey: 'leads.filterZones',
     types: ['zone.approved', 'zone.rejected', 'zone.unanswered'],
   },
-  { key: 'reassign', label: 'Changements de zone', types: ['zone.reassigned'] },
+  { key: 'reassign', labelKey: 'leads.filterReassign', types: ['zone.reassigned'] },
   {
     key: 'forms',
-    label: 'Formulaires rejetés',
+    labelKey: 'leads.filterForms',
     types: ['submission.rejected'],
   },
   {
     key: 'missions',
-    label: 'Missions',
+    labelKey: 'leads.filterMissions',
     types: ['mission.created', 'mission.result'],
   },
-  { key: 'logins', label: 'Connexions', types: ['login'] },
+  { key: 'logins', labelKey: 'leads.filterLogins', types: ['login'] },
 ]
 
 const EVENT: Record<TimelineType, { icon: LucideIcon; tone: string }> = {
@@ -80,29 +82,30 @@ const EVENT: Record<TimelineType, { icon: LucideIcon; tone: string }> = {
 }
 
 /** Phrase lisible pour une action. */
-function describe(e: TimelineEvent): string {
-  const agent = e.agent?.name ?? 'un agent'
+function describe(e: TimelineEvent, t: TFunction<'teams'>): string {
+  const agent = e.agent?.name ?? t('leads.evUnknownAgent')
   switch (e.type) {
     case 'login':
-      return 'S’est connecté'
+      return t('leads.evLogin')
     case 'zone.approved':
-      return `A validé la zone ${e.zone} pour ${agent}`
+      return t('leads.evZoneApproved', { zone: e.zone, agent })
     case 'zone.rejected':
-      return `A refusé la zone ${e.zone} à ${agent}`
+      return t('leads.evZoneRejected', { zone: e.zone, agent })
     case 'zone.reassigned':
-      return `A déplacé ${agent} vers la zone ${e.zone}`
+      return t('leads.evZoneReassigned', { zone: e.zone, agent })
     case 'zone.unanswered':
-      return `N’a pas répondu à ${agent} pour la zone ${e.zone}`
+      return t('leads.evZoneUnanswered', { zone: e.zone, agent })
     case 'submission.rejected':
-      return `A rejeté un formulaire de ${agent}`
+      return t('leads.evSubmissionRejected', { agent })
     case 'mission.created':
-      return `A créé la mission « ${e.mission?.title} »`
+      return t('leads.evMissionCreated', { title: e.mission?.title })
     case 'mission.result':
-      return `A validé le résultat de « ${e.mission?.title} »`
+      return t('leads.evMissionResult', { title: e.mission?.title })
   }
 }
 
 export function TeamLeadDetailPage() {
+  const { t } = useTranslation('teams')
   const { id } = useParams<{ id: string }>()
   const period = usePeriod()
   const [filters, setFilters] = useState<string[]>([])
@@ -148,7 +151,7 @@ export function TeamLeadDetailPage() {
         to={`/team-leads${backSearch}`}
         className="inline-flex w-fit items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="size-4" aria-hidden /> Chefs d’équipe
+        <ArrowLeft className="size-4" aria-hidden /> {t('leads.detailBack')}
       </Link>
       <QueryState query={detail}>
         {lead && (
@@ -174,7 +177,7 @@ export function TeamLeadDetailPage() {
                         {g.name}
                       </Badge>
                     ))}
-                    {!lead.isActive && <StatusPill tone="ended" icon={Ban} label="Compte désactivé" />}
+                    {!lead.isActive && <StatusPill tone="ended" icon={Ban} label={t('leads.detailDisabledPill')} />}
                   </div>
                 </div>
               </div>
@@ -184,51 +187,51 @@ export function TeamLeadDetailPage() {
               </div>
             </div>
 
-            {leadAlerts(lead).length > 0 && (
+            {leadAlerts(lead, t).length > 0 && (
               <div
                 role="status"
                 className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-status-alert/30 bg-status-alert/5 px-4 py-3 text-sm text-status-alert"
               >
                 <AlertTriangle className="size-4" aria-hidden />
-                {leadAlerts(lead).join(' · ')}
+                {leadAlerts(lead, t).join(' · ')}
               </div>
             )}
 
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <Kpi
                 icon={Clock}
-                label="Réactivité"
+                label={t('leads.kpiReactivity')}
                 value={formatResponse(lead.avgResponseSeconds)}
                 valueClass={responseTone(lead.avgResponseSeconds)}
                 lines={[
-                  `${lead.requestsDecided} / ${lead.requestsReceived} demandes traitées`,
-                  `${lead.requestsRejected} refusée${lead.requestsRejected > 1 ? 's' : ''} · ${lead.requestsPending} en attente`,
+                  t('leads.kpiReactivityLine1', { decided: lead.requestsDecided, received: lead.requestsReceived }),
+                  t('leads.kpiReactivityLine2', { count: lead.requestsRejected, pending: lead.requestsPending }),
                 ]}
               />
               <Kpi
                 icon={AlertTriangle}
-                label="Sans réponse"
+                label={t('leads.kpiUnansweredDetail')}
                 value={String(lead.requestsUnanswered)}
                 valueClass={lead.requestsUnanswered ? 'text-status-alert' : undefined}
-                lines={['Demandes expirées ou validées', 'automatiquement faute de réponse']}
+                lines={[t('leads.kpiUnansweredLine1'), t('leads.kpiUnansweredLine2')]}
               />
               <Kpi
                 icon={ClipboardCheck}
-                label="Encadrement"
+                label={t('leads.kpiSupervision')}
                 value={String(lead.formsRejected)}
                 lines={[
-                  `formulaire${lead.formsRejected > 1 ? 's' : ''} rejeté${lead.formsRejected > 1 ? 's' : ''}`,
-                  `${lead.missionsCreated} mission${lead.missionsCreated > 1 ? 's' : ''} créée${lead.missionsCreated > 1 ? 's' : ''} · ${lead.reassignments} réaffectation${lead.reassignments > 1 ? 's' : ''}`,
+                  t('leads.kpiFormsRejected', { count: lead.formsRejected }),
+                  t('leads.kpiMissReassign', { miss: lead.missionsCreated, reass: lead.reassignments }),
                 ]}
               />
               <Kpi
                 icon={LogIn}
-                label="Présence"
-                value={`${lead.loginDays} j`}
+                label={t('leads.kpiPresence')}
+                value={t('leads.kpiPresenceValue', { count: lead.loginDays })}
                 valueClass={(daysSince(lead.lastLoginAt) ?? 99) >= 3 ? 'text-status-paused' : undefined}
                 lines={[
-                  `jour${lead.loginDays > 1 ? 's' : ''} avec connexion`,
-                  lead.lastLoginAt ? `Dernière : ${formatDateTime(lead.lastLoginAt)}` : 'Jamais connecté',
+                  t('leads.kpiPresenceLine1', { count: lead.loginDays }),
+                  lead.lastLoginAt ? t('leads.kpiLastLogin', { date: formatDateTime(lead.lastLoginAt) }) : t('leads.kpiNeverLogin'),
                 ]}
               />
             </div>
@@ -237,11 +240,11 @@ export function TeamLeadDetailPage() {
               <section aria-labelledby="timeline-title" className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 id="timeline-title" className="font-semibold">
-                    Fil d’actions
+                    {t('leads.timelineTitle')}
                     {timeline.data && <span className="ml-2 text-sm font-normal text-muted-foreground">{timeline.data.total}</span>}
                   </h2>
                 </div>
-                <div className="flex flex-wrap gap-2" role="group" aria-label="Types d’actions">
+                <div className="flex flex-wrap gap-2" role="group" aria-label={t('leads.timelineTypesAria')}>
                   {FILTERS.map((f) => (
                     <Button
                       key={f.key}
@@ -251,18 +254,18 @@ export function TeamLeadDetailPage() {
                       onClick={() => toggleFilter(f.key)}
                       className="rounded-full"
                     >
-                      {f.label}
+                      {t(f.labelKey)}
                     </Button>
                   ))}
                   {filters.length > 0 && (
                     <Button size="sm" variant="ghost" onClick={() => setFilters([])}>
-                      Tout afficher
+                      {t('leads.timelineShowAll')}
                     </Button>
                   )}
                 </div>
                 <QueryState query={timeline}>
                   {timeline.data && timeline.data.items.length === 0 ? (
-                    <EmptyState icon={Clock} title="Aucune action sur la période" />
+                    <EmptyState icon={Clock} title={t('leads.timelineEmpty')} />
                   ) : (
                     <ol className="flex flex-col rounded-lg border bg-card">
                       {timeline.data?.items.map((e, i) => {
@@ -274,17 +277,17 @@ export function TeamLeadDetailPage() {
                             </span>
                             <div className="min-w-0 flex-1">
                               <p className="text-sm">
-                                {describe(e)}
+                                {describe(e, t)}
                                 {e.responseSeconds !== null && (
                                   <span className={cn('ml-1 text-xs font-medium', responseTone(e.responseSeconds))}>
-                                    · en {formatResponse(e.responseSeconds)}
+                                    {t('leads.timelineInTime', { time: formatResponse(e.responseSeconds) })}
                                   </span>
                                 )}
                               </p>
                               {(e.detail || (e.type === 'submission.rejected' && e.mission)) && (
                                 <p className="mt-0.5 text-xs text-muted-foreground">
                                   {e.type === 'submission.rejected' && e.mission ? `${e.mission.title} — ` : ''}
-                                  {e.type === 'mission.created' && e.detail ? `Pour le groupe ${e.detail}` : e.detail}
+                                  {e.type === 'mission.created' && e.detail ? t('leads.timelineForGroup', { group: e.detail }) : e.detail}
                                 </p>
                               )}
                             </div>
@@ -298,7 +301,7 @@ export function TeamLeadDetailPage() {
                   )}
                   {timeline.data && timeline.data.items.length < timeline.data.total && (
                     <Button variant="outline" className="self-center" disabled={timeline.isFetching} onClick={() => setPages((p) => p + 1)}>
-                      Afficher plus ({timeline.data.total - timeline.data.items.length} restantes)
+                      {t('leads.timelineShowMore', { count: timeline.data.total - timeline.data.items.length })}
                     </Button>
                   )}
                 </QueryState>
@@ -306,21 +309,21 @@ export function TeamLeadDetailPage() {
 
               <section aria-labelledby="team-title" className="flex flex-col gap-3">
                 <h2 id="team-title" className="flex items-center gap-2 font-semibold">
-                  <Users className="size-4" aria-hidden /> Son équipe
+                  <Users className="size-4" aria-hidden /> {t('leads.teamTitle')}
                   <span className="text-sm font-normal text-muted-foreground">
-                    {lead.teamActiveAgents} / {lead.agents} actifs · {lead.teamDays} journées
+                    {t('leads.teamStats', { active: lead.teamActiveAgents, agents: lead.agents, days: lead.teamDays })}
                   </span>
                 </h2>
                 {(detail.data?.agents ?? []).length === 0 ? (
-                  <EmptyState icon={Users} title="Aucun agent" description="Ce chef n’a pas encore d’agent dans ses groupes." />
+                  <EmptyState icon={Users} title={t('leads.teamEmpty')} description={t('leads.teamEmptyDesc')} />
                 ) : (
                   <div className="overflow-hidden rounded-lg border bg-card">
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Agent</TableHead>
-                          <TableHead className="text-right">Journées</TableHead>
-                          <TableHead>Dernier jour</TableHead>
+                          <TableHead>{t('leads.teamColAgent')}</TableHead>
+                          <TableHead className="text-right">{t('leads.teamColDays')}</TableHead>
+                          <TableHead>{t('leads.teamColLastDay')}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>

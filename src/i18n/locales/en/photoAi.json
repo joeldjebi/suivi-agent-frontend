@@ -1,0 +1,118 @@
+{
+  "confidence": {
+    "high": "high",
+    "medium": "medium",
+    "low": "low"
+  },
+  "g": {
+    "remove": "Remove"
+  },
+  "months": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+  ],
+  "ref": {
+    "label": "Reference photo (photo AI)",
+    "change": "Change the photo",
+    "add": "Add a photo",
+    "inputAria": "Product reference photo",
+    "hint": "The product alone, front-facing, well lit: the AI recognizes it better on shelves.",
+    "alt": "Reference photo"
+  },
+  "toast": {
+    "refSaved": "Reference photo saved",
+    "refRemoved": "Reference photo removed",
+    "requested": "Analysis requested: the result arrives in a moment"
+  },
+  "panel": {
+    "loading": "Loading the analysis…",
+    "notAnalyzed": "Photo not yet analyzed by the AI.",
+    "analyzeShelf": "Analyze the shelf",
+    "retryScheduled": "Retry scheduled ({{error}})",
+    "analyzing": "Analysis in progress…",
+    "skipped": "Not analyzed: {{label}}",
+    "failed": "The analysis failed",
+    "failedReason": "The analysis failed: {{error}}",
+    "retry": "Retry",
+    "score": "Shelf score: {{score}} / 100",
+    "retryAnalysis": "Retry the analysis",
+    "present": "Present",
+    "absent": "Absent",
+    "competitor": "competitor",
+    "facings_one": "{{count}} facing",
+    "facings_other": "{{count}} facings",
+    "absentShelf": "Absent from the shelf",
+    "confidenceTitle": "AI confidence",
+    "confidence": "({{level}} confidence)",
+    "alsoSeen": "Also seen (off-catalog): ",
+    "analyzed": "Analyzed",
+    "analyzedOn": "Analyzed on {{date}}",
+    "byProvider": " by {{provider}}",
+    "aiNote": " · result suggested by the AI, to check"
+  },
+  "page": {
+    "title": "Shelves",
+    "desc": "Shelf photos analyzed by the AI: presence of our products, shelf share against the competition, displayed prices."
+  },
+  "usage": {
+    "photosIn": "photos analyzed in {{month}}",
+    "bonus_one": "({{count}} free)",
+    "bonus_other": "({{count}} free)",
+    "autoOff": "automatic analysis off",
+    "unavailable": "AI temporarily unavailable",
+    "settings": "Settings"
+  },
+  "empty": {
+    "title": "No shelf photo analyzed in the period",
+    "desc": "“Shelf” photos taken by your agents during their visits are analyzed automatically. You can also start the analysis of a photo from a visit’s detail."
+  },
+  "kpi": {
+    "analyzed": "Photos analyzed",
+    "avgScore": "Average shelf score",
+    "scoreSuffix": "/ 100",
+    "share": "Shelf share (our products)",
+    "shareHint": "Our facings out of all facings seen",
+    "outlets": "Outlets photographed"
+  },
+  "card": {
+    "weekScore": "Average score per week",
+    "weekShare": "Shelf share per week (%)",
+    "productsVsComp": "Our products and the competition",
+    "lastShelf": "Outlets: latest shelf photo"
+  },
+  "chart": {
+    "avgScore": "Average score (out of 100)",
+    "share": "Shelf share (%)"
+  },
+  "col": {
+    "product": "Product",
+    "presence": "Presence on photos",
+    "avgFacings": "Average facings",
+    "avgPrice": "Average price read",
+    "outlet": "Outlet",
+    "score": "Score",
+    "sharePct": "Shelf share",
+    "missing": "Our missing products",
+    "photo": "Photo"
+  },
+  "row": {
+    "competitor": "competitor",
+    "presenceAria": "Presence {{percent}} %",
+    "outOf": "out of {{count}}"
+  },
+  "shelves": {
+    "noOutlets": "No photo linked to an outlet in the period.",
+    "none": "None",
+    "weekLabel": "wk of {{date}}"
+  }
+}

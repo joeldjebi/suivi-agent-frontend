@@ -1,5 +1,6 @@
 import { CheckCircle2, Download, FileSpreadsheet, Loader2, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -37,6 +38,7 @@ export function ImportDialog({
   /** Colonnes reconnues */
   hint: string
 }) {
+  const { t } = useTranslation('shared')
   const input = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [result, setResult] = useState<ImportResult | null>(null)
@@ -87,9 +89,7 @@ export function ImportDialog({
               <CheckCircle2 className="size-5 shrink-0 text-status-active" aria-hidden />
               <span>
                 <strong>{result.created}</strong> {result.created > 1 ? `${noun.many} ${noun.addedMany}` : `${noun.one} ${noun.added}`}
-                {result.skippedCount > 0 &&
-                  `, ${result.skippedCount} ligne${result.skippedCount > 1 ? 's' : ''} écartée${result.skippedCount > 1 ? 's' : ''}`}
-                .
+                {result.skippedCount > 0 && t('importDlg.skipped', { count: result.skippedCount })}.
               </span>
             </p>
             {result.skipped.length > 0 && (
@@ -97,9 +97,9 @@ export function ImportDialog({
                 <table className="w-full text-sm">
                   <thead className="sticky top-0 bg-muted text-left text-xs text-muted-foreground">
                     <tr>
-                      <th className="px-3 py-2 font-medium">Ligne</th>
-                      <th className="px-3 py-2 font-medium">Nom</th>
-                      <th className="px-3 py-2 font-medium">Motif</th>
+                      <th className="px-3 py-2 font-medium">{t('importDlg.colRow')}</th>
+                      <th className="px-3 py-2 font-medium">{t('importDlg.colName')}</th>
+                      <th className="px-3 py-2 font-medium">{t('importDlg.colReason')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y">
@@ -119,7 +119,7 @@ export function ImportDialog({
           <div className="flex flex-col gap-3">
             <Button variant="outline" className="self-start" onClick={template} disabled={downloading}>
               {downloading ? <Loader2 className="animate-spin" aria-hidden /> : <Download aria-hidden />}
-              Télécharger le modèle Excel
+              {t('importDlg.downloadTemplate')}
             </Button>
             <button
               type="button"
@@ -127,7 +127,7 @@ export function ImportDialog({
               className="flex flex-col items-center gap-2 rounded-lg border-2 border-dashed p-6 text-center text-sm hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             >
               <FileSpreadsheet className="size-8 text-muted-foreground" aria-hidden />
-              {file ? <span className="font-medium">{file.name}</span> : <span>Choisir un fichier Excel (.xlsx) ou CSV</span>}
+              {file ? <span className="font-medium">{file.name}</span> : <span>{t('importDlg.chooseFile')}</span>}
               <span className="text-xs text-muted-foreground">{hint}</span>
             </button>
             <input
@@ -141,15 +141,15 @@ export function ImportDialog({
         )}
         <DialogFooter>
           {result ? (
-            <Button onClick={() => onOpenChange(false)}>Fermer</Button>
+            <Button onClick={() => onOpenChange(false)}>{t('close')}</Button>
           ) : (
             <>
               <Button variant="outline" onClick={() => onOpenChange(false)}>
-                Annuler
+                {t('common:cancel')}
               </Button>
               <Button disabled={!file || send.isPending} onClick={() => send.mutate(undefined)}>
                 {send.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <Upload aria-hidden />}
-                Importer
+                {t('importDlg.import')}
               </Button>
             </>
           )}

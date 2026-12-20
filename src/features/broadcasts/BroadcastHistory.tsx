@@ -1,4 +1,5 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import type { TFunction } from 'i18next'
 import {
   BellRing,
   CheckCircle2,
@@ -14,6 +15,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { EmptyState, QueryState } from '@/components/app/page'
 import { Pagination } from '@/components/app/pagination'
 import { SearchInput } from '@/components/app/search-input'
@@ -24,7 +26,6 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { api } from '@/lib/api'
 import { formatDateTime } from '@/lib/format'
-import { roleLabel } from '@/lib/labels'
 import { useApiMutation } from '@/lib/queries'
 import type { Page as PageOf } from '@/lib/types'
 
@@ -70,47 +71,42 @@ interface BroadcastDetail {
 
 type Tone = 'active' | 'paused' | 'alert' | 'ended' | 'info'
 
-const STATUS: Record<BroadcastStatus, [Tone, LucideIcon, string]> = {
-  sent: ['active', CheckCircle2, 'Envoyé'],
-  partial: ['paused', SmartphoneNfc, 'Partiel'],
-  failed: ['alert', XCircle, 'Échec'],
-  pending: ['info', CircleDashed, 'En cours'],
-  legacy: ['ended', History, 'Ancien envoi'],
+const STATUS: Record<BroadcastStatus, [Tone, LucideIcon]> = {
+  sent: ['active', CheckCircle2],
+  partial: ['paused', SmartphoneNfc],
+  failed: ['alert', XCircle],
+  pending: ['info', CircleDashed],
+  legacy: ['ended', History],
 }
 
-const DELIVERY: Record<DeliveryStatus, [Tone, LucideIcon, string]> = {
-  sent: ['active', Smartphone, 'Envoyé au téléphone'],
-  failed: ['alert', XCircle, 'Échec'],
-  no_device: ['ended', CircleDashed, 'Pas de téléphone'],
-  pending: ['info', Loader2, 'En cours'],
+const DELIVERY: Record<DeliveryStatus, [Tone, LucideIcon]> = {
+  sent: ['active', Smartphone],
+  failed: ['alert', XCircle],
+  no_device: ['ended', CircleDashed],
+  pending: ['info', Loader2],
 }
 
 /** Raison d'un échec, en clair (codes de Firebase et du serveur). */
-function failureReason(code: string | null): string {
+function failureReason(code: string | null, t: TFunction<'broadcasts'>): string {
   switch (code) {
     case 'messaging/registration-token-not-registered':
-      return 'Application désinstallée ou téléphone changé'
+      return t('failure.uninstalled')
     case 'messaging/invalid-registration-token':
-      return 'Téléphone non reconnu'
+      return t('failure.unknownPhone')
     case 'messaging/third-party-auth-error':
-      return 'Refusé par Apple (réglages des notifications iPhone)'
+      return t('failure.appleRefused')
     case 'messaging/mismatched-credential':
-      return 'Réglages des notifications incorrects'
+      return t('failure.badSettings')
     case 'push_not_in_plan':
-      return 'Non inclus dans votre formule'
+      return t('failure.notInPlan')
     case 'push_unavailable':
-      return 'Notifications momentanément indisponibles'
+      return t('failure.unavailable')
     default:
-      return 'Envoi impossible, réessayez'
+      return t('failure.generic')
   }
 }
 
-const FILTERS: { value: BroadcastStatus | 'all'; label: string }[] = [
-  { value: 'all', label: 'Tous' },
-  { value: 'sent', label: 'Envoyés' },
-  { value: 'partial', label: 'Partiels' },
-  { value: 'failed', label: 'Échecs' },
-]
+const FILTERS: (BroadcastStatus | 'all')[] = ['all', 'sent', 'partial', 'failed']
 
 const PAGE_SIZE = 20
 
@@ -119,6 +115,7 @@ const PAGE_SIZE = 20
  * destinataire, et détail avec renvoi aux personnes choisies.
  */
 export function BroadcastHistory({ audienceSummary }: { audienceSummary: (audience: never) => string }) {
+  const { t } = useTranslation('broadcasts')
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [status, setStatus] = useState<BroadcastStatus | 'all'>('all')
@@ -141,21 +138,21 @@ export function BroadcastHistory({ audienceSummary }: { audienceSummary: (audien
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 className="text-base font-semibold">Envois précédents</h2>
+        <h2 className="text-base font-semibold">{t('history.title')}</h2>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex gap-1" role="group" aria-label="Filtrer par statut">
+          <div className="flex gap-1" role="group" aria-label={t('history.filterByStatus')}>
             {FILTERS.map((f) => (
               <Button
-                key={f.value}
+                key={f}
                 size="sm"
-                variant={status === f.value ? 'default' : 'outline'}
-                aria-pressed={status === f.value}
+                variant={status === f ? 'default' : 'outline'}
+                aria-pressed={status === f}
                 onClick={() => {
-                  setStatus(f.value)
+                  setStatus(f)
                   setPage(1)
                 }}
               >
-                {f.label}
+                {t(`filter.${f}`)}
               </Button>
             ))}
           </div>
@@ -165,8 +162,8 @@ export function BroadcastHistory({ audienceSummary }: { audienceSummary: (audien
               setSearch(v)
               setPage(1)
             }}
-            placeholder="Rechercher un titre"
-            label="Rechercher un envoi"
+            placeholder={t('history.searchPlaceholder')}
+            label={t('history.searchLabel')}
           />
         </div>
       </div>
@@ -174,27 +171,27 @@ export function BroadcastHistory({ audienceSummary }: { audienceSummary: (audien
         {data?.items.length === 0 ? (
           <EmptyState
             icon={BellRing}
-            title={search || status !== 'all' ? 'Aucun envoi ne correspond' : 'Aucune notification envoyée'}
-            description={search || status !== 'all' ? 'Changez la recherche ou le filtre.' : 'Vos envois apparaîtront ici.'}
+            title={search || status !== 'all' ? t('history.emptyFilteredTitle') : t('history.emptyTitle')}
+            description={search || status !== 'all' ? t('history.emptyFilteredDesc') : t('history.emptyDesc')}
           />
         ) : (
           <div className="overflow-x-auto rounded-lg border bg-card">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Notification</TableHead>
-                  <TableHead>Destinataires</TableHead>
-                  <TableHead>Statut</TableHead>
-                  <TableHead>Suivi</TableHead>
+                  <TableHead>{t('history.col.date')}</TableHead>
+                  <TableHead>{t('history.col.notification')}</TableHead>
+                  <TableHead>{t('history.col.recipients')}</TableHead>
+                  <TableHead>{t('history.col.status')}</TableHead>
+                  <TableHead>{t('history.col.tracking')}</TableHead>
                   <TableHead>
-                    <span className="sr-only">Détail</span>
+                    <span className="sr-only">{t('history.col.detail')}</span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {data?.items.map((b) => {
-                  const [tone, icon, label] = STATUS[b.status]
+                  const [tone, icon] = STATUS[b.status]
                   return (
                     <TableRow key={b.id} className="cursor-pointer" onClick={() => setOpenId(b.id)}>
                       <TableCell className="align-top text-sm whitespace-nowrap">
@@ -208,30 +205,26 @@ export function BroadcastHistory({ audienceSummary }: { audienceSummary: (audien
                       <TableCell className="align-top text-sm">
                         {audienceSummary(b.audience as never)}
                         <div className="text-xs text-muted-foreground tabular-nums">
-                          {b.recipients} personne{b.recipients > 1 ? 's' : ''}
+                          {t('history.peopleCount', { count: b.recipients })}
                         </div>
                       </TableCell>
                       <TableCell className="align-top">
-                        <StatusPill tone={tone} icon={icon} label={label} />
+                        <StatusPill tone={tone} icon={icon} label={t(`status.${b.status}`)} />
                       </TableCell>
                       <TableCell className="align-top text-xs whitespace-nowrap text-muted-foreground tabular-nums">
                         {b.status === 'legacy' ? (
-                          <div>{b.reachable} sur téléphone</div>
+                          <div>{t('history.onPhone', { count: b.reachable })}</div>
                         ) : (
                           <>
-                            <div>
-                              {b.sent} envoyé{b.sent > 1 ? 's' : ''}
-                            </div>
-                            {b.failed > 0 && <div className="text-status-alert">{b.failed} en échec</div>}
-                            {b.noDevice > 0 && <div>{b.noDevice} sans téléphone</div>}
+                            <div>{t('history.sentCount', { count: b.sent })}</div>
+                            {b.failed > 0 && <div className="text-status-alert">{t('history.failedCount', { count: b.failed })}</div>}
+                            {b.noDevice > 0 && <div>{t('history.noDeviceCount', { count: b.noDevice })}</div>}
                           </>
                         )}
-                        <div>
-                          {b.read} lu{b.read > 1 ? 's' : ''}
-                        </div>
+                        <div>{t('history.readCount', { count: b.read })}</div>
                       </TableCell>
                       <TableCell className="align-top">
-                        <Button variant="ghost" size="icon-sm" aria-label={`Voir le détail de « ${b.title} »`}>
+                        <Button variant="ghost" size="icon-sm" aria-label={t('history.viewDetail', { title: b.title })}>
                           <ChevronRight aria-hidden />
                         </Button>
                       </TableCell>
@@ -251,12 +244,7 @@ export function BroadcastHistory({ audienceSummary }: { audienceSummary: (audien
 
 type RecipientFilter = 'all' | 'failed' | 'no_device' | 'unread'
 
-const RECIPIENT_FILTERS: { value: RecipientFilter; label: string }[] = [
-  { value: 'all', label: 'Tous' },
-  { value: 'failed', label: 'Échecs' },
-  { value: 'no_device', label: 'Sans téléphone' },
-  { value: 'unread', label: 'Non lus' },
-]
+const RECIPIENT_FILTERS: RecipientFilter[] = ['all', 'failed', 'no_device', 'unread']
 
 /** Détail d'un envoi : état par destinataire, sélection et renvoi. */
 function BroadcastSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
@@ -270,6 +258,7 @@ function BroadcastSheet({ id, onClose }: { id: string | null; onClose: () => voi
 }
 
 function BroadcastDetailView({ id }: { id: string }) {
+  const { t } = useTranslation('broadcasts')
   const [filter, setFilter] = useState<RecipientFilter>('all')
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const detail = useQuery({
@@ -278,7 +267,7 @@ function BroadcastDetailView({ id }: { id: string }) {
     refetchInterval: (q) => (q.state.data?.recipients.some((r) => r.status === 'pending') ? 2000 : false),
   })
   const resend = useApiMutation((userIds: string[]) => api.post<{ resent: number }>(`/broadcasts/${id}/resend`, { userIds }), {
-    success: 'Notification renvoyée',
+    success: t('toast.resent'),
     invalidate: [['broadcasts']],
     onSuccess: () => setSelected(new Set()),
   })
@@ -304,7 +293,7 @@ function BroadcastDetailView({ id }: { id: string }) {
   return (
     <>
       <SheetHeader>
-        <SheetTitle>{d?.title ?? 'Envoi'}</SheetTitle>
+        <SheetTitle>{d?.title ?? t('detail.fallbackTitle')}</SheetTitle>
         <SheetDescription>{d ? `${formatDateTime(d.createdAt)}${d.authorName ? ` · ${d.authorName}` : ''}` : ''}</SheetDescription>
       </SheetHeader>
       <div className="flex min-h-0 flex-1 flex-col gap-3 px-4">
@@ -312,16 +301,16 @@ function BroadcastDetailView({ id }: { id: string }) {
           {d && (
             <>
               <p className="rounded-lg border bg-muted/40 p-3 text-sm whitespace-pre-line">{d.body}</p>
-              <div className="flex flex-wrap gap-1" role="group" aria-label="Filtrer les destinataires">
+              <div className="flex flex-wrap gap-1" role="group" aria-label={t('detail.filterRecipients')}>
                 {RECIPIENT_FILTERS.map((f) => (
                   <Button
-                    key={f.value}
+                    key={f}
                     size="xs"
-                    variant={filter === f.value ? 'default' : 'outline'}
-                    aria-pressed={filter === f.value}
-                    onClick={() => setFilter(f.value)}
+                    variant={filter === f ? 'default' : 'outline'}
+                    aria-pressed={filter === f}
+                    onClick={() => setFilter(f)}
                   >
-                    {f.label}
+                    {t(`recipientFilter.${f}`)}
                   </Button>
                 ))}
               </div>
@@ -331,16 +320,16 @@ function BroadcastDetailView({ id }: { id: string }) {
                     <TableRow>
                       <TableHead className="w-8">
                         <Checkbox
-                          aria-label="Tout sélectionner"
+                          aria-label={t('detail.selectAll')}
                           checked={allShown}
                           disabled={!shown.length}
                           onCheckedChange={(c) => setSelected(c ? new Set([...selected, ...shown.map((r) => r.userId)]) : new Set())}
                         />
                       </TableHead>
-                      <TableHead>Personne</TableHead>
-                      <TableHead>État</TableHead>
+                      <TableHead>{t('detail.col.person')}</TableHead>
+                      <TableHead>{t('detail.col.state')}</TableHead>
                       <TableHead>
-                        <span className="sr-only">Renvoyer</span>
+                        <span className="sr-only">{t('detail.col.resend')}</span>
                       </TableHead>
                     </TableRow>
                   </TableHeader>
@@ -348,34 +337,34 @@ function BroadcastDetailView({ id }: { id: string }) {
                     {shown.length === 0 && (
                       <TableRow>
                         <TableCell colSpan={4} className="py-6 text-center text-sm text-muted-foreground">
-                          Personne dans cette catégorie.
+                          {t('detail.emptyCategory')}
                         </TableCell>
                       </TableRow>
                     )}
                     {shown.map((r) => {
-                      const [tone, icon, label] = DELIVERY[r.status ?? 'no_device']
+                      const [tone, icon] = DELIVERY[r.status ?? 'no_device']
                       return (
                         <TableRow key={r.userId}>
                           <TableCell>
                             <Checkbox
-                              aria-label={`Sélectionner ${r.name}`}
+                              aria-label={t('detail.selectOne', { name: r.name })}
                               checked={selected.has(r.userId)}
                               onCheckedChange={(c) => toggle(r.userId, !!c)}
                             />
                           </TableCell>
                           <TableCell>
                             <div className="font-medium">{r.name}</div>
-                            <div className="text-xs text-muted-foreground">{roleLabel[r.role as keyof typeof roleLabel] ?? ''}</div>
+                            <div className="text-xs text-muted-foreground">{t(`common:roles.${r.role}`, { defaultValue: '' })}</div>
                           </TableCell>
                           <TableCell className="whitespace-normal">
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <StatusPill tone={tone} icon={icon} label={label} />
-                              {r.readAt && <StatusPill tone="active" icon={Eye} label="Lu" />}
+                              <StatusPill tone={tone} icon={icon} label={t(`delivery.${r.status ?? 'no_device'}`)} />
+                              {r.readAt && <StatusPill tone="active" icon={Eye} label={t('detail.read')} />}
                             </div>
                             <div className="mt-1 text-xs text-muted-foreground">
-                              {r.status === 'failed' && failureReason(r.errorCode)}
-                              {(r.status === 'no_device' || r.status === null) && 'Pas connecté à l’app, ou notifications non autorisées'}
-                              {r.attempts > 1 && ` · ${r.attempts} essais`}
+                              {r.status === 'failed' && failureReason(r.errorCode, t)}
+                              {(r.status === 'no_device' || r.status === null) && t('detail.noDeviceReason')}
+                              {r.attempts > 1 && ` · ${t('detail.attempts', { count: r.attempts })}`}
                               {r.lastAttemptAt && r.status !== 'pending' && ` · ${formatDateTime(r.lastAttemptAt)}`}
                             </div>
                           </TableCell>
@@ -386,7 +375,7 @@ function BroadcastDetailView({ id }: { id: string }) {
                               disabled={resend.isPending || r.status === 'pending'}
                               onClick={() => resend.mutate([r.userId])}
                             >
-                              <RotateCw aria-hidden /> Renvoyer
+                              <RotateCw aria-hidden /> {t('detail.resend')}
                             </Button>
                           </TableCell>
                         </TableRow>
@@ -402,7 +391,7 @@ function BroadcastDetailView({ id }: { id: string }) {
       <SheetFooter>
         <Button disabled={!selected.size || resend.isPending} onClick={() => resend.mutate([...selected])}>
           {resend.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <RotateCw aria-hidden />}
-          Renvoyer {selected.size ? `à ${selected.size} personne${selected.size > 1 ? 's' : ''}` : 'aux personnes sélectionnées'}
+          {selected.size ? t('detail.resendTo', { count: selected.size }) : t('detail.resendSelected')}
         </Button>
       </SheetFooter>
     </>

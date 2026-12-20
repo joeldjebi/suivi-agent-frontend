@@ -1,7 +1,7 @@
 import { DayStatus, MissionStatus, ZoneRequestStatus } from '@suivi/shared'
 import { CheckCircle2, Circle, CircleDot, CircleSlash, Clock, PauseCircle, Target, WifiOff, XCircle, type LucideIcon } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/lib/utils'
-import { dayStatusLabel, missionStatusLabel, requestStatusLabel } from '@/lib/labels'
 
 type Tone = 'active' | 'paused' | 'alert' | 'ended' | 'info'
 
@@ -30,17 +30,19 @@ export function StatusPill({ tone, icon: Icon, label, className }: { tone: Tone;
 }
 
 export function DayStatusPill({ status, signalLost }: { status: DayStatus; signalLost?: boolean }) {
-  if (signalLost) return <StatusPill tone="alert" icon={WifiOff} label="Signal perdu" />
+  const { t } = useTranslation('common')
+  if (signalLost) return <StatusPill tone="alert" icon={WifiOff} label={t('signalLost')} />
   const config: Record<DayStatus, [Tone, LucideIcon]> = {
     [DayStatus.Active]: ['active', CircleDot],
     [DayStatus.Paused]: ['paused', PauseCircle],
     [DayStatus.Ended]: ['ended', CheckCircle2],
   }
   const [tone, icon] = config[status]
-  return <StatusPill tone={tone} icon={icon} label={dayStatusLabel[status]} />
+  return <StatusPill tone={tone} icon={icon} label={t(`dayStatus.${status}`)} />
 }
 
 export function RequestStatusPill({ status }: { status: ZoneRequestStatus }) {
+  const { t } = useTranslation('common')
   const config: Record<ZoneRequestStatus, [Tone, LucideIcon]> = {
     [ZoneRequestStatus.Pending]: ['paused', Clock],
     [ZoneRequestStatus.Approved]: ['active', CheckCircle2],
@@ -50,10 +52,11 @@ export function RequestStatusPill({ status }: { status: ZoneRequestStatus }) {
     [ZoneRequestStatus.Released]: ['ended', Circle],
   }
   const [tone, icon] = config[status]
-  return <StatusPill tone={tone} icon={icon} label={requestStatusLabel[status]} />
+  return <StatusPill tone={tone} icon={icon} label={t(`requestStatus.${status}`)} />
 }
 
 export function MissionStatusPill({ status }: { status: MissionStatus }) {
+  const { t } = useTranslation('common')
   const config: Record<MissionStatus, [Tone, LucideIcon]> = {
     [MissionStatus.Todo]: ['ended', Circle],
     [MissionStatus.InProgress]: ['info', Target],
@@ -61,5 +64,5 @@ export function MissionStatusPill({ status }: { status: MissionStatus }) {
     [MissionStatus.Failed]: ['alert', XCircle],
   }
   const [tone, icon] = config[status]
-  return <StatusPill tone={tone} icon={icon} label={missionStatusLabel[status]} />
+  return <StatusPill tone={tone} icon={icon} label={t(`missionStatus.${status}`)} />
 }

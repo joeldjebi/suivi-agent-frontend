@@ -2,7 +2,8 @@ import { Role } from '@suivi/shared'
 import { useQuery } from '@tanstack/react-query'
 import { ArchiveRestore, CircleSlash, Loader2, MapPinned, PenLine, Plus, Trash2, Users, UsersRound } from 'lucide-react'
 import { useState } from 'react'
-import { IMPACT_LABELS, RemoveDialog } from '@/components/app/remove-dialog'
+import { useTranslation } from 'react-i18next'
+import { impactLabels, RemoveDialog } from '@/components/app/remove-dialog'
 import { SearchInput } from '@/components/app/search-input'
 import { StatusPill } from '@/components/app/status'
 import { Switch } from '@/components/ui/switch'
@@ -38,6 +39,7 @@ export function GroupDialog({ open, onOpenChange, group }: { open: boolean; onOp
 }
 
 function GroupForm({ group, onDone }: { group?: Group; onDone: () => void }) {
+  const { t } = useTranslation('teams')
   const { settings } = useMe()
   const leaders = useAllUsers(Role.TeamLead)
   const [name, setName] = useState(group?.name ?? '')
@@ -49,30 +51,30 @@ function GroupForm({ group, onDone }: { group?: Group; onDone: () => void }) {
       const body = { name: name.trim(), leaderId: leaderId === NONE ? null : leaderId, workdayMinutes: workday }
       return group ? api.patch(`/groups/${group.id}`, body) : api.post('/groups', body)
     },
-    { success: group ? 'Groupe mis à jour' : 'Groupe créé', invalidate: [['groups']], onSuccess: onDone },
+    { success: group ? t('group.updatedToast') : t('group.createdToast'), invalidate: [['groups']], onSuccess: onDone },
   )
 
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{group ? 'Modifier le groupe' : 'Nouveau groupe'}</DialogTitle>
-        <DialogDescription>Le chef d'équipe suit les agents du groupe et approuve leurs choix de zone.</DialogDescription>
+        <DialogTitle>{group ? t('group.titleEdit') : t('group.titleCreate')}</DialogTitle>
+        <DialogDescription>{t('group.formDesc')}</DialogDescription>
       </DialogHeader>
       <FieldGroup>
         <Field>
-          <FieldLabel htmlFor="group-name">Nom</FieldLabel>
+          <FieldLabel htmlFor="group-name">{t('group.name')}</FieldLabel>
           <Input id="group-name" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
         <Field>
-          <FieldLabel>Chef d'équipe</FieldLabel>
+          <FieldLabel>{t('group.leader')}</FieldLabel>
           <Select value={leaderId} onValueChange={(v) => setLeaderId(v ?? NONE)}>
-            <SelectTrigger className="w-full" aria-label="Chef d'équipe">
+            <SelectTrigger className="w-full" aria-label={t('group.leader')}>
               <SelectValue>
-                {(v: string) => (v === NONE ? 'Aucun (l’administrateur approuve)' : fullName(leaders.data?.find((l) => l.id === v)))}
+                {(v: string) => (v === NONE ? t('group.leaderNone') : fullName(leaders.data?.find((l) => l.id === v)))}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={NONE}>Aucun (l’administrateur approuve)</SelectItem>
+              <SelectItem value={NONE}>{t('group.leaderNone')}</SelectItem>
               {leaders.data?.map((l) => (
                 <SelectItem key={l.id} value={l.id}>
                   {fullName(l)}
@@ -80,27 +82,25 @@ function GroupForm({ group, onDone }: { group?: Group; onDone: () => void }) {
               ))}
             </SelectContent>
           </Select>
-          {leaders.data?.length === 0 && (
-            <p className="text-xs text-muted-foreground">Créez d'abord un utilisateur avec le rôle « Chef d'équipe ».</p>
-          )}
+          {leaders.data?.length === 0 && <p className="text-xs text-muted-foreground">{t('group.noLeaders')}</p>}
         </Field>
         <Field>
-          <FieldLabel htmlFor="group-workday">Durée de travail par jour</FieldLabel>
+          <FieldLabel htmlFor="group-workday">{t('group.workday')}</FieldLabel>
           <DurationSelect
             id="group-workday"
             value={workday}
             onChange={setWorkday}
-            inheritLabel={`Celle de la structure (${formatWorkday(settings.workdayMinutes)})`}
+            inheritLabel={t('group.workdayInherit', { duration: formatWorkday(settings.workdayMinutes) })}
           />
         </Field>
       </FieldGroup>
       <DialogFooter>
         <Button variant="outline" onClick={onDone}>
-          Annuler
+          {t('cancel')}
         </Button>
         <Button disabled={!name.trim() || save.isPending} onClick={() => save.mutate(undefined)}>
           {save.isPending && <Loader2 className="animate-spin" aria-hidden />}
-          Enregistrer
+          {t('save')}
         </Button>
       </DialogFooter>
     </>
@@ -109,6 +109,7 @@ function GroupForm({ group, onDone }: { group?: Group; onDone: () => void }) {
 
 /** Membres et zones d'un groupe. */
 function GroupSheet({ groupId, onClose }: { groupId: string | null; onClose: () => void }) {
+  const { t } = useTranslation('teams')
   const { user } = useMe()
   const detail = useQuery({
     queryKey: ['groups', groupId],
@@ -119,17 +120,15 @@ function GroupSheet({ groupId, onClose }: { groupId: string | null; onClose: () 
     <Sheet open={!!groupId} onOpenChange={(o) => !o && onClose()}>
       <SheetContent className="w-full sm:max-w-md">
         <SheetHeader>
-          <SheetTitle>{detail.data?.name ?? 'Groupe'}</SheetTitle>
+          <SheetTitle>{detail.data?.name ?? t('group.sheetFallback')}</SheetTitle>
           <SheetDescription>
-            {user.role === Role.Admin
-              ? 'Un agent appartient à un seul groupe : l’ajouter ici le retire de son groupe actuel.'
-              : 'Agents et zones de votre groupe.'}
+            {user.role === Role.Admin ? t('group.sheetDescAdmin') : t('group.sheetDescLead')}
           </SheetDescription>
         </SheetHeader>
         {detail.data ? (
           <GroupEditor key={detail.dataUpdatedAt} detail={detail.data} onDone={onClose} />
         ) : (
-          <p className="px-4 text-sm text-muted-foreground">Chargement…</p>
+          <p className="px-4 text-sm text-muted-foreground">{t('loading')}</p>
         )}
       </SheetContent>
     </Sheet>
@@ -137,6 +136,7 @@ function GroupSheet({ groupId, onClose }: { groupId: string | null; onClose: () 
 }
 
 function GroupEditor({ detail, onDone }: { detail: GroupDetail; onDone: () => void }) {
+  const { t } = useTranslation('teams')
   const { user } = useMe()
   const isAdmin = user.role === Role.Admin
   const agents = useAgents()
@@ -155,7 +155,7 @@ function GroupEditor({ detail, onDone }: { detail: GroupDetail; onDone: () => vo
       await api.put(`/groups/${groupId}/members`, { ids: [...members] })
       await api.put(`/groups/${groupId}/zones`, { ids: [...zoneIds] })
     },
-    { success: 'Groupe enregistré', invalidate: [['groups'], ['users']], onSuccess: onDone },
+    { success: t('group.savedToast'), invalidate: [['groups'], ['users']], onSuccess: onDone },
   )
 
   const toggle = (set: Set<string>, setter: (s: Set<string>) => void, id: string, checked: boolean) => {
@@ -180,8 +180,13 @@ function GroupEditor({ detail, onDone }: { detail: GroupDetail; onDone: () => vo
   )
   const scopes: Record<string, string> =
     tab === 'members'
-      ? { all: 'Tous', selected: 'Dans ce groupe', free: 'Sans groupe', other: 'Autres groupes' }
-      : { all: 'Toutes', selected: 'Cochées' }
+      ? {
+          all: t('group.scopeAllMembers'),
+          selected: t('group.scopeSelectedMembers'),
+          free: t('group.scopeFree'),
+          other: t('group.scopeOther'),
+        }
+      : { all: t('group.scopeAllZones'), selected: t('group.scopeSelectedZones') }
 
   return (
     <>
@@ -194,17 +199,17 @@ function GroupEditor({ detail, onDone }: { detail: GroupDetail; onDone: () => vo
           }}
         >
           <TabsList className="w-full">
-            <TabsTrigger value="members">Agents ({members.size})</TabsTrigger>
-            <TabsTrigger value="zones">Zones ({zoneIds.size})</TabsTrigger>
+            <TabsTrigger value="members">{t('group.membersTab', { count: members.size })}</TabsTrigger>
+            <TabsTrigger value="zones">{t('group.zonesTab', { count: zoneIds.size })}</TabsTrigger>
           </TabsList>
         </Tabs>
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder={tab === 'members' ? 'Rechercher un agent' : 'Rechercher une zone'}
-          label={tab === 'members' ? 'Rechercher un agent' : 'Rechercher une zone'}
+          placeholder={tab === 'members' ? t('group.searchAgent') : t('group.searchZone')}
+          label={tab === 'members' ? t('group.searchAgent') : t('group.searchZone')}
         />
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrer la liste">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('group.filterAria')}>
           {Object.entries(scopes).map(([k, l]) => (
             <Button
               key={k}
@@ -220,7 +225,9 @@ function GroupEditor({ detail, onDone }: { detail: GroupDetail; onDone: () => vo
         <ScrollArea className="min-h-0 flex-1 rounded-md border">
           {tab === 'members' ? (
             <ul className="divide-y">
-              {shownAgents?.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted-foreground">Aucun agent</li>}
+              {shownAgents?.length === 0 && (
+                <li className="px-3 py-6 text-center text-sm text-muted-foreground">{t('group.noAgent')}</li>
+              )}
               {shownAgents?.map((agent) => (
                 <li key={agent.id}>
                   <label className="flex items-center gap-3 px-3 py-2.5 hover:bg-muted">
@@ -237,7 +244,9 @@ function GroupEditor({ detail, onDone }: { detail: GroupDetail; onDone: () => vo
             </ul>
           ) : (
             <ul className="divide-y">
-              {shownZones?.length === 0 && <li className="px-3 py-6 text-center text-sm text-muted-foreground">Aucune zone</li>}
+              {shownZones?.length === 0 && (
+                <li className="px-3 py-6 text-center text-sm text-muted-foreground">{t('group.noZone')}</li>
+              )}
               {shownZones?.map((zone) => (
                 <li key={zone.id}>
                   <label className="flex items-center gap-3 px-3 py-2.5 hover:bg-muted">
@@ -248,7 +257,7 @@ function GroupEditor({ detail, onDone }: { detail: GroupDetail; onDone: () => vo
                     />
                     <span className="flex-1 text-sm">{zone.name}</span>
                     <span className="text-xs text-muted-foreground">
-                      {zone.capacity === null ? 'illimitée' : `${zone.capacity} places`}
+                      {zone.capacity === null ? t('group.unlimited') : t('group.capacity', { count: zone.capacity })}
                     </span>
                   </label>
                 </li>
@@ -261,7 +270,7 @@ function GroupEditor({ detail, onDone }: { detail: GroupDetail; onDone: () => vo
         <SheetFooter>
           <Button disabled={save.isPending} onClick={() => save.mutate(undefined)}>
             {save.isPending && <Loader2 className="animate-spin" aria-hidden />}
-            Enregistrer
+            {t('save')}
           </Button>
         </SheetFooter>
       )}
@@ -270,6 +279,7 @@ function GroupEditor({ detail, onDone }: { detail: GroupDetail; onDone: () => vo
 }
 
 export function GroupsPage() {
+  const { t } = useTranslation('teams')
   const { user } = useMe()
   const isAdmin = user.role === Role.Admin
   const [showInactive, setShowInactive] = useState(false)
@@ -289,19 +299,19 @@ export function GroupsPage() {
       (leaderFilter === 'all' || (leaderFilter === 'with') === !!g.leaderId),
   )
   const reactivate = useApiMutation((id: string) => api.patch(`/groups/${id}`, { isActive: true }), {
-    success: 'Groupe réactivé',
+    success: t('group.reactivatedToast'),
     invalidate: [['groups'], ['zones']],
   })
 
   return (
     <Page>
       <PageHeader
-        title="Groupes"
-        description="Chaque groupe a ses agents, ses zones et éventuellement un chef d'équipe."
+        title={t('group.pageTitle')}
+        description={t('group.pageDesc')}
         actions={
           isAdmin && (
             <Button onClick={() => setDialog({ open: true })}>
-              <Plus aria-hidden /> Nouveau groupe
+              <Plus aria-hidden /> {t('group.newGroup')}
             </Button>
           )
         }
@@ -310,29 +320,32 @@ export function GroupsPage() {
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Nom du groupe ou du chef"
-          label="Rechercher un groupe"
+          placeholder={t('group.searchPlaceholder')}
+          label={t('group.searchLabel')}
           className="w-full sm:w-72"
         />
         <Select value={leaderFilter} onValueChange={(v) => setLeaderFilter((v as typeof leaderFilter) ?? 'all')}>
-          <SelectTrigger className="w-48" aria-label="Chef d’équipe">
-            <SelectValue>{(v: string) => ({ all: 'Avec ou sans chef', with: 'Avec un chef', without: 'Sans chef' })[v]}</SelectValue>
+          <SelectTrigger className="w-48" aria-label={t('group.leaderFilterAria')}>
+            <SelectValue>
+              {(v: string) =>
+                ({ all: t('group.leaderFilterAll'), with: t('group.leaderFilterWith'), without: t('group.leaderFilterWithout') })[v]}
+            </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Avec ou sans chef</SelectItem>
-            <SelectItem value="with">Avec un chef</SelectItem>
-            <SelectItem value="without">Sans chef</SelectItem>
+            <SelectItem value="all">{t('group.leaderFilterAll')}</SelectItem>
+            <SelectItem value="with">{t('group.leaderFilterWith')}</SelectItem>
+            <SelectItem value="without">{t('group.leaderFilterWithout')}</SelectItem>
           </SelectContent>
         </Select>
         {isAdmin && (
           <label className="flex w-fit items-center gap-2 text-sm text-muted-foreground">
             <Switch size="sm" checked={showInactive} onCheckedChange={setShowInactive} />
-            Afficher les groupes désactivés
+            {t('group.showInactive')}
           </label>
         )}
         {groups.data && (needle || leaderFilter !== 'all') && (
           <span className="text-sm text-muted-foreground">
-            {shown.length} groupe{shown.length > 1 ? 's' : ''} sur {groups.data.length}
+            {t('group.countFiltered', { count: shown.length, total: groups.data.length })}
           </span>
         )}
       </div>
@@ -340,13 +353,9 @@ export function GroupsPage() {
         {!shown.length ? (
           <EmptyState
             icon={UsersRound}
-            title="Aucun groupe"
+            title={t('group.empty')}
             description={
-              groups.data?.length
-                ? 'Aucun groupe ne correspond à cette recherche.'
-                : isAdmin
-                  ? 'Créez un groupe pour organiser vos agents par équipe.'
-                  : undefined
+              groups.data?.length ? t('group.emptyFiltered') : isAdmin ? t('group.emptyNone') : undefined
             }
           />
         ) : (
@@ -360,16 +369,18 @@ export function GroupsPage() {
                   <div className="min-w-0">
                     <h2 className="flex items-center gap-2 truncate font-semibold">
                       {g.name}
-                      {!g.isActive && <StatusPill tone="ended" icon={CircleSlash} label="Désactivé" />}
+                      {!g.isActive && <StatusPill tone="ended" icon={CircleSlash} label={t('group.disabledPill')} />}
                     </h2>
-                    <p className="text-sm text-muted-foreground">{g.leaderId ? `Chef : ${leaderName(g)}` : 'Sans chef d’équipe'}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {g.leaderId ? t('group.leaderLabel', { name: leaderName(g) }) : t('group.noLeaderLabel')}
+                    </p>
                   </div>
                   {isAdmin && (
                     <div className="flex">
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Modifier ${g.name}`}
+                        aria-label={t('group.editAria', { name: g.name })}
                         onClick={() => setDialog({ open: true, group: g })}
                       >
                         <PenLine aria-hidden />
@@ -377,7 +388,7 @@ export function GroupsPage() {
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Désactiver ou supprimer ${g.name}`}
+                        aria-label={t('group.removeAria', { name: g.name })}
                         onClick={() => setRemoving(g)}
                       >
                         <Trash2 aria-hidden />
@@ -387,15 +398,15 @@ export function GroupsPage() {
                 </div>
                 <p className="flex items-center gap-1.5 text-sm">
                   <Users className="size-4 text-muted-foreground" aria-hidden />
-                  {g.agentCount ?? 0} agent(s)
+                  {t('group.agentCount', { count: g.agentCount ?? 0 })}
                 </p>
                 {g.isActive ? (
                   <Button variant="outline" size="sm" onClick={() => setOpenId(g.id)}>
-                    <MapPinned aria-hidden /> {isAdmin ? 'Gérer les agents et les zones' : 'Voir les agents et les zones'}
+                    <MapPinned aria-hidden /> {isAdmin ? t('group.manage') : t('group.view')}
                   </Button>
                 ) : (
                   <Button variant="outline" size="sm" disabled={reactivate.isPending} onClick={() => reactivate.mutate(g.id)}>
-                    <ArchiveRestore aria-hidden /> Réactiver le groupe
+                    <ArchiveRestore aria-hidden /> {t('group.reactivate')}
                   </Button>
                 )}
               </article>
@@ -410,10 +421,10 @@ export function GroupsPage() {
         onOpenChange={(o) => !o && setRemoving(null)}
         config={
           removing && {
-            noun: 'le groupe',
+            noun: t('group.removeNoun'),
             url: `/groups/${removing.id}`,
-            deactivateEffect: 'Ses agents ne voient plus ses zones et son chef perd ses droits sur le groupe.',
-            impactLabels: IMPACT_LABELS.group,
+            deactivateEffect: t('group.removeDeactivateEffect'),
+            impactLabels: impactLabels(t).group,
             invalidate: [['groups'], ['users'], ['missions'], ['zones']],
           }
         }

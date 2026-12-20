@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowUpRight, Minus, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { formatNumber } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -29,6 +30,7 @@ export function Kpi({
   delta?: [number, number]
   tone?: string
 }) {
+  const { t } = useTranslation('stats')
   const change = delta && delta[1] ? Math.round(((delta[0] - delta[1]) / delta[1]) * 100) : null
   const DeltaIcon = change === null || change === 0 ? Minus : change > 0 ? ArrowUpRight : ArrowDownRight
   return (
@@ -42,10 +44,10 @@ export function Kpi({
               'ml-auto inline-flex items-center gap-0.5 text-xs font-medium',
               change === null || change === 0 ? 'text-muted-foreground' : change > 0 ? 'text-status-active' : 'text-status-alert',
             )}
-            title="Par rapport à la période précédente"
+            title={t('deltaTitle')}
           >
             <DeltaIcon className="size-3.5" aria-hidden />
-            {change === null ? 'nouveau' : `${change > 0 ? '+' : ''}${change} %`}
+            {change === null ? t('deltaNew') : t('deltaPercent', { change: `${change > 0 ? '+' : ''}${change}` })}
           </span>
         )}
       </p>
@@ -86,9 +88,10 @@ export function Chart<T extends { label: string }>({
   /** Clic sur une barre : son index dans `data`. */
   onSelect?: (index: number) => void
 }) {
-  if (data.length === 0) return <p className="py-10 text-center text-sm text-muted-foreground">Aucune donnée sur la période.</p>
+  const { t } = useTranslation('stats')
+  if (data.length === 0) return <p className="py-10 text-center text-sm text-muted-foreground">{t('chartEmpty')}</p>
   return (
-    <div style={{ height }} role="img" aria-label={`Graphique : ${name}`}>
+    <div style={{ height }} role="img" aria-label={t('chartAria', { name })}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 4, right: 4, bottom: 0, left: -16 }}>
           <CartesianGrid vertical={false} stroke="var(--border)" />

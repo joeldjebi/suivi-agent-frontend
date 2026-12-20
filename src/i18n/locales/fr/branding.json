@@ -1,0 +1,47 @@
+{
+  "page": {
+    "title": "Application mobile",
+    "desc": "Personnalisez l'app de vos agents. L'écran de connexion reste neutre : votre marque s'affiche dès que l'agent est connecté.",
+    "platforms": "Android et iOS"
+  },
+  "preview": {
+    "aria": "Aperçu de l'écran d'accueil de l'agent",
+    "orgFallback": "Votre structure",
+    "greeting": "Bonjour Koffi",
+    "myDay": "Ma journée",
+    "myZone": "Ma zone",
+    "zoneSample": "Plateau",
+    "zoneStatus": "Approuvée · 2 places restantes",
+    "startDay": "Démarrer ma journée",
+    "navDay": "Journée",
+    "navMissions": "Missions",
+    "navProfile": "Profil",
+    "caption": "Aperçu dans l'app de l'agent"
+  },
+  "toast": {
+    "saved": "Personnalisation enregistrée : elle s'applique à la prochaine ouverture de l'app",
+    "logoUpdated": "Logo mis à jour",
+    "logoRemoved": "Logo retiré"
+  },
+  "form": {
+    "logo": "Logo",
+    "logoAlt": "Logo actuel",
+    "replace": "Remplacer",
+    "addLogo": "Ajouter un logo",
+    "removeLogo": "Retirer",
+    "logoInputAria": "Fichier du logo",
+    "logoHint": "PNG, JPEG ou WebP, 512 Ko maximum. Un logo carré sur fond transparent rend le mieux.",
+    "displayName": "Nom affiché",
+    "displayNameHint": "Laissez vide pour utiliser le nom de la structure.",
+    "primaryColor": "Couleur principale",
+    "colorAria": "Couleur {{color}}",
+    "customColorAria": "Couleur personnalisée",
+    "colorFormat": "Format attendu : #RRGGBB",
+    "lowContrast": "Couleur très claire : peu visible en plein soleil. Préférez une teinte plus soutenue.",
+    "colorHint": "Le texte des boutons passe automatiquement en blanc ou en foncé pour rester lisible.",
+    "welcome": "Message d'accueil (facultatif)",
+    "welcomeHint": "{{count}}/160 · affiché sur l'écran « Ma journée ».",
+    "phone": "Téléphone du responsable (facultatif)",
+    "phoneHint": "Bouton « Appeler mon responsable » dans l'app."
+  }
+}

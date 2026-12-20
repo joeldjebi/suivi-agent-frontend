@@ -1,0 +1,61 @@
+{
+  "category": {
+    "question": "Question",
+    "bug": "Issue",
+    "billing": "Billing",
+    "account": "Account and access",
+    "feature": "Suggestion",
+    "other": "Other"
+  },
+  "status": {
+    "open": "Waiting for support",
+    "answered": "Reply received",
+    "closed": "Closed"
+  },
+  "help": {
+    "title": "Documentation",
+    "desc": "The PerformX user manual: getting started, field work, organization, mobile app.",
+    "startGuide": "“Getting started” guide",
+    "tocAria": "Table of contents",
+    "searchPlaceholder": "Search",
+    "searchLabel": "Search the documentation",
+    "noMatch": "No article matches.",
+    "emptyTitle": "No article",
+    "emptyDesc": "The documentation is not available yet.",
+    "updatedAt": "Updated on {{date}} · © PerformX, documentation reserved for customers. Reproduction prohibited.",
+    "contactSupport": "Contact support"
+  },
+  "page": {
+    "title": "Support",
+    "desc": "A question, a problem? Write to the PerformX team: the reply arrives here and in your notifications.",
+    "newRequest": "New request",
+    "emptyTitle": "No requests",
+    "emptyDesc": "Check the documentation, or write to us if it doesn’t answer your question.",
+    "openDocs": "Open the documentation"
+  },
+  "dialog": {
+    "title": "New request",
+    "desc": "Describe the situation: the screen involved, the name of the agent or mission, what you expected.",
+    "subject": "Subject",
+    "subjectPlaceholder": "E.g. Payroll export",
+    "category": "Category",
+    "message": "Message",
+    "messageHint": "10 characters minimum.",
+    "send": "Send"
+  },
+  "toast": {
+    "sent": "Request sent: support will reply here",
+    "replySent": "Message sent",
+    "closed": "Request closed"
+  },
+  "ticket": {
+    "back": "Support",
+    "headerDesc": "{{category}} · opened by {{name}}",
+    "close": "Close the request",
+    "closedPrefix": "Request closed. For a new question, ",
+    "closedLink": "open a new request",
+    "messageAria": "Your message",
+    "messagePlaceholder": "Clarify or reply to support…",
+    "send": "Send"
+  }
+}

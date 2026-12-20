@@ -2,6 +2,7 @@ import { PACKAGING_NAMES, PRODUCT_UNITS, Role } from '@suivi/shared'
 import { useQuery } from '@tanstack/react-query'
 import { ImageOff, Loader2, MapPin, Megaphone, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -43,11 +44,12 @@ function Thumb({ id, name }: { id: string | null; name: string }) {
 }
 
 function PhotoThumb({ id, name }: { id: string; name: string }) {
+  const { t } = useTranslation('products')
   const { url, isError } = usePhotoUrl(id)
   if (isError) return noPhoto
   return url ? (
     <a href={url} target="_blank" rel="noreferrer" className="shrink-0">
-      <img src={url} alt={`Photo de ${name}`} className="size-16 rounded-md object-cover" />
+      <img src={url} alt={t('sugg.photoAlt', { name })} className="size-16 rounded-md object-cover" />
     </a>
   ) : (
     <span className="size-16 shrink-0 animate-pulse rounded-md bg-muted" />
@@ -59,6 +61,7 @@ function PhotoThumb({ id, name }: { id: string; name: string }) {
  * ajout au catalogue (fiche pré-remplie) ou rattachement à un produit existant, ou refus motivé.
  */
 export function ProductSuggestions() {
+  const { t } = useTranslation('products')
   const { user } = useMe()
   const pending = useQuery({
     queryKey: ['product-suggestions', 'pending'],
@@ -71,13 +74,10 @@ export function ProductSuggestions() {
   const isAdmin = user.role === Role.Admin
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4" aria-label="Produits signalés">
+    <section className="flex flex-col gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4" aria-label={t('sugg.sectionAria')}>
       <div className="flex items-center gap-2">
         <Megaphone className="size-4 text-primary" aria-hidden />
-        <h2 className="font-medium">
-          {list.length} produit{list.length > 1 ? 's' : ''} concurrent{list.length > 1 ? 's' : ''} signalé{list.length > 1 ? 's' : ''} par
-          les agents
-        </h2>
+        <h2 className="font-medium">{t('sugg.heading', { count: list.length })}</h2>
       </div>
       <ul className="flex flex-col divide-y rounded-lg border bg-card">
         {list.map((s) => (
@@ -92,7 +92,7 @@ export function ProductSuggestions() {
               </p>
               {s.outletName && (
                 <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <MapPin className="size-3" aria-hidden /> Vu chez {s.outletName}
+                  <MapPin className="size-3" aria-hidden /> {t('sugg.seenAt', { outlet: s.outletName })}
                 </p>
               )}
               {s.note && <p className="mt-1 text-sm">« {s.note} »</p>}
@@ -100,10 +100,10 @@ export function ProductSuggestions() {
             {isAdmin && (
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" onClick={() => setRejecting(s)}>
-                  Refuser
+                  {t('g.reject')}
                 </Button>
                 <Button size="sm" onClick={() => setAccepting(s)}>
-                  Ajouter au catalogue
+                  {t('sugg.addToCatalog')}
                 </Button>
               </div>
             )}
@@ -127,6 +127,7 @@ function AcceptDialog({ suggestion, onClose }: { suggestion: ProductSuggestion |
 }
 
 function AcceptForm({ s, onClose }: { s: ProductSuggestion; onClose: () => void }) {
+  const { t } = useTranslation('products')
   const competitors = useProducts().data?.filter((p) => !p.own) ?? []
   // Déjà au catalogue sous ce nom : rattacher plutôt que créer un doublon (présélectionné).
   const similar = similarProducts(s, competitors)
@@ -137,7 +138,7 @@ function AcceptForm({ s, onClose }: { s: ProductSuggestion; onClose: () => void 
   const [brand, setBrand] = useState(s.brand ?? '')
   const [format, setFormat] = useState(s.format ?? '')
   const [category, setCategory] = useState(s.category ?? '')
-  const [unit, setUnit] = useState<string>('Bouteille')
+  const [unit, setUnit] = useState<string>(() => t('accept.defaultUnit'))
   const [packName, setPackName] = useState<string>(NONE)
   const [packUnits, setPackUnits] = useState('')
   const accept = useApiMutation(
@@ -156,7 +157,7 @@ function AcceptForm({ s, onClose }: { s: ProductSuggestion; onClose: () => void 
           : { productId: target },
       ),
     {
-      success: target === NEW ? 'Produit ajouté au catalogue' : 'Signalement rattaché au produit',
+      success: target === NEW ? t('toast.acceptedNew') : t('toast.acceptedAttach'),
       invalidate: [['product-suggestions'], ['products']],
       onSuccess: onClose,
     },
@@ -170,36 +171,35 @@ function AcceptForm({ s, onClose }: { s: ProductSuggestion; onClose: () => void 
       }}
     >
       <DialogHeader>
-        <DialogTitle>Ajouter « {s.name} » au catalogue</DialogTitle>
-        <DialogDescription>
-          Il sera ajouté comme produit concurrent : les agents pourront le relever pendant leurs visites.
-        </DialogDescription>
+        <DialogTitle>{t('accept.title', { name: s.name })}</DialogTitle>
+        <DialogDescription>{t('accept.desc')}</DialogDescription>
       </DialogHeader>
       <FieldGroup>
         {similar.length > 0 && (
           <div className="flex gap-2 rounded-md border border-status-paused/40 bg-status-paused/10 p-3 text-sm" role="note">
             <TriangleAlert className="mt-0.5 size-4 shrink-0 text-status-paused" aria-hidden />
             <p>
-              Déjà au catalogue : <strong>{similar.map((p) => productName(p)).join(', ')}</strong>. Rattachez le signalement au bon produit
-              plutôt que d’en créer un nouveau ; ne choisissez « Nouveau produit » que pour un format absent du catalogue.
+              {t('accept.alreadyLabel')} <strong>{similar.map((p) => productName(p)).join(', ')}</strong>. {t('accept.similarHint')}
             </p>
           </div>
         )}
         <Field>
-          <FieldLabel>Produit</FieldLabel>
+          <FieldLabel>{t('field.product')}</FieldLabel>
           <Select value={target} onValueChange={(v) => v && setTarget(v)}>
-            <SelectTrigger aria-label="Produit">
+            <SelectTrigger aria-label={t('field.product')}>
               <SelectValue>
                 {(v: string) =>
-                  v === NEW ? 'Nouveau produit concurrent' : `Déjà au catalogue : ${productName(competitors.find((p) => p.id === v) ?? s)}`
+                  v === NEW
+                    ? t('accept.newCompetitor')
+                    : t('accept.alreadyOption', { name: productName(competitors.find((p) => p.id === v) ?? s) })
                 }
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={NEW}>Nouveau produit concurrent</SelectItem>
+              <SelectItem value={NEW}>{t('accept.newCompetitor')}</SelectItem>
               {competitors.map((p) => (
                 <SelectItem key={p.id} value={p.id}>
-                  Déjà au catalogue : {productName(p)}
+                  {t('accept.alreadyOption', { name: productName(p) })}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -209,33 +209,39 @@ function AcceptForm({ s, onClose }: { s: ProductSuggestion; onClose: () => void 
           <>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field>
-                <FieldLabel htmlFor="sg-name">Nom</FieldLabel>
+                <FieldLabel htmlFor="sg-name">{t('field.name')}</FieldLabel>
                 <Input id="sg-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} />
               </Field>
               <Field>
-                <FieldLabel htmlFor="sg-format">Format</FieldLabel>
-                <Input id="sg-format" value={format} onChange={(e) => setFormat(e.target.value)} placeholder="33 cl" maxLength={40} />
+                <FieldLabel htmlFor="sg-format">{t('field.format')}</FieldLabel>
+                <Input
+                  id="sg-format"
+                  value={format}
+                  onChange={(e) => setFormat(e.target.value)}
+                  placeholder={t('field.formatPlaceholder')}
+                  maxLength={40}
+                />
               </Field>
               <Field>
-                <FieldLabel htmlFor="sg-brand">Marque</FieldLabel>
+                <FieldLabel htmlFor="sg-brand">{t('field.brand')}</FieldLabel>
                 <Input id="sg-brand" value={brand} onChange={(e) => setBrand(e.target.value)} maxLength={80} />
               </Field>
               <Field>
-                <FieldLabel htmlFor="sg-category">Catégorie</FieldLabel>
+                <FieldLabel htmlFor="sg-category">{t('field.category')}</FieldLabel>
                 <Input
                   id="sg-category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  placeholder="Boissons"
+                  placeholder={t('field.categoryPlaceholder')}
                   maxLength={80}
                 />
               </Field>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               <Field>
-                <FieldLabel>Unité</FieldLabel>
+                <FieldLabel>{t('field.unit')}</FieldLabel>
                 <Select value={unit} onValueChange={(v) => v && setUnit(v)}>
-                  <SelectTrigger aria-label="Unité">
+                  <SelectTrigger aria-label={t('field.unit')}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -248,13 +254,13 @@ function AcceptForm({ s, onClose }: { s: ProductSuggestion; onClose: () => void 
                 </Select>
               </Field>
               <Field>
-                <FieldLabel>Conditionnement</FieldLabel>
+                <FieldLabel>{t('field.packaging')}</FieldLabel>
                 <Select value={packName} onValueChange={(v) => v && setPackName(v)}>
-                  <SelectTrigger aria-label="Conditionnement">
-                    <SelectValue>{(v: string) => (v === NONE ? 'Aucun' : v)}</SelectValue>
+                  <SelectTrigger aria-label={t('field.packaging')}>
+                    <SelectValue>{(v: string) => (v === NONE ? t('g.none') : v)}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={NONE}>Aucun</SelectItem>
+                    <SelectItem value={NONE}>{t('g.none')}</SelectItem>
                     {PACKAGING_NAMES.map((p) => (
                       <SelectItem key={p} value={p}>
                         {p}
@@ -265,9 +271,7 @@ function AcceptForm({ s, onClose }: { s: ProductSuggestion; onClose: () => void 
               </Field>
               {packName !== NONE && (
                 <Field>
-                  <FieldLabel htmlFor="sg-units">
-                    {unit}s par {packName.toLowerCase()}
-                  </FieldLabel>
+                  <FieldLabel htmlFor="sg-units">{t('accept.unitsPerPack', { unit, pack: packName.toLowerCase() })}</FieldLabel>
                   <Input
                     id="sg-units"
                     inputMode="numeric"
@@ -283,11 +287,11 @@ function AcceptForm({ s, onClose }: { s: ProductSuggestion; onClose: () => void 
       </FieldGroup>
       <DialogFooter>
         <Button type="button" variant="outline" onClick={onClose}>
-          Annuler
+          {t('common:cancel')}
         </Button>
         <Button type="submit" disabled={(target === NEW && !name.trim()) || accept.isPending}>
           {accept.isPending && <Loader2 className="animate-spin" aria-hidden />}
-          {target === NEW ? 'Ajouter au catalogue' : 'Rattacher'}
+          {target === NEW ? t('sugg.addToCatalog') : t('accept.attach')}
         </Button>
       </DialogFooter>
     </form>
@@ -295,9 +299,10 @@ function AcceptForm({ s, onClose }: { s: ProductSuggestion; onClose: () => void 
 }
 
 function RejectDialog({ suggestion, onClose }: { suggestion: ProductSuggestion | null; onClose: () => void }) {
+  const { t } = useTranslation('products')
   const [reason, setReason] = useState('')
   const reject = useApiMutation(() => api.post(`/product-suggestions/${suggestion!.id}/reject`, { reason: reason.trim() }), {
-    success: 'Signalement refusé',
+    success: t('toast.rejected'),
     invalidate: [['product-suggestions']],
     onSuccess: () => {
       setReason('')
@@ -308,25 +313,20 @@ function RejectDialog({ suggestion, onClose }: { suggestion: ProductSuggestion |
     <Dialog open={!!suggestion} onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Refuser « {suggestion?.name} » ?</DialogTitle>
-          <DialogDescription>L’agent est prévenu avec le motif.</DialogDescription>
+          <DialogTitle>{t('reject.title', { name: suggestion?.name })}</DialogTitle>
+          <DialogDescription>{t('reject.desc')}</DialogDescription>
         </DialogHeader>
         <Field>
-          <FieldLabel htmlFor="sg-reason">Motif</FieldLabel>
-          <Textarea
-            id="sg-reason"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder="Ex. : déjà au catalogue sous un autre nom"
-          />
+          <FieldLabel htmlFor="sg-reason">{t('reject.reasonLabel')}</FieldLabel>
+          <Textarea id="sg-reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t('reject.reasonPlaceholder')} />
         </Field>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Retour
+            {t('g.back')}
           </Button>
           <Button variant="destructive" disabled={!reason.trim() || reject.isPending} onClick={() => reject.mutate(undefined)}>
             {reject.isPending && <Loader2 className="animate-spin" aria-hidden />}
-            Refuser
+            {t('g.reject')}
           </Button>
         </DialogFooter>
       </DialogContent>

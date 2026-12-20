@@ -1,0 +1,193 @@
+{
+  "page": {
+    "title": "Notifications aux équipes",
+    "description": "Prévenez vos agents et chefs d’équipe sur leur téléphone, même application fermée."
+  },
+  "target": {
+    "all": {
+      "label": "Tout le monde",
+      "hint": "Agents et chefs d’équipe"
+    },
+    "agents": {
+      "label": "Les agents",
+      "hint": "Tous les agents actifs"
+    },
+    "leads": {
+      "label": "Les chefs d’équipe",
+      "hint": "Tous les chefs actifs"
+    },
+    "users": {
+      "label": "Personnes choisies",
+      "hint": "Un ou plusieurs agents ou chefs"
+    },
+    "zones": {
+      "label": "Par zone",
+      "hint": "Les agents de ces zones"
+    },
+    "missions": {
+      "label": "Par mission",
+      "hint": "Les agents de ces missions"
+    }
+  },
+  "summary": {
+    "people_one": "{{count}} personne choisie",
+    "people_other": "{{count}} personnes choisies",
+    "zones_one": "{{count}} zone",
+    "zones_other": "{{count}} zones",
+    "missions_one": "{{count}} mission",
+    "missions_other": "{{count}} missions",
+    "leadsSuffix": ", chefs compris"
+  },
+  "compose": {
+    "title": "Nouvelle notification",
+    "description": "Choisissez les destinataires, puis rédigez un message court et clair.",
+    "recipients": "Destinataires",
+    "includeLeads": "Inclure les chefs d’équipe",
+    "includeLeadsHint": "Les chefs des groupes concernés reçoivent aussi la notification.",
+    "zonesNote": "Agents des groupes rattachés à ces zones, et agents qui y ont travaillé ces 30 derniers jours.",
+    "missionsNote": "Agent ou groupe assigné ; pour une mission ouverte, les agents de ses zones.",
+    "titleLabel": "Titre",
+    "titlePlaceholder": "Ex. Réunion d’équipe demain",
+    "titleRequired": "Titre requis",
+    "bodyLabel": "Message",
+    "bodyPlaceholder": "Ex. Rendez-vous à 8 h au siège avec vos tenues.",
+    "bodyRequired": "Message requis",
+    "bodyHint": "Le téléphone affiche les premières lignes ; le message complet est dans l’app.",
+    "selectAtLeastOne": "Sélectionnez au moins un élément.",
+    "noMatch": "Personne ne correspond à ces destinataires.",
+    "recipientCount_one": "{{count}} destinataire",
+    "recipientCount_other": "{{count}} destinataires",
+    "send": "Envoyer",
+    "titleEnLabel": "Titre (anglais)",
+    "bodyEnLabel": "Message (anglais)",
+    "enPlaceholder": "Traduction anglaise (facultative)",
+    "enHint": "Les agents en anglais verront cette version ; sinon, le français."
+  },
+  "phone": {
+    "preview": "Aperçu sur le téléphone",
+    "now": "maintenant",
+    "titlePlaceholder": "Titre de la notification",
+    "bodyPlaceholder": "Votre message apparaîtra ici."
+  },
+  "reach": {
+    "title": "Destinataires",
+    "agents_one": "{{count}} agent",
+    "agents_other": "{{count}} agents",
+    "leads_one": "{{count}} chef",
+    "leads_other": "{{count}} chefs",
+    "enabled": "Notifications activées",
+    "someUnreachable": "Les autres la verront dans la liste des notifications de l’app.",
+    "allReachable": "Tous la recevront sur leur téléphone.",
+    "progressAria": "Part des destinataires joignables sur leur téléphone",
+    "more_one": "et {{count}} autre",
+    "more_other": "et {{count}} autres"
+  },
+  "confirm": {
+    "title_one": "Envoyer à {{count}} personne ?",
+    "title_other": "Envoyer à {{count}} personnes ?",
+    "description": "{{summary}}. La notification ne pourra pas être retirée une fois envoyée."
+  },
+  "picker": {
+    "selected_one": "{{count}} sélectionné",
+    "selected_other": "{{count}} sélectionnés",
+    "clearAll": "Tout retirer",
+    "selectAll": "Tout cocher",
+    "noResults": "Aucun résultat.",
+    "peoplePlaceholder": "Rechercher un agent ou un chef",
+    "peopleEmpty": "Aucun agent ni chef actif.",
+    "zonesPlaceholder": "Rechercher une zone",
+    "zonesEmpty": "Aucune zone active.",
+    "missionsPlaceholder": "Rechercher une mission",
+    "missionsEmpty": "Aucune mission en cours.",
+    "missionHint": {
+      "agent": "Assignée à un agent",
+      "group": "Assignée à un groupe",
+      "open": "Ouverte"
+    }
+  },
+  "toast": {
+    "sent": "Notification envoyée",
+    "resent": "Notification renvoyée"
+  },
+  "status": {
+    "sent": "Envoyé",
+    "partial": "Partiel",
+    "failed": "Échec",
+    "pending": "En cours",
+    "legacy": "Ancien envoi"
+  },
+  "delivery": {
+    "sent": "Envoyé au téléphone",
+    "failed": "Échec",
+    "no_device": "Pas de téléphone",
+    "pending": "En cours"
+  },
+  "failure": {
+    "uninstalled": "Application désinstallée ou téléphone changé",
+    "unknownPhone": "Téléphone non reconnu",
+    "appleRefused": "Refusé par Apple (réglages des notifications iPhone)",
+    "badSettings": "Réglages des notifications incorrects",
+    "notInPlan": "Non inclus dans votre formule",
+    "unavailable": "Notifications momentanément indisponibles",
+    "generic": "Envoi impossible, réessayez"
+  },
+  "filter": {
+    "all": "Tous",
+    "sent": "Envoyés",
+    "partial": "Partiels",
+    "failed": "Échecs"
+  },
+  "history": {
+    "title": "Envois précédents",
+    "filterByStatus": "Filtrer par statut",
+    "searchPlaceholder": "Rechercher un titre",
+    "searchLabel": "Rechercher un envoi",
+    "emptyTitle": "Aucune notification envoyée",
+    "emptyDesc": "Vos envois apparaîtront ici.",
+    "emptyFilteredTitle": "Aucun envoi ne correspond",
+    "emptyFilteredDesc": "Changez la recherche ou le filtre.",
+    "col": {
+      "date": "Date",
+      "notification": "Notification",
+      "recipients": "Destinataires",
+      "status": "Statut",
+      "tracking": "Suivi",
+      "detail": "Détail"
+    },
+    "peopleCount_one": "{{count}} personne",
+    "peopleCount_other": "{{count}} personnes",
+    "onPhone": "{{count}} sur téléphone",
+    "sentCount_one": "{{count}} envoyé",
+    "sentCount_other": "{{count}} envoyés",
+    "failedCount": "{{count}} en échec",
+    "noDeviceCount": "{{count}} sans téléphone",
+    "readCount_one": "{{count}} lu",
+    "readCount_other": "{{count}} lus",
+    "viewDetail": "Voir le détail de « {{title}} »"
+  },
+  "recipientFilter": {
+    "all": "Tous",
+    "failed": "Échecs",
+    "no_device": "Sans téléphone",
+    "unread": "Non lus"
+  },
+  "detail": {
+    "fallbackTitle": "Envoi",
+    "filterRecipients": "Filtrer les destinataires",
+    "selectAll": "Tout sélectionner",
+    "col": {
+      "person": "Personne",
+      "state": "État",
+      "resend": "Renvoyer"
+    },
+    "emptyCategory": "Personne dans cette catégorie.",
+    "selectOne": "Sélectionner {{name}}",
+    "read": "Lu",
+    "attempts": "{{count}} essais",
+    "noDeviceReason": "Pas connecté à l’app, ou notifications non autorisées",
+    "resend": "Renvoyer",
+    "resendSelected": "Renvoyer aux personnes sélectionnées",
+    "resendTo_one": "Renvoyer à {{count}} personne",
+    "resendTo_other": "Renvoyer à {{count}} personnes"
+  }
+}

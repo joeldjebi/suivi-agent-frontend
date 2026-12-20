@@ -1,6 +1,7 @@
 import { Role } from '@suivi/shared'
 import { ArrowRight, Loader2, UserRoundCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -30,6 +31,7 @@ export type TransferTarget =
  * L'administrateur partout, le chef dans son équipe. Historisé ; les agents sont prévenus.
  */
 export function TransferOutletsDialog({ target, onClose }: { target: TransferTarget | null; onClose: () => void }) {
+  const { t } = useTranslation('outlets')
   const agents = (useAgents().data ?? []).filter((a) => a.isActive)
   const [agentId, setAgentId] = useState<string>('')
   const [reason, setReason] = useState('')
@@ -52,42 +54,35 @@ export function TransferOutletsDialog({ target, onClose }: { target: TransferTar
     {
       invalidate: [['outlets']],
       onSuccess: (r) => {
-        toast.success(
-          r.updated === 0
-            ? 'Rien à changer : déjà suivi par cet agent'
-            : `${r.updated} point${r.updated > 1 ? 's' : ''} de vente transféré${r.updated > 1 ? 's' : ''}`,
-        )
+        toast.success(r.updated === 0 ? t('toast.nothingToChange') : t('toast.transferred', { count: r.updated }))
         onClose()
       },
     },
   )
   const choices = agents.filter((a) => a.id !== current)
   const what =
-    target?.kind === 'agent' ? `les ${target.count} point${target.count > 1 ? 's' : ''} de vente de ${target.agent.name}` : target?.label
+    target?.kind === 'agent' ? t('transfer.allOf', { count: target.count, name: target.agent.name }) : target?.label
 
   return (
     <Dialog open={!!target} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Transférer {what}</DialogTitle>
-          <DialogDescription>
-            Le nouvel agent responsable les retrouve dans son app ; l’ancien ne les voit plus (sauf mission de visites). Le changement est
-            noté dans l’historique de chaque fiche.
-          </DialogDescription>
+          <DialogTitle>{t('transfer.title', { what })}</DialogTitle>
+          <DialogDescription>{t('transfer.desc')}</DialogDescription>
         </DialogHeader>
         <Field>
-          <FieldLabel htmlFor="transfer-agent">Nouveau responsable</FieldLabel>
+          <FieldLabel htmlFor="transfer-agent">{t('transfer.newAgent')}</FieldLabel>
           <Select value={agentId} onValueChange={(v) => v && setAgentId(v)}>
             <SelectTrigger id="transfer-agent" className="w-full">
               <SelectValue>
                 {(v: string) =>
                   !v
-                    ? 'Choisir un agent'
+                    ? t('transfer.chooseAgent')
                     : v === NONE
-                      ? 'Sans responsable'
+                      ? t('g.noAgent')
                       : (() => {
                           const a = agents.find((x) => x.id === v)
-                          return a ? `${a.firstName} ${a.lastName}` : 'Agent'
+                          return a ? `${a.firstName} ${a.lastName}` : t('g.agentFallback')
                         })()
                 }
               </SelectValue>
@@ -98,28 +93,28 @@ export function TransferOutletsDialog({ target, onClose }: { target: TransferTar
                   {a.firstName} {a.lastName}
                 </SelectItem>
               ))}
-              {current && <SelectItem value={NONE}>Sans responsable (agents de la zone)</SelectItem>}
+              {current && <SelectItem value={NONE}>{t('transfer.noAgentZone')}</SelectItem>}
             </SelectContent>
           </Select>
         </Field>
         <Field>
-          <FieldLabel htmlFor="transfer-reason">Motif (facultatif)</FieldLabel>
+          <FieldLabel htmlFor="transfer-reason">{t('transfer.reasonLabel')}</FieldLabel>
           <Input
             id="transfer-reason"
             value={reason}
             maxLength={300}
             onChange={(e) => setReason(e.target.value)}
-            placeholder="Ex. : réorganisation des tournées, départ en congé"
+            placeholder={t('transfer.reasonPlaceholder')}
           />
-          <FieldDescription>Envoyé aux agents concernés et conservé dans l’historique.</FieldDescription>
+          <FieldDescription>{t('transfer.reasonHint')}</FieldDescription>
         </Field>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Annuler
+            {t('common:cancel')}
           </Button>
           <Button disabled={!agentId || save.isPending} onClick={() => save.mutate(undefined)}>
             {save.isPending && <Loader2 className="animate-spin" aria-hidden />}
-            Transférer
+            {t('g.transfer')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -129,6 +124,7 @@ export function TransferOutletsDialog({ target, onClose }: { target: TransferTar
 
 /** Fiche : agent responsable, bouton de transfert et historique des responsables. */
 export function OutletAgentSection({ outlet }: { outlet: OutletDetail }) {
+  const { t } = useTranslation('outlets')
   const { user } = useMe()
   const canTransfer = user.role === Role.Admin || user.role === Role.TeamLead
   const [target, setTarget] = useState<TransferTarget | null>(null)
@@ -137,7 +133,7 @@ export function OutletAgentSection({ outlet }: { outlet: OutletDetail }) {
       <div className="flex items-center justify-between gap-2">
         <h3 className="flex items-center gap-1.5 text-sm font-medium">
           <UserRoundCheck className="size-4 text-muted-foreground" aria-hidden />
-          Agent responsable
+          {t('agent.title')}
         </h3>
         {canTransfer && (
           <Button
@@ -152,7 +148,7 @@ export function OutletAgentSection({ outlet }: { outlet: OutletDetail }) {
               })
             }
           >
-            Transférer
+            {t('g.transfer')}
           </Button>
         )}
       </div>
@@ -160,22 +156,22 @@ export function OutletAgentSection({ outlet }: { outlet: OutletDetail }) {
         {outlet.agent ? (
           <span className="font-medium">{outlet.agent.name}</span>
         ) : (
-          <span className="text-muted-foreground">Sans responsable : visible des agents de la zone</span>
+          <span className="text-muted-foreground">{t('agent.noneVisible')}</span>
         )}
       </p>
       {outlet.agentChanges.length > 0 && (
-        <ol className="flex flex-col gap-2 border-l pl-4" aria-label="Historique des responsables">
+        <ol className="flex flex-col gap-2 border-l pl-4" aria-label={t('agent.historyAria')}>
           {outlet.agentChanges.map((c) => (
             <li key={c.id} className="text-sm">
               <p className="flex flex-wrap items-center gap-1">
-                {c.from ? c.from.name : <span className="text-muted-foreground">Sans responsable</span>}
-                <ArrowRight className="size-3.5" aria-label="puis" />
-                <span className="font-medium">{c.to ? c.to.name : 'Sans responsable'}</span>
+                {c.from ? c.from.name : <span className="text-muted-foreground">{t('g.noAgent')}</span>}
+                <ArrowRight className="size-3.5" aria-label={t('agent.then')} />
+                <span className="font-medium">{c.to ? c.to.name : t('g.noAgent')}</span>
               </p>
               {c.reason && <p className="text-muted-foreground">« {c.reason} »</p>}
               <p className="text-xs text-muted-foreground">
                 {formatDateTime(c.createdAt)}
-                {c.by && ` · par ${c.by.name}`}
+                {c.by && ` ${t('agent.by', { name: c.by.name })}`}
               </p>
             </li>
           ))}

@@ -1,5 +1,6 @@
 import { MapPin, ClipboardCheck, BarChart3 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 
 /** Téléphone (écran étroit) : on sert la vidéo verticale, plein cadre et immersive. */
@@ -98,6 +99,7 @@ function usePortrait() {
  * Sur téléphone, la version verticale ; sur ordinateur, la version horizontale.
  */
 export function VideoPage() {
+  const { t } = useTranslation('landing')
   const portrait = usePortrait()
   const videoRef = useVideoTracking(portrait)
   const video = portrait
@@ -106,11 +108,11 @@ export function VideoPage() {
 
   useEffect(() => {
     const previous = document.title
-    document.title = 'PerformX en vidéo'
+    document.title = t('video.docTitle')
     return () => {
       document.title = previous
     }
-  }, [])
+  }, [t])
 
   return (
     <div className="min-h-svh bg-[#f5f5f7] text-[#1d1d1f]">
@@ -124,14 +126,9 @@ export function VideoPage() {
 
       <main className="mx-auto flex max-w-[860px] flex-col gap-8 px-5 py-10 sm:py-14">
         <div className="text-center">
-          <p className="text-[13px] font-medium tracking-wide text-[#2563eb] uppercase">Présentation</p>
-          <h1 className="mt-2 text-[32px] leading-tight font-semibold tracking-tight sm:text-[40px]">
-            PerformX en une minute
-          </h1>
-          <p className="mx-auto mt-3 max-w-[560px] text-[16px] text-[#424245]">
-            Le suivi de vos équipes de terrain en temps réel : géolocalisation des agents, visites
-            clients, missions avec preuves, et tableaux de bord pour les responsables.
-          </p>
+          <p className="text-[13px] font-medium tracking-wide text-[#2563eb] uppercase">{t('video.eyebrow')}</p>
+          <h1 className="mt-2 text-[32px] leading-tight font-semibold tracking-tight sm:text-[40px]">{t('video.title')}</h1>
+          <p className="mx-auto mt-3 max-w-[560px] text-[16px] text-[#424245]">{t('video.intro')}</p>
         </div>
 
         <div
@@ -149,9 +146,9 @@ export function VideoPage() {
             poster={video.poster}
           >
             <source src={video.src} type="video/mp4" />
-            Votre navigateur ne peut pas lire cette vidéo.{' '}
+            {t('video.fallback')}{' '}
             <a href={video.src} className="underline">
-              Télécharger la vidéo
+              {t('video.downloadVideo')}
             </a>
             .
           </video>
@@ -160,18 +157,18 @@ export function VideoPage() {
         <div className="grid gap-4 sm:grid-cols-3">
           <Feature
             icon={<MapPin className="size-6" aria-hidden />}
-            title="Suivi en temps réel"
-            text="Où sont les agents, leurs tournées et leur présence sur le terrain, en direct."
+            title={t('video.feat1Title')}
+            text={t('video.feat1Text')}
           />
           <Feature
             icon={<ClipboardCheck className="size-6" aria-hidden />}
-            title="Missions & visites"
-            text="Visites de points de vente et missions, avec photos et position comme preuves."
+            title={t('video.feat2Title')}
+            text={t('video.feat2Text')}
           />
           <Feature
             icon={<BarChart3 className="size-6" aria-hidden />}
-            title="Tableaux de bord"
-            text="Statistiques et rapports clairs pour piloter les équipes depuis un ordinateur."
+            title={t('video.feat3Title')}
+            text={t('video.feat3Text')}
           />
         </div>
 
@@ -180,20 +177,18 @@ export function VideoPage() {
             to="/"
             className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#2563eb] px-6 text-[15px] font-medium text-white hover:bg-[#1d4ed8] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2 focus-visible:outline-none"
           >
-            Découvrir PerformX
+            {t('video.ctaDiscover')}
           </Link>
           <Link
             to="/telecharger"
             className="inline-flex min-h-11 items-center justify-center rounded-full border border-black/15 bg-white px-6 text-[15px] font-medium text-[#1d1d1f] hover:bg-black/[0.03] focus-visible:ring-2 focus-visible:ring-[#2563eb] focus-visible:ring-offset-2 focus-visible:outline-none"
           >
-            Télécharger l’app
+            {t('video.ctaDownload')}
           </Link>
         </div>
       </main>
 
-      <footer className="px-5 pb-10 text-center text-[13px] text-[#6e6e73]">
-        PerformX — suivi des équipes de terrain
-      </footer>
+      <footer className="px-5 pb-10 text-center text-[13px] text-[#6e6e73]">{t('video.footer')}</footer>
     </div>
   )
 }

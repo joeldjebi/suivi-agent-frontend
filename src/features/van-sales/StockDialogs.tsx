@@ -1,5 +1,6 @@
 import { Loader2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldLabel } from '@/components/ui/field'
@@ -12,33 +13,6 @@ import { emptyLine, LinesEditor, linesBody, LocationSelect, MovementLines, movem
 import { useStockLevels, type StockLocation, type StockMovement } from './van-sales'
 
 export type StockAction = 'receipt' | 'load' | 'loss' | 'inventory'
-
-const TEXT: Record<StockAction, { title: string; description: string; submit: string; success: string }> = {
-  receipt: {
-    title: 'Entrée au dépôt',
-    description: 'Marchandise reçue au dépôt (livraison du fournisseur, production). Le stock du dépôt augmente aussitôt.',
-    submit: 'Enregistrer l’entrée',
-    success: 'Entrée enregistrée',
-  },
-  load: {
-    title: 'Charger un camion',
-    description: 'Le stock bouge quand l’agent confirme la réception sur son téléphone (il peut signaler un écart).',
-    submit: 'Préparer le chargement',
-    success: 'Chargement préparé : l’agent est prévenu',
-  },
-  loss: {
-    title: 'Casse ou perte',
-    description: 'Produits cassés, perdus, volés ou périmés : ils sortent du stock. Le motif est obligatoire.',
-    submit: 'Enregistrer la sortie',
-    success: 'Sortie enregistrée',
-  },
-  inventory: {
-    title: 'Inventaire',
-    description: 'Saisissez ce que vous avez compté : le stock prend ces quantités, et l’écart est enregistré.',
-    submit: 'Valider l’inventaire',
-    success: 'Inventaire enregistré',
-  },
-}
 
 /** Entrée au dépôt, chargement d'un camion, casse ou perte, inventaire. */
 export function StockActionDialog({
@@ -53,6 +27,7 @@ export function StockActionDialog({
   /** Emplacement présélectionné */
   locationId?: string
 }) {
+  const { t } = useTranslation('vanSales')
   const products = useProducts()
   const own = useMemo(() => (products.data ?? []).filter((p) => p.own && p.isActive), [products.data])
   const depots = locations.filter((l) => l.kind === 'depot' && l.isActive)
@@ -63,7 +38,6 @@ export function StockActionDialog({
   const [placeId, setPlaceId] = useState(preset?.id ?? '')
   const [lines, setLines] = useState<LineDraft[]>([emptyLine()])
   const [note, setNote] = useState('')
-  const t = TEXT[action]
 
   // Stock de l'emplacement d'où part la marchandise (ou compté).
   const source = action === 'load' ? depotId : action === 'loss' || action === 'inventory' ? placeId : ''
@@ -92,7 +66,7 @@ export function StockActionDialog({
           .map((l) => ({ productId: l.productId, counted: Number(l.value.replace(',', '.')) })),
       })
     },
-    { success: t.success, invalidate: [['stock'], ['van-sales']], onSuccess: onClose },
+    { success: t(`dlg.${action}.success`), invalidate: [['stock'], ['van-sales']], onSuccess: onClose },
   )
   const valid =
     action === 'receipt'
@@ -107,31 +81,31 @@ export function StockActionDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{t.title}</DialogTitle>
-          <DialogDescription>{t.description}</DialogDescription>
+          <DialogTitle>{t(`dlg.${action}.title`)}</DialogTitle>
+          <DialogDescription>{t(`dlg.${action}.desc`)}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">
           {(action === 'receipt' || action === 'load') && (
             <Field>
-              <FieldLabel htmlFor="stock-depot">{action === 'load' ? 'Depuis le dépôt' : 'Dépôt'}</FieldLabel>
-              <LocationSelect id="stock-depot" value={depotId} onChange={setDepotId} locations={depots} placeholder="Choisir un dépôt" />
+              <FieldLabel htmlFor="stock-depot">{action === 'load' ? t('field.fromDepot') : t('field.depot')}</FieldLabel>
+              <LocationSelect id="stock-depot" value={depotId} onChange={setDepotId} locations={depots} placeholder={t('field.chooseDepot')} />
             </Field>
           )}
           {action === 'load' && (
             <Field>
-              <FieldLabel htmlFor="stock-van">Camion</FieldLabel>
-              <LocationSelect id="stock-van" value={vanId} onChange={setVanId} locations={vans} placeholder="Choisir un camion" />
+              <FieldLabel htmlFor="stock-van">{t('field.van')}</FieldLabel>
+              <LocationSelect id="stock-van" value={vanId} onChange={setVanId} locations={vans} placeholder={t('field.chooseVan')} />
             </Field>
           )}
           {(action === 'loss' || action === 'inventory') && (
             <Field className="sm:col-span-2">
-              <FieldLabel htmlFor="stock-place">Dépôt ou camion</FieldLabel>
+              <FieldLabel htmlFor="stock-place">{t('field.place')}</FieldLabel>
               <LocationSelect
                 id="stock-place"
                 value={placeId}
                 onChange={setPlaceId}
                 locations={locations.filter((l) => l.isActive)}
-                placeholder="Choisir"
+                placeholder={t('field.choose')}
               />
             </Field>
           )}
@@ -150,12 +124,12 @@ export function StockActionDialog({
                       <span className="block font-medium">
                         {p.name} {p.format}
                       </span>
-                      <span className="text-xs text-muted-foreground">Connu : {formatQuantity(known, p)}</span>
+                      <span className="text-xs text-muted-foreground">{t('inv.known', { qty: formatQuantity(known, p) })}</span>
                     </span>
                     <Input
                       className="w-28"
                       inputMode="decimal"
-                      aria-label={`Compté : ${p.name}`}
+                      aria-label={t('inv.countedLabel', { name: p.name })}
                       value={value}
                       onChange={(e) => setEdits({ ...edits, [p.id]: e.target.value.replace(/[^\d.,]/g, '') })}
                     />
@@ -172,22 +146,22 @@ export function StockActionDialog({
         )}
 
         <Field>
-          <FieldLabel htmlFor="stock-note">{action === 'loss' ? 'Motif' : 'Note (facultatif)'}</FieldLabel>
+          <FieldLabel htmlFor="stock-note">{action === 'loss' ? t('field.reason') : t('field.noteOptional')}</FieldLabel>
           <Textarea
             id="stock-note"
             rows={2}
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder={action === 'loss' ? 'Ex. : casier tombé du camion' : undefined}
+            placeholder={action === 'loss' ? t('lossDialog.notePlaceholder') : undefined}
           />
         </Field>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Annuler
+            {t('common:cancel')}
           </Button>
           <Button disabled={!valid || save.isPending} onClick={() => save.mutate(undefined)}>
             {save.isPending && <Loader2 className="animate-spin" aria-hidden />}
-            {t.submit}
+            {t(`dlg.${action}.submit`)}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -197,6 +171,7 @@ export function StockActionDialog({
 
 /** Confirmation d'un chargement ou d'un retour, avec les quantités réellement reçues. */
 export function ConfirmMovementDialog({ movement, onClose }: { movement: StockMovement; onClose: () => void }) {
+  const { t } = useTranslation('vanSales')
   const [received, setReceived] = useState<Record<string, string>>(() =>
     Object.fromEntries(movement.lines.map((l) => [l.productId, String(l.quantity)])),
   )
@@ -207,28 +182,26 @@ export function ConfirmMovementDialog({ movement, onClose }: { movement: StockMo
         note: note.trim() || undefined,
         lines: movement.lines.map((l) => ({ productId: l.productId, received: Number((received[l.productId] || '0').replace(',', '.')) })),
       }),
-    { success: 'Réception confirmée : le stock est à jour', invalidate: [['stock'], ['van-sales']], onSuccess: onClose },
+    { success: t('confirm.success'), invalidate: [['stock'], ['van-sales']], onSuccess: onClose },
   )
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Confirmer : {movement.label.toLowerCase()}</DialogTitle>
-          <DialogDescription>
-            {movementRoute(movement)}. Corrigez une quantité si tout n’est pas arrivé : l’écart reste visible dans l’historique.
-          </DialogDescription>
+          <DialogTitle>{t('confirm.title', { label: movement.label.toLowerCase() })}</DialogTitle>
+          <DialogDescription>{t('confirm.desc', { route: movementRoute(movement, t) })}</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col divide-y rounded-lg border">
           {movement.lines.map((l) => (
             <label key={l.productId} className="flex items-center gap-2 p-2 text-sm">
               <span className="min-w-0 flex-1">
                 <span className="block font-medium">{l.name}</span>
-                <span className="text-xs text-muted-foreground">Envoyé : {formatQuantity(l.quantity, l)}</span>
+                <span className="text-xs text-muted-foreground">{t('confirm.sent', { qty: formatQuantity(l.quantity, l) })}</span>
               </span>
               <Input
                 className="w-28"
                 inputMode="decimal"
-                aria-label={`Reçu : ${l.name}`}
+                aria-label={t('confirm.receivedLabel', { name: l.name })}
                 value={received[l.productId] ?? ''}
                 onChange={(e) => setReceived({ ...received, [l.productId]: e.target.value.replace(/[^\d.,]/g, '') })}
               />
@@ -236,16 +209,16 @@ export function ConfirmMovementDialog({ movement, onClose }: { movement: StockMo
           ))}
         </div>
         <Field>
-          <FieldLabel htmlFor="confirm-note">Note (facultatif)</FieldLabel>
-          <Input id="confirm-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ex. : 2 bouteilles cassées" />
+          <FieldLabel htmlFor="confirm-note">{t('field.noteOptional')}</FieldLabel>
+          <Input id="confirm-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('confirm.notePlaceholder')} />
         </Field>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Retour
+            {t('g.back')}
           </Button>
           <Button disabled={confirm.isPending} onClick={() => confirm.mutate(undefined)}>
             {confirm.isPending && <Loader2 className="animate-spin" aria-hidden />}
-            Confirmer la réception
+            {t('confirm.submit')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -255,9 +228,10 @@ export function ConfirmMovementDialog({ movement, onClose }: { movement: StockMo
 
 /** Annulation d'un chargement ou d'un retour en attente (motif obligatoire). */
 export function CancelMovementDialog({ movement, onClose }: { movement: StockMovement; onClose: () => void }) {
+  const { t } = useTranslation('vanSales')
   const [reason, setReason] = useState('')
   const cancel = useApiMutation(() => api.post(`/stock/movements/${movement.id}/cancel`, { reason: reason.trim() }), {
-    success: 'Mouvement annulé',
+    success: t('cancelMove.success'),
     invalidate: [['stock'], ['van-sales']],
     onSuccess: onClose,
   })
@@ -265,21 +239,26 @@ export function CancelMovementDialog({ movement, onClose }: { movement: StockMov
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Annuler : {movement.label.toLowerCase()} ?</DialogTitle>
-          <DialogDescription>Le stock ne bouge pas. L’agent voit le motif.</DialogDescription>
+          <DialogTitle>{t('cancelMove.title', { label: movement.label.toLowerCase() })}</DialogTitle>
+          <DialogDescription>{t('cancelMove.desc')}</DialogDescription>
         </DialogHeader>
         <MovementLines movement={movement} />
         <Field>
-          <FieldLabel htmlFor="cancel-movement">Motif</FieldLabel>
-          <Textarea id="cancel-movement" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Ex. : camion en panne" />
+          <FieldLabel htmlFor="cancel-movement">{t('field.reason')}</FieldLabel>
+          <Textarea
+            id="cancel-movement"
+            value={reason}
+            onChange={(e) => setReason(e.target.value)}
+            placeholder={t('cancelMove.reasonPlaceholder')}
+          />
         </Field>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Retour
+            {t('g.back')}
           </Button>
           <Button variant="destructive" disabled={!reason.trim() || cancel.isPending} onClick={() => cancel.mutate(undefined)}>
             {cancel.isPending && <Loader2 className="animate-spin" aria-hidden />}
-            Annuler le mouvement
+            {t('cancelMove.submit')}
           </Button>
         </DialogFooter>
       </DialogContent>

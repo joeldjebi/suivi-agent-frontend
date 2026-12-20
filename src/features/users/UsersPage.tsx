@@ -17,7 +17,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { IMPACT_LABELS, RemoveDialog } from '@/components/app/remove-dialog'
+import { useTranslation } from 'react-i18next'
+import { impactLabels, RemoveDialog } from '@/components/app/remove-dialog'
 import { EmptyState, Page, PageHeader, QueryState } from '@/components/app/page'
 import { StatusPill } from '@/components/app/status'
 import { Button } from '@/components/ui/button'
@@ -29,7 +30,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { api } from '@/lib/api'
 import { useMe } from '@/lib/auth'
 import { formatDate, formatPhone, formatRelative, fullName } from '@/lib/format'
-import { roleLabel } from '@/lib/labels'
 import { useApiMutation, useGroups } from '@/lib/queries'
 import type { Page as PageOf, User, UserStats } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -39,23 +39,32 @@ import { useOpenFromQuery } from '@/lib/use-open-from-query'
 const ALL = 'all'
 const NO_GROUP = 'none'
 
-const STATUS: Record<string, string> = {
-  [ALL]: 'Tous les statuts',
-  active: 'Actifs',
-  inactive: 'Désactivés',
-  probation: 'En période d’essai',
-}
-const ACTIVITY: Record<string, string> = {
-  [ALL]: 'Toute activité',
-  working: 'En journée maintenant',
-  never: 'N’a jamais travaillé',
-  idle30: 'Inactif depuis 30 jours',
-}
-const SORT: Record<string, string> = { name: 'Nom', recent: 'Création récente', lastDay: 'Dernière journée' }
-
 export function UsersPage() {
+  const { t } = useTranslation('users')
   const me = useMe()
   const isAdmin = me.user.role === Role.Admin
+  const roleLabel: Record<Role, string> = {
+    [Role.Admin]: t('common:roles.admin'),
+    [Role.TeamLead]: t('common:roles.team_lead'),
+    [Role.Agent]: t('common:roles.agent'),
+  }
+  const STATUS: Record<string, string> = {
+    [ALL]: t('filters.statusAll'),
+    active: t('filters.statusActive'),
+    inactive: t('filters.statusInactive'),
+    probation: t('filters.statusProbation'),
+  }
+  const ACTIVITY: Record<string, string> = {
+    [ALL]: t('filters.activityAll'),
+    working: t('filters.activityWorking'),
+    never: t('filters.activityNever'),
+    idle30: t('filters.activityIdle30'),
+  }
+  const SORT: Record<string, string> = {
+    name: t('filters.sortName'),
+    recent: t('filters.sortRecent'),
+    lastDay: t('filters.sortLastDay'),
+  }
   const groups = useGroups()
   const [search, setSearch] = useState('')
   const [debounced, setDebounced] = useState('')
@@ -129,7 +138,7 @@ export function UsersPage() {
   })
 
   const reactivate = useApiMutation((id: string) => api.patch(`/users/${id}`, { isActive: true }), {
-    success: 'Compte réactivé',
+    success: t('reactivated'),
     invalidate: [['users']],
   })
 
@@ -145,8 +154,8 @@ export function UsersPage() {
   return (
     <Page>
       <PageHeader
-        title="Agents et comptes"
-        description={isAdmin ? 'Administrateurs, chefs d’équipe et agents de votre structure.' : 'Les agents de vos groupes.'}
+        title={t('title')}
+        description={isAdmin ? t('descAdmin') : t('descLead')}
         actions={
           isAdmin && (
             <Button
@@ -155,7 +164,7 @@ export function UsersPage() {
                 setFormOpen(true)
               }}
             >
-              <Plus aria-hidden /> Nouvel utilisateur
+              <Plus aria-hidden /> {t('newUser')}
             </Button>
           )
         }
@@ -165,48 +174,48 @@ export function UsersPage() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <Stat
             icon={Users}
-            label="Agents"
+            label={t('stats.agents')}
             value={s.agents}
             hint={
               s.quota
-                ? `${s.quota.agents.used} / ${s.quota.agents.limit} actifs autorisés · ${s.quota.leads.used} / ${s.quota.leads.limit} chef${s.quota.leads.limit > 1 ? 's' : ''}`
+                ? `${t('stats.quotaActive', { used: s.quota.agents.used, limit: s.quota.agents.limit })} · ${t('stats.leads', { count: s.quota.leads.limit })}`
                 : isAdmin
-                  ? `${s.teamLeads} chef${s.teamLeads > 1 ? 's' : ''} · ${s.admins} admin${s.admins > 1 ? 's' : ''}`
+                  ? `${t('stats.leads', { count: s.teamLeads })} · ${t('stats.admins', { count: s.admins })}`
                   : undefined
             }
             onClick={() => applyQuick({ role: Role.Agent })}
           />
           <Stat
             icon={ShieldCheck}
-            label="En journée maintenant"
+            label={t('stats.working')}
             value={s.working}
             tone="text-status-active"
-            hint={`${s.createdThisMonth} compte${s.createdThisMonth > 1 ? 's' : ''} créé${s.createdThisMonth > 1 ? 's' : ''} ce mois-ci`}
+            hint={t('stats.createdThisMonth', { count: s.createdThisMonth })}
             onClick={() => applyQuick({ activity: 'working' })}
           />
           <Stat
             icon={UserMinus}
-            label="Inactifs depuis 30 jours"
+            label={t('stats.idle30')}
             value={s.idle30 + s.never}
             tone={s.idle30 + s.never ? 'text-status-paused' : undefined}
-            hint={`dont ${s.never} n’ayant jamais travaillé`}
+            hint={t('stats.neverHint', { count: s.never })}
             onClick={() => applyQuick({ activity: s.never && !s.idle30 ? 'never' : 'idle30' })}
           />
           {me.settings.useGroups && (
             <Stat
               icon={UserCog}
-              label="Agents sans groupe"
+              label={t('stats.withoutGroup')}
               value={s.withoutGroup}
               tone={s.withoutGroup ? 'text-status-alert' : undefined}
-              hint="À rattacher à une équipe"
+              hint={t('stats.withoutGroupHint')}
               onClick={() => applyQuick({ groupId: NO_GROUP })}
             />
           )}
           <Stat
             icon={CircleSlash}
-            label="Comptes désactivés"
+            label={t('stats.inactive')}
             value={s.inactive}
-            hint={`${s.probation} en période d’essai`}
+            hint={t('stats.probationHint', { count: s.probation })}
             onClick={() => applyQuick({ status: 'inactive' })}
           />
         </div>
@@ -214,44 +223,44 @@ export function UsersPage() {
 
       <div className="grid gap-3 rounded-lg border bg-card p-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
         <div className="flex flex-col gap-1.5 xl:col-span-2">
-          <Label htmlFor="user-search">Recherche</Label>
+          <Label htmlFor="user-search">{t('filters.search')}</Label>
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input
               id="user-search"
               type="search"
-              placeholder="Nom, email ou numéro"
+              placeholder={t('filters.searchPlaceholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="pl-8"
             />
           </div>
         </div>
-        {isAdmin && <FilterSelect label="Rôle" value={role} onChange={set(setRole)} options={{ [ALL]: 'Tous les rôles', ...roleLabel }} />}
+        {isAdmin && (
+          <FilterSelect label={t('filters.role')} value={role} onChange={set(setRole)} options={{ [ALL]: t('filters.allRoles'), ...roleLabel }} />
+        )}
         {me.settings.useGroups && (
           <FilterSelect
-            label="Groupe"
+            label={t('filters.group')}
             value={groupId}
             onChange={set(setGroupId)}
             options={{
-              [ALL]: 'Tous les groupes',
-              [NO_GROUP]: 'Sans groupe',
+              [ALL]: t('filters.allGroups'),
+              [NO_GROUP]: t('filters.noGroup'),
               ...Object.fromEntries((groups.data ?? []).map((g) => [g.id, g.name])),
             }}
           />
         )}
-        <FilterSelect label="Statut" value={status} onChange={set(setStatus)} options={STATUS} />
-        <FilterSelect label="Activité" value={activity} onChange={set(setActivity)} options={ACTIVITY} />
-        <FilterSelect label="Trier par" value={sort} onChange={(v) => setSort(v ?? 'name')} options={SORT} />
+        <FilterSelect label={t('filters.status')} value={status} onChange={set(setStatus)} options={STATUS} />
+        <FilterSelect label={t('filters.activity')} value={activity} onChange={set(setActivity)} options={ACTIVITY} />
+        <FilterSelect label={t('filters.sortBy')} value={sort} onChange={(v) => setSort(v ?? 'name')} options={SORT} />
       </div>
 
       {filtersActive && query.data && (
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <span>
-            {query.data.total} résultat{query.data.total > 1 ? 's' : ''}
-          </span>
+          <span>{t('results', { count: query.data.total })}</span>
           <Button variant="ghost" size="sm" onClick={resetFilters}>
-            <X aria-hidden /> Effacer les filtres
+            <X aria-hidden /> {t('clearFilters')}
           </Button>
         </div>
       )}
@@ -260,12 +269,12 @@ export function UsersPage() {
         {items.length === 0 ? (
           <EmptyState
             icon={Users}
-            title="Aucun utilisateur"
-            description={filtersActive ? 'Aucun résultat pour ces filtres.' : undefined}
+            title={t('empty')}
+            description={filtersActive ? t('emptyFiltered') : undefined}
             action={
               filtersActive ? (
                 <Button variant="outline" size="sm" onClick={resetFilters}>
-                  Effacer les filtres
+                  {t('clearFilters')}
                 </Button>
               ) : undefined
             }
@@ -275,16 +284,16 @@ export function UsersPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Nom</TableHead>
-                  <TableHead>Téléphone</TableHead>
-                  <TableHead>Rôle</TableHead>
-                  {me.settings.useGroups && <TableHead>Groupe</TableHead>}
-                  <TableHead>Activité</TableHead>
-                  <TableHead>Dernière connexion</TableHead>
-                  <TableHead>Statut</TableHead>
+                  <TableHead>{t('table.name')}</TableHead>
+                  <TableHead>{t('table.phone')}</TableHead>
+                  <TableHead>{t('table.role')}</TableHead>
+                  {me.settings.useGroups && <TableHead>{t('table.group')}</TableHead>}
+                  <TableHead>{t('table.activity')}</TableHead>
+                  <TableHead>{t('table.lastLogin')}</TableHead>
+                  <TableHead>{t('table.status')}</TableHead>
                   {isAdmin && (
                     <TableHead className="w-12">
-                      <span className="sr-only">Actions</span>
+                      <span className="sr-only">{t('table.actions')}</span>
                     </TableHead>
                   )}
                 </TableRow>
@@ -304,7 +313,7 @@ export function UsersPage() {
                           u.groupId ? (
                             groupName(u.groupId)
                           ) : (
-                            <span className="text-status-alert">Sans groupe</span>
+                            <span className="text-status-alert">{t('noGroupCell')}</span>
                           )
                         ) : (
                           '—'
@@ -315,34 +324,32 @@ export function UsersPage() {
                       {u.role !== Role.Agent ? (
                         <span className="text-muted-foreground">—</span>
                       ) : u.working ? (
-                        <StatusPill tone="active" icon={ShieldCheck} label="En journée" />
+                        <StatusPill tone="active" icon={ShieldCheck} label={t('onDuty')} />
                       ) : u.lastDay ? (
                         <>
-                          <div>Dernière journée {formatDate(u.lastDay)}</div>
-                          <div className="text-xs text-muted-foreground">
-                            {u.days30 ?? 0} journée{(u.days30 ?? 0) > 1 ? 's' : ''} sur 30 jours
-                          </div>
+                          <div>{t('lastDay', { date: formatDate(u.lastDay) })}</div>
+                          <div className="text-xs text-muted-foreground">{t('days30', { count: u.days30 ?? 0 })}</div>
                         </>
                       ) : (
-                        <span className="text-status-paused">Jamais travaillé</span>
+                        <span className="text-status-paused">{t('neverWorked')}</span>
                       )}
                     </TableCell>
                     <TableCell className="text-sm whitespace-nowrap text-muted-foreground">
-                      {u.lastLoginAt ? formatRelative(u.lastLoginAt) : 'Jamais'}
+                      {u.lastLoginAt ? formatRelative(u.lastLoginAt) : t('neverLogin')}
                     </TableCell>
                     <TableCell>
                       <span className="flex flex-wrap gap-1">
-                        {!u.isActive && <StatusPill tone="ended" icon={CircleSlash} label="Désactivé" />}
-                        {u.onProbation && <StatusPill tone="paused" icon={Hourglass} label="Période d’essai" />}
-                        {u.isActive && !u.onProbation && <span className="text-sm text-muted-foreground">Actif</span>}
+                        {!u.isActive && <StatusPill tone="ended" icon={CircleSlash} label={t('deactivated')} />}
+                        {u.onProbation && <StatusPill tone="paused" icon={Hourglass} label={t('probationPill')} />}
+                        {u.isActive && !u.onProbation && <span className="text-sm text-muted-foreground">{t('active')}</span>}
                       </span>
-                      <div className="mt-0.5 text-xs text-muted-foreground">Créé le {formatDate(u.createdAt)}</div>
+                      <div className="mt-0.5 text-xs text-muted-foreground">{t('createdOn', { date: formatDate(u.createdAt) })}</div>
                     </TableCell>
                     {isAdmin && (
                       <TableCell>
                         <DropdownMenu>
                           <DropdownMenuTrigger
-                            render={<Button variant="ghost" size="icon-sm" aria-label={`Actions pour ${fullName(u)}`} />}
+                            render={<Button variant="ghost" size="icon-sm" aria-label={t('actionsFor', { name: fullName(u) })} />}
                           >
                             <MoreHorizontal aria-hidden />
                           </DropdownMenuTrigger>
@@ -353,16 +360,16 @@ export function UsersPage() {
                                 setFormOpen(true)
                               }}
                             >
-                              <PenLine aria-hidden /> Modifier
+                              <PenLine aria-hidden /> {t('edit')}
                             </DropdownMenuItem>
                             {!u.isActive && (
                               <DropdownMenuItem disabled={reactivate.isPending} onClick={() => reactivate.mutate(u.id)}>
-                                <UserCheck aria-hidden /> Réactiver
+                                <UserCheck aria-hidden /> {t('reactivate')}
                               </DropdownMenuItem>
                             )}
                             {u.id !== me.user.id && (
                               <DropdownMenuItem variant="destructive" onClick={() => setRemoving(u)}>
-                                <UserX aria-hidden /> {u.isActive ? 'Désactiver ou supprimer…' : 'Supprimer définitivement…'}
+                                <UserX aria-hidden /> {u.isActive ? t('removeActive') : t('removePermanent')}
                               </DropdownMenuItem>
                             )}
                           </DropdownMenuContent>
@@ -378,13 +385,11 @@ export function UsersPage() {
         {pages > 1 && (
           <div className="flex items-center justify-end gap-2 text-sm">
             <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
-              Précédent
+              {t('prev')}
             </Button>
-            <span className="tabular-nums text-muted-foreground">
-              Page {page} / {pages}
-            </span>
+            <span className="tabular-nums text-muted-foreground">{t('pageOf', { page, pages })}</span>
             <Button variant="outline" size="sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>
-              Suivant
+              {t('next')}
             </Button>
           </div>
         )}
@@ -396,11 +401,11 @@ export function UsersPage() {
         onOpenChange={(o) => !o && setRemoving(null)}
         config={
           removing && {
-            noun: 'le compte de',
+            noun: t('remove.noun'),
             url: `/users/${removing.id}`,
-            deactivateLabel: 'Désactiver le compte',
-            deactivateEffect: 'La personne est déconnectée immédiatement et ses places dans les zones sont libérées.',
-            impactLabels: IMPACT_LABELS.user,
+            deactivateLabel: t('remove.deactivateLabel'),
+            deactivateEffect: t('remove.deactivateEffect'),
+            impactLabels: impactLabels(t).user,
             invalidate: [['users'], ['groups'], ['live']],
           }
         }

@@ -3,6 +3,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import L from 'leaflet'
 import { ClipboardList, Clock, FileUp, ListChecks, MapPin, MoreHorizontal, Plus, Store, UserRoundCheck, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CircleMarker, Marker, Polygon, Tooltip, useMap, useMapEvents } from 'react-leaflet'
 import { ExportButton } from '@/components/app/export-button'
 import { EmptyState, QueryState } from '@/components/app/page'
@@ -27,7 +28,7 @@ import { categoryIcon, OVERDUE_COLOR, outletIcon } from './outlet-icons'
 import { visitLabel } from './outlets'
 import { StatusPill } from '@/components/app/status'
 import { useSearchParams } from 'react-router'
-import { OUTLET_STATUS, STATUSES, type Outlet, type OutletPage, type OutletPoint } from './outlets'
+import { OUTLET_STATUS, STATUSES, outletStatusLabel, type Outlet, type OutletPage, type OutletPoint } from './outlets'
 
 const PAGE_SIZE = 50
 const ALL = 'all'
@@ -37,6 +38,7 @@ const ALL = 'all'
  * la carte (les agents les ajoutent sur place depuis l'app), import, export, fiche détaillée.
  */
 export function OutletsPage() {
+  const { t } = useTranslation('outlets')
   const { user } = useMe()
   const isAdmin = user.role === Role.Admin
   const canTransfer = isAdmin || user.role === Role.TeamLead
@@ -106,14 +108,14 @@ export function OutletsPage() {
       <span className="flex-1 text-sm">
         {placing.outlet ? (
           <>
-            Cliquez sur la nouvelle position de <strong>{placing.outlet.name}</strong>
+            {t('place.moveTo')} <strong>{placing.outlet.name}</strong>
           </>
         ) : (
-          'Cliquez à l’endroit du point de vente'
+          t('place.clickSpot')
         )}
       </span>
       <Button size="sm" variant="outline" onClick={() => setPlacing(null)}>
-        Annuler
+        {t('page.cancel')}
       </Button>
     </div>
   )
@@ -122,9 +124,9 @@ export function OutletsPage() {
     <>
       <MapSplitLayout
         storageKey="outlets"
-        title="Points de vente"
-        subtitle={`${total.toLocaleString('fr-FR')} point${total > 1 ? 's' : ''} de vente`}
-        collapsedSummary={`${total} points de vente`}
+        title={t('page.title')}
+        subtitle={t('page.count', { count: total })}
+        collapsedSummary={t('page.count', { count: total })}
         actions={
           <div className="flex items-center gap-1.5">
             <Button
@@ -136,22 +138,22 @@ export function OutletsPage() {
               }}
             >
               {placing && !placing.outlet ? <X aria-hidden /> : <Plus aria-hidden />}
-              {placing && !placing.outlet ? 'Annuler' : 'Ajouter'}
+              {placing && !placing.outlet ? t('page.cancel') : t('page.add')}
             </Button>
             {isAdmin && (
               <DropdownMenu>
-                <DropdownMenuTrigger render={<Button size="icon-sm" variant="outline" aria-label="Plus d’actions" />}>
+                <DropdownMenuTrigger render={<Button size="icon-sm" variant="outline" aria-label={t('page.moreActions')} />}>
                   <MoreHorizontal aria-hidden />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
                   <DropdownMenuItem onClick={() => setImporting(true)}>
-                    <FileUp aria-hidden /> Importer une liste…
+                    <FileUp aria-hidden /> {t('menu.import')}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setEditingFields(true)}>
-                    <ListChecks aria-hidden /> Champs de la fiche…
+                    <ListChecks aria-hidden /> {t('menu.fields')}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setVisitForms(true)}>
-                    <ClipboardList aria-hidden /> Formulaires de visite…
+                    <ClipboardList aria-hidden /> {t('menu.visitForms')}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -162,15 +164,15 @@ export function OutletsPage() {
           <>
             {isAdmin && <VisitFormsHint onChoose={() => setVisitForms(true)} />}
             <div className="flex flex-col gap-2 border-b px-3 py-2">
-              <SearchInput value={q} onChange={setQ} placeholder="Nom, gérant, téléphone, repère" label="Rechercher un point de vente" />
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrer par statut">
-                <FilterChip active={status === null} onClick={() => setStatus(null)} label="Tous" count={total} />
+              <SearchInput value={q} onChange={setQ} placeholder={t('filter.searchPlaceholder')} label={t('g.searchLabel')} />
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('g.filterByStatus')}>
+                <FilterChip active={status === null} onClick={() => setStatus(null)} label={t('g.all')} count={total} />
                 {STATUSES.map((s) => (
                   <FilterChip
                     key={s}
                     active={status === s}
                     onClick={() => setStatus(status === s ? null : s)}
-                    label={OUTLET_STATUS[s].label}
+                    label={outletStatusLabel(s, t)}
                     count={counts?.[s] ?? 0}
                     color={OUTLET_STATUS[s].color}
                   />
@@ -178,13 +180,13 @@ export function OutletsPage() {
               </div>
               <div className="flex flex-col gap-2">
                 <Select value={zoneId} onValueChange={(v) => v && setZoneId(v)}>
-                  <SelectTrigger size="sm" className="w-full" aria-label="Zone">
+                  <SelectTrigger size="sm" className="w-full" aria-label={t('filter.zone')}>
                     <SelectValue>
-                      {(v: string) => (v === ALL ? 'Toutes les zones' : (zones.find((z) => z.id === v)?.name ?? 'Zone'))}
+                      {(v: string) => (v === ALL ? t('filter.allZones') : (zones.find((z) => z.id === v)?.name ?? t('filter.zoneFallback')))}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value={ALL}>Toutes les zones</SelectItem>
+                    <SelectItem value={ALL}>{t('filter.allZones')}</SelectItem>
                     {zones.map((z) => (
                       <SelectItem key={z.id} value={z.id}>
                         {z.name}
@@ -195,23 +197,23 @@ export function OutletsPage() {
                 {user.role !== Role.Agent && (
                   <div className="flex items-center gap-1.5">
                     <Select value={agentId} onValueChange={(v) => v && setAgentId(v)}>
-                      <SelectTrigger size="sm" className="min-w-0 flex-1" aria-label="Agent responsable">
+                      <SelectTrigger size="sm" className="min-w-0 flex-1" aria-label={t('filter.agent')}>
                         <SelectValue>
                           {(v: string) =>
                             v === ALL
-                              ? 'Tous les agents'
+                              ? t('filter.allAgents')
                               : v === 'none'
-                                ? 'Sans responsable'
+                                ? t('g.noAgent')
                                 : (() => {
                                     const a = agents.find((x) => x.id === v)
-                                    return a ? `${a.firstName} ${a.lastName}` : 'Agent'
+                                    return a ? `${a.firstName} ${a.lastName}` : t('g.agentFallback')
                                   })()
                           }
                         </SelectValue>
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value={ALL}>Tous les agents</SelectItem>
-                        <SelectItem value="none">Sans responsable</SelectItem>
+                        <SelectItem value={ALL}>{t('filter.allAgents')}</SelectItem>
+                        <SelectItem value="none">{t('g.noAgent')}</SelectItem>
                         {agents.map((a) => (
                           <SelectItem key={a.id} value={a.id}>
                             {a.firstName} {a.lastName}
@@ -238,7 +240,7 @@ export function OutletsPage() {
                             })
                         }}
                       >
-                        <UserRoundCheck aria-hidden /> Tout transférer
+                        <UserRoundCheck aria-hidden /> {t('filter.transferAll')}
                       </Button>
                     )}
                   </div>
@@ -250,7 +252,7 @@ export function OutletsPage() {
                     aria-pressed={unlocated}
                     onClick={() => setUnlocated((u) => !u)}
                   >
-                    <MapPin aria-hidden /> À localiser
+                    <MapPin aria-hidden /> {t('g.toLocate')}
                   </Button>
                   <Button
                     size="sm"
@@ -259,14 +261,10 @@ export function OutletsPage() {
                     onClick={() => setOverdue((o) => !o)}
                     style={!overdue && (list.data?.overdue ?? 0) > 0 ? { color: OVERDUE_COLOR } : undefined}
                   >
-                    <Clock aria-hidden /> En retard{list.data ? ` (${list.data.overdue})` : ''}
+                    <Clock aria-hidden /> {t('g.overdue')}
+                    {list.data ? ` (${list.data.overdue})` : ''}
                   </Button>
-                  <ExportButton
-                    path="/outlets/export"
-                    params={filters}
-                    size="sm"
-                    description="Points de vente affichés (filtres compris)"
-                  />
+                  <ExportButton path="/outlets/export" params={filters} size="sm" description={t('filter.exportDescription')} />
                 </div>
               </div>
             </div>
@@ -274,14 +272,10 @@ export function OutletsPage() {
               <QueryState query={list}>
                 {total === 0 && !search && !status && zoneId === ALL ? (
                   <div className="p-3">
-                    <EmptyState
-                      icon={Store}
-                      title="Aucun point de vente"
-                      description="Vos agents les ajoutent sur place depuis l’app. Vous pouvez aussi cliquer sur « Ajouter » puis sur la carte, ou importer une liste."
-                    />
+                    <EmptyState icon={Store} title={t('empty.title')} description={t('empty.desc')} />
                   </div>
                 ) : items.length === 0 ? (
-                  <p className="p-6 text-center text-sm text-muted-foreground">Aucun point de vente ne correspond.</p>
+                  <p className="p-6 text-center text-sm text-muted-foreground">{t('g.noneMatch')}</p>
                 ) : (
                   <ul className={cn('divide-y', list.isPlaceholderData && 'opacity-60')}>
                     {items.map((o) => (
@@ -305,16 +299,16 @@ export function OutletsPage() {
                             <span className="block truncate text-xs text-muted-foreground">
                               {[
                                 o.category,
-                                o.zone?.name ?? (o.lat == null ? 'À localiser' : 'Hors zone'),
-                                user.role !== Role.Agent && (o.agent?.name ?? 'Sans responsable'),
-                                visitLabel(o),
+                                o.zone?.name ?? (o.lat == null ? t('g.toLocate') : t('g.outOfZone')),
+                                user.role !== Role.Agent && (o.agent?.name ?? t('g.noAgent')),
+                                visitLabel(o, t),
                               ]
                                 .filter(Boolean)
                                 .join(' · ')}
                             </span>
                           </span>
                           {o.overdue ? (
-                            <StatusPill tone="paused" icon={Clock} label="En retard" className="h-5" />
+                            <StatusPill tone="paused" icon={Clock} label={t('g.overdue')} className="h-5" />
                           ) : (
                             <OutletStatusPill status={o.status} className="h-5" />
                           )}
@@ -344,14 +338,14 @@ export function OutletsPage() {
               legend={
                 <div className="flex flex-col gap-3">
                   <LegendSection
-                    title="Statut (couleur)"
+                    title={t('legend.statusColor')}
                     items={STATUSES.map((s) => ({
                       swatch: <span className="size-3 rounded-full" style={{ background: OUTLET_STATUS[s].color }} />,
-                      label: `${OUTLET_STATUS[s].label}${s === 'inactive' ? ' (‖)' : s === 'closed' ? ' (×)' : ''}`,
+                      label: `${outletStatusLabel(s, t)}${s === 'inactive' ? ' (‖)' : s === 'closed' ? ' (×)' : ''}`,
                     }))}
                   />
                   <LegendSection
-                    title="Repère"
+                    title={t('legend.marker')}
                     items={[
                       {
                         swatch: (
@@ -362,15 +356,15 @@ export function OutletsPage() {
                             <Clock className="size-2.5" aria-hidden />
                           </span>
                         ),
-                        label: 'En retard de visite',
+                        label: t('legend.overdue'),
                       },
                     ]}
                   />
                   <LegendSection
-                    title="Type de commerce (icône)"
+                    title={t('legend.category')}
                     items={LEGEND_CATEGORIES.map((c) => {
-                      const Icon = categoryIcon(c)
-                      return { swatch: <Icon className="size-3.5 text-muted-foreground" aria-hidden />, label: c }
+                      const Icon = categoryIcon(c.lookup)
+                      return { swatch: <Icon className="size-3.5 text-muted-foreground" aria-hidden />, label: t(`category.${c.key}`) }
                     })}
                   />
                 </div>
@@ -472,16 +466,17 @@ function FilterChip({
 const PINS_MAX_FAR = 400
 const FAR_ZOOM = 14
 
-const LEGEND_CATEGORIES = [
-  'Boutique',
-  'Supérette',
-  'Kiosque',
-  'Pharmacie',
-  'Maquis / Bar',
-  'Restaurant',
-  'Grossiste',
-  'Station-service',
-  'Étal de marché',
+/** Chaque entrée : `lookup` (texte canonique pour l'icône) et `key` (clé de traduction). */
+const LEGEND_CATEGORIES: { key: string; lookup: string }[] = [
+  { key: 'shop', lookup: 'Boutique' },
+  { key: 'minimarket', lookup: 'Supérette' },
+  { key: 'kiosk', lookup: 'Kiosque' },
+  { key: 'pharmacy', lookup: 'Pharmacie' },
+  { key: 'bar', lookup: 'Maquis / Bar' },
+  { key: 'restaurant', lookup: 'Restaurant' },
+  { key: 'wholesaler', lookup: 'Grossiste' },
+  { key: 'gasStation', lookup: 'Station-service' },
+  { key: 'marketStall', lookup: 'Étal de marché' },
 ]
 
 /** Icône du type de commerce sur fond de la couleur du statut (liste). */
@@ -512,6 +507,7 @@ function OutletMarkers({
   onSelect: (id: string) => void
   placing: boolean
 }) {
+  const { t } = useTranslation('outlets')
   const map = useMap()
   const [zoom, setZoom] = useState(() => map.getZoom())
   useMapEvents({ zoomend: () => setZoom(map.getZoom()) })
@@ -521,7 +517,7 @@ function OutletMarkers({
     const focus = p.id === selected || p.id === hovered
     const tooltip = (
       <Tooltip direction="top">
-        {p.name} · {OUTLET_STATUS[p.status].label}
+        {p.name} · {outletStatusLabel(p.status, t)}
         {p.category && ` · ${p.category}`}
       </Tooltip>
     )
@@ -547,7 +543,7 @@ function OutletMarkers({
         interactive={!placing}
         keyboard={!placing}
         title={p.name}
-        alt={`${p.name}, ${OUTLET_STATUS[p.status].label}`}
+        alt={`${p.name}, ${outletStatusLabel(p.status, t)}`}
         eventHandlers={{ click: () => onSelect(p.id) }}
       >
         {tooltip}
@@ -578,6 +574,7 @@ function PickPosition({ onPick }: { onPick: (position: { lat: number; lng: numbe
  * un point de vente qu'à travers une mission. Le réglage est indispensable : on le signale ici.
  */
 function VisitFormsHint({ onChoose }: { onChoose: () => void }) {
+  const { t } = useTranslation('outlets')
   const forms = useQuery({
     queryKey: ['outlets', 'visit-forms'],
     queryFn: async () => (await api.get<unknown[]>('/outlets/visit-forms')).data,
@@ -586,11 +583,9 @@ function VisitFormsHint({ onChoose }: { onChoose: () => void }) {
   return (
     <div className="flex items-start gap-2 border-b bg-primary/5 px-3 py-2.5 text-sm">
       <ClipboardList className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-      <p className="flex-1">
-        Vos agents ne peuvent pas encore visiter un point de vente sans mission : choisissez les formulaires de visite.
-      </p>
+      <p className="flex-1">{t('hint.visitForms')}</p>
       <Button size="sm" variant="outline" onClick={onChoose}>
-        Choisir
+        {t('hint.choose')}
       </Button>
     </div>
   )

@@ -1,4 +1,4 @@
-import type { LandingContent, LandingSection, LandingSectionType, PublicLanding } from '@suivi/shared'
+import { Locale, type LandingContent, type LandingSection, type LandingSectionType, type PublicLanding } from '@suivi/shared'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowDown,
@@ -46,25 +46,39 @@ type Save = 'idle' | 'saving' | 'saved' | 'error'
 
 /** Site vitrine : édition du brouillon, aperçu en direct, publication. */
 export function SitePage() {
+  // Langue éditée : le français et l'anglais ont chacun leur brouillon et leur publication.
+  const [lang, setLang] = useState<Locale>(Locale.Fr)
   const editor = useQuery({
-    queryKey: ['platform', 'landing'],
-    queryFn: async () => (await platformApi.get<Editor>('/landing')).data,
+    queryKey: ['platform', 'landing', lang],
+    queryFn: async () => (await platformApi.get<Editor>('/landing', { params: { lang } })).data,
     refetchOnWindowFocus: false,
   })
   // Formules du catalogue, devise et essai : pour l'aperçu fidèle.
   const catalog = useQuery({
-    queryKey: ['platform', 'landing', 'preview'],
-    queryFn: async () => (await platformApi.get<PublicLanding>('/landing/preview')).data,
+    queryKey: ['platform', 'landing', 'preview', lang],
+    queryFn: async () => (await platformApi.get<PublicLanding>('/landing/preview', { params: { lang } })).data,
     refetchOnWindowFocus: false,
   })
   return (
     <QueryState query={editor} rows={6}>
-      {editor.data && catalog.data && <SiteEditor initial={editor.data} catalog={catalog.data} />}
+      {editor.data && catalog.data && (
+        <SiteEditor key={lang} initial={editor.data} catalog={catalog.data} lang={lang} onLang={setLang} />
+      )}
     </QueryState>
   )
 }
 
-function SiteEditor({ initial, catalog }: { initial: Editor; catalog: PublicLanding }) {
+function SiteEditor({
+  initial,
+  catalog,
+  lang,
+  onLang,
+}: {
+  initial: Editor
+  catalog: PublicLanding
+  lang: Locale
+  onLang: (locale: Locale) => void
+}) {
   const queryClient = useQueryClient()
   const [state, setState] = useState(initial)
   const [content, setContent] = useState(initial.draft)
@@ -84,7 +98,7 @@ function SiteEditor({ initial, catalog }: { initial: Editor; catalog: PublicLand
     setSave('saving')
     const timer = setTimeout(async () => {
       try {
-        const { data } = await platformApi.put<Editor>('/landing', { content })
+        const { data } = await platformApi.put<Editor>('/landing', { content }, { params: { lang } })
         setState(data)
         setSave('saved')
         setSaveError(null)
@@ -94,22 +108,22 @@ function SiteEditor({ initial, catalog }: { initial: Editor; catalog: PublicLand
       }
     }, 900)
     return () => clearTimeout(timer)
-  }, [content])
+  }, [content, lang])
 
   const apply = (data: Editor) => {
     setState(data)
     firstRender.current = true
     setContent(data.draft)
     setSave('idle')
-    queryClient.setQueryData(['platform', 'landing'], data)
+    queryClient.setQueryData(['platform', 'landing', lang], data)
   }
   const action = useApiMutation(
     async (kind: 'publish' | 'discard' | 'restore') =>
       (kind === 'publish'
-        ? await platformApi.post<Editor>('/landing/publish')
+        ? await platformApi.post<Editor>('/landing/publish', undefined, { params: { lang } })
         : kind === 'discard'
-          ? await platformApi.delete<Editor>('/landing/draft')
-          : await platformApi.post<Editor>('/landing/restore-defaults')
+          ? await platformApi.delete<Editor>('/landing/draft', { params: { lang } })
+          : await platformApi.post<Editor>('/landing/restore-defaults', undefined, { params: { lang } })
       ).data,
     {
       onSuccess: (data) => {
@@ -168,6 +182,19 @@ function SiteEditor({ initial, catalog }: { initial: Editor; catalog: PublicLand
             {' · '}
             <SaveStatus save={save} error={saveError} dirty={state.hasChanges} />
           </p>
+        </div>
+        <div className="flex items-center rounded-md border p-0.5" role="group" aria-label="Langue du contenu">
+          {[Locale.Fr, Locale.En].map((l) => (
+            <Button
+              key={l}
+              size="sm"
+              variant={l === lang ? 'secondary' : 'ghost'}
+              className="h-7 px-2 uppercase"
+              onClick={() => onLang(l)}
+            >
+              {l}
+            </Button>
+          ))}
         </div>
         <Button variant="ghost" size="sm" nativeButton={false} render={<a href="/" target="_blank" rel="noopener" />}>
           <ExternalLink aria-hidden /> Voir le site

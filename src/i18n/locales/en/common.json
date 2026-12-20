@@ -1,0 +1,106 @@
+{
+  "language": "Language",
+  "french": "French",
+  "english": "English",
+  "loading": "Loading…",
+  "save": "Save",
+  "cancel": "Cancel",
+  "roles": {
+    "admin": "Administrator",
+    "team_lead": "Team lead",
+    "agent": "Agent"
+  },
+  "dayStatus": {
+    "active": "In progress",
+    "paused": "Paused",
+    "ended": "Ended"
+  },
+  "requestStatus": {
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "expired": "Expired",
+    "cancelled": "Cancelled",
+    "released": "Seat released"
+  },
+  "signalLost": "Signal lost",
+  "approvalMode": {
+    "automatic": "Automatic",
+    "manual": "Manual",
+    "mixed": "Mixed"
+  },
+  "expirationAction": {
+    "auto_approve": "Approve automatically",
+    "release_seat": "Release the seat"
+  },
+  "missionStatus": {
+    "todo": "To do",
+    "in_progress": "In progress",
+    "achieved": "Achieved",
+    "failed": "Failed"
+  },
+  "progressMethod": {
+    "count": "Number of forms",
+    "field_sum": "Sum of a field",
+    "manual": "Manual validation",
+    "outlets": "Outlets visited"
+  },
+  "fieldType": {
+    "text": "Text",
+    "number": "Number",
+    "boolean": "Yes / No",
+    "date": "Date",
+    "select": "Choice list",
+    "photo": "Geolocated photo",
+    "products": "Reading per product"
+  },
+  "paymentMethod": {
+    "cash": "Cash",
+    "mobile_money": "Mobile money",
+    "bank": "Transfer or cheque"
+  },
+  "subscriptionStatus": {
+    "trialing": "Free trial",
+    "active": "Active",
+    "past_due": "Payment overdue",
+    "suspended": "Suspended",
+    "cancelled": "Cancelled"
+  },
+  "feature": {
+    "groups": "Groups and team leads",
+    "manual_approval": "Zone approval (manual or mixed)",
+    "missions": "Missions and forms",
+    "branding": "Mobile app in the organization’s colors",
+    "exports": "CSV exports",
+    "stats": "Detailed statistics",
+    "team_leads": "Team-lead tracking",
+    "audit": "Access log",
+    "payroll": "Agent and lead remuneration",
+    "push_notifications": "Push notifications and messages to teams",
+    "points_of_sale": "Outlets: identification, statuses, import and export",
+    "product_audits": "Product records: stock, prices, sales, losses and competition",
+    "orders": "Order taking: client types, prices and order tracking",
+    "van_sales": "Van sales: van stock, direct sale, receipts and cash",
+    "photo_ai": "Photo AI: shelf analysis (presence, facings, prices), with a monthly quota"
+  },
+  "baseFeatures": [
+    "Real-time tracking on the map",
+    "Zones, zone requests and work days",
+    "History and routes",
+    "Mobile app for agents"
+  ],
+  "plan": {
+    "base": "Essential",
+    "advanced": "Pro",
+    "enterprise": "Enterprise",
+    "fallback": "Plan"
+  },
+  "productMeasure": {
+    "presence": "Available / out of stock",
+    "stock": "Stock",
+    "price": "Sale price",
+    "sold": "Quantity sold",
+    "losses": "Losses",
+    "ordered": "Quantity ordered"
+  }
+}

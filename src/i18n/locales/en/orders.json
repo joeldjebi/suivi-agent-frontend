@@ -1,0 +1,173 @@
+{
+  "status": {
+    "taken": "Taken",
+    "delivered": "Delivered",
+    "paid": "Paid",
+    "cancelled": "Cancelled"
+  },
+  "action": {
+    "taken": "Taken",
+    "delivered": "Mark delivered",
+    "paid": "Mark paid",
+    "cancelled": "Cancel…",
+    "cancelSale": "Cancel the sale…"
+  },
+  "saleFlag": {
+    "negative_stock": "Van stock insufficient",
+    "over_credit_limit": "Credit limit exceeded",
+    "out_of_zone": "Out-of-zone sale"
+  },
+  "g": {
+    "back": "Back"
+  },
+  "col": {
+    "product": "Product",
+    "quantity": "Quantity",
+    "amount": "Amount",
+    "order": "Order",
+    "outlet": "Outlet",
+    "agent": "Agent",
+    "status": "Status",
+    "total": "Total"
+  },
+  "sheet": {
+    "saleRef": "Sale {{ref}}",
+    "orderRef": "Order {{ref}}",
+    "orderFallback": "Order"
+  },
+  "detail": {
+    "tariff": "{{name}} pricing",
+    "directSale": "Direct sale from {{location}}: delivered on site.",
+    "vanFallback": "a van",
+    "outOfZoneTitle": "Out-of-zone sale",
+    "outOfZoneBody": "client outside the agent’s area, sold on site as an emergency",
+    "toCheck": "To check: {{flags}}.",
+    "toCheckRest": "Sale recorded offline: the phone couldn’t know. Check with the agent.",
+    "distanceWarn": "Taken {{distance}} m from the outlet (by phone?).",
+    "total": "Total",
+    "alreadyPaid": "Already paid",
+    "remainingToPay": "Remaining to pay",
+    "downloadReceipt": "Download the receipt (PDF)",
+    "collectedIn": "Collected in",
+    "history": "History"
+  },
+  "toast": {
+    "updated": "Order updated",
+    "cancelled": "Order cancelled",
+    "saleCancelled": "Sale cancelled: the goods returned to the van",
+    "pricesSaved": "Prices saved",
+    "defaultChanged": "Default client type changed",
+    "listRenamed": "Client type renamed",
+    "listCreated": "Client type created",
+    "listRemoved": "Client type deleted",
+    "clientTypeSaved": "Client type saved"
+  },
+  "cancelOrder": {
+    "title": "Cancel order {{ref}}?",
+    "desc": "It will no longer count in revenue. The agent sees the reason.",
+    "reasonLabel": "Reason",
+    "reasonPlaceholder": "E.g. client absent at delivery",
+    "submit": "Cancel the order"
+  },
+  "cancelSale": {
+    "title": "Cancel sale {{ref}}?",
+    "descBase": "The goods return to the stock of {{location}}",
+    "descRefund": ", and the {{amount}} received are returned to the client (they leave the agent’s cash)",
+    "vanFallback": "their van",
+    "reasonLabel": "Reason",
+    "reasonPlaceholder": "E.g. sale entered twice",
+    "submit": "Cancel the sale"
+  },
+  "page": {
+    "title": "Orders",
+    "desc": "Orders taken by your agents at the outlets, at their client type’s prices: to deliver, to collect.",
+    "clientTypes": "Client types and prices"
+  },
+  "kpi": {
+    "orders": "Orders",
+    "ordersHint": "Excluding cancelled",
+    "amount": "Amount",
+    "amountHint": "Including {{amount}} collected",
+    "toCollect": "To collect",
+    "toCollectHint_one": "{{count}} delivered unpaid",
+    "toCollectHint_other": "{{count}} delivered unpaid",
+    "cancelled": "Cancelled"
+  },
+  "kindFilter": {
+    "aria": "Orders or direct sales",
+    "sales": "Direct sales (vans)",
+    "orders": "Orders to deliver",
+    "all": "Orders and sales"
+  },
+  "tabs": {
+    "all": "All"
+  },
+  "badge": {
+    "sale": "Sale",
+    "outOfZone": "Out of zone",
+    "toCheckAria": "Sale to check"
+  },
+  "row": {
+    "remaining": "{{amount}} left",
+    "products_one": "{{count}} product",
+    "products_other": "{{count}} products"
+  },
+  "empty": {
+    "title": "No orders",
+    "desc": "Orders taken by agents from the app (an outlet’s sheet → “Take an order”) appear here."
+  },
+  "oo": {
+    "aria": "Orders",
+    "title": "Orders",
+    "totalCount": "{{count}} in total",
+    "clientType": "Client type",
+    "default": "Default",
+    "defaultNamed": "Default ({{name}})",
+    "none": "None",
+    "namedDefault": "{{name}} (default)",
+    "createTypes": "Create client types",
+    "noOrders": "No orders yet.",
+    "ellipsis": "…"
+  },
+  "pp": {
+    "title": "Client types and prices",
+    "desc": "Create your client types (Wholesaler, Retailer…) and set each product’s price for each. An outlet with no client type uses the default type’s prices.",
+    "newType": "New client type",
+    "emptyTitle": "No client type",
+    "emptyDesc": "Start with “Retailer” for example: it will apply by default to all your outlets.",
+    "default": "Default",
+    "defaultOutlets": "all outlets with no type",
+    "outletCount_one": "{{count}} outlet",
+    "outletCount_other": "{{count}} outlets",
+    "actionsAria": "Actions on {{name}}",
+    "rename": "Rename",
+    "useDefault": "Use by default",
+    "delete": "Delete…",
+    "noProductsTitle": "No products to sell",
+    "noProductsDesc": "Add your products to the catalog (Outlets → Products) to set them a price.",
+    "openCatalog": "Open the catalog",
+    "pricePerUnit": "Price per {{unit}}",
+    "packItem": "{{name}} of {{units}}",
+    "priceAria": "Price of {{product}} for {{list}}",
+    "notSold": "Not sold",
+    "invalid": "A price is unreadable: a number, no letters.",
+    "changedCount_one": "{{count}} price changed",
+    "changedCount_other": "{{count}} prices changed",
+    "hint": "Leave a cell empty if the product is not sold to this client type.",
+    "savePrices": "Save the prices"
+  },
+  "dialog": {
+    "renameTitle": "Rename the client type",
+    "newTitle": "New client type",
+    "desc": "E.g. Wholesaler, Semi-wholesaler, Retailer, Supermarket.",
+    "name": "Name"
+  },
+  "remove": {
+    "title": "Delete “{{name}}”?",
+    "descWithOutlets_one": "Its {{count}} outlet will move to the default client type and its prices.",
+    "descWithOutlets_other": "Its {{count}} outlets will move to the default client type and its prices.",
+    "descNoOutlets": "Its prices will be deleted.",
+    "descRest": "Orders already taken keep their prices.",
+    "confirm": "Delete"
+  }
+}

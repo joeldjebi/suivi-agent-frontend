@@ -36,7 +36,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
-import { BASE_FEATURES, featureLabel } from '@/lib/subscription'
+import { useTranslation } from 'react-i18next'
+import { LanguageSwitcher } from '@/components/app/language-switcher'
 import { cn } from '@/lib/utils'
 import { IPhone, MacBook } from './devices'
 import { gsap, useScrollScene } from './gsap'
@@ -182,12 +183,13 @@ const Headline = ({ children, className }: { children: string; className?: strin
 // ----------------------------------------------------------------- en-tête
 
 function Nav({ data, onAction, signedIn }: { data: PublicLanding; onAction: LandingProps['onAction']; signedIn: boolean }) {
+  const { t } = useTranslation('landing')
   const [open, setOpen] = useState(false)
   const links = data.content.sections.filter((s) => s.enabled && s.navLabel)
-  const login: LandingCta = { label: signedIn ? 'Ouvrir mon espace' : 'Se connecter', action: 'login' }
+  const login: LandingCta = { label: signedIn ? t('nav.openSpace') : t('nav.signIn'), action: 'login' }
   return (
     <header className="sticky top-0 z-[1000] bg-[rgba(251,251,253,0.72)] backdrop-blur-2xl backdrop-saturate-[1.8]">
-      <nav className="mx-auto flex h-12 max-w-[980px] items-center gap-7 px-5 text-[13px]" aria-label="Navigation du site">
+      <nav className="mx-auto flex h-12 max-w-[980px] items-center gap-7 px-5 text-[13px]" aria-label={t('nav.aria')}>
         <a href="#top" className="flex shrink-0 items-center gap-2 text-[15px] font-semibold tracking-tight whitespace-nowrap">
           <span className="grid size-6 place-items-center rounded-[7px] bg-gradient-to-b from-[#3b82f6] to-[#1d4ed8] text-white shadow-sm">
             <MapPinned className="size-3.5" aria-hidden />
@@ -201,10 +203,11 @@ function Nav({ data, onAction, signedIn }: { data: PublicLanding; onAction: Land
             </a>
           ))}
           <a href="#telecharger" className="whitespace-nowrap transition-colors hover:text-[#1d1d1f]">
-            Télécharger
+            {t('nav.download')}
           </a>
         </div>
         <div className="ml-auto hidden items-center gap-4 @4xl:flex">
+          <LanguageSwitcher />
           <button
             type="button"
             className="cursor-pointer whitespace-nowrap text-[#1d1d1f]/80 hover:text-[#1d1d1f]"
@@ -223,7 +226,7 @@ function Nav({ data, onAction, signedIn }: { data: PublicLanding; onAction: Land
         <button
           type="button"
           className="ml-auto grid size-10 cursor-pointer place-items-center rounded-full @4xl:hidden"
-          aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
+          aria-label={open ? t('nav.closeMenu') : t('nav.openMenu')}
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
@@ -239,9 +242,10 @@ function Nav({ data, onAction, signedIn }: { data: PublicLanding; onAction: Land
             </a>
           ))}
           <a href="#telecharger" onClick={() => setOpen(false)} className="py-2 text-[28px] font-semibold tracking-tight">
-            Télécharger
+            {t('nav.download')}
           </a>
           <div className="mt-6 flex flex-col gap-3">
+            <LanguageSwitcher className="self-start" />
             <Pill cta={data.content.hero.primary} onAction={onAction} size="lg" />
             <button
               type="button"
@@ -262,6 +266,7 @@ function Nav({ data, onAction, signedIn }: { data: PublicLanding; onAction: Land
  * puis l'iPhone glisse à ses côtés. Section épinglée, animation liée au défilement.
  */
 function Hero({ data, onAction }: { data: PublicLanding; onAction: LandingProps['onAction'] }) {
+  const { t } = useTranslation('landing')
   const { hero } = data.content
   const ref = useRef<HTMLElement>(null)
   useScrollScene(ref, ({ scroller, reduced }) => {
@@ -311,7 +316,7 @@ function Hero({ data, onAction }: { data: PublicLanding; onAction: LandingProps[
           {hero.secondary && <Pill cta={hero.secondary} variant="ghost" onAction={onAction} size="lg" />}
         </div>
         <p data-hero-in className="mt-4 text-[12px] text-[#86868b]">
-          {data.trialDays} jours d’essai gratuit, sans carte bancaire.
+          {t('home.trial', { days: data.trialDays })}
         </p>
       </div>
       <div className="relative mx-auto mt-12 max-w-[1100px] px-5 [perspective:1600px] @3xl:absolute @3xl:inset-x-0 @3xl:top-[80%] @3xl:mt-0">
@@ -496,6 +501,7 @@ function TileScene({ tile }: { tile: BentoTile }) {
 }
 
 function PayrollTile() {
+  const { t } = useTranslation('landing')
   const [ref, visible] = useInView<HTMLDivElement>(0.4)
   const reduced = useReducedMotion()
   const [value, setValue] = useState(1532125)
@@ -510,25 +516,25 @@ function PayrollTile() {
   return (
     <div ref={ref} className="absolute inset-x-7 bottom-7 flex flex-col gap-3 @4xl:flex-row @4xl:items-end @4xl:justify-between">
       <div>
-        <p className="text-[13px] text-[#6e6e73]">Paie de septembre · 19 personnes</p>
+        <p className="text-[13px] text-[#6e6e73]">{t('mock.payTileHeading')}</p>
         <p className="text-[44px] leading-none font-semibold tracking-tight tabular-nums @3xl:text-[52px]">
           {value.toLocaleString('fr-FR')}
           <span className="ml-2 text-[17px] font-medium text-[#6e6e73]">FCFA</span>
         </p>
       </div>
       <div className="flex flex-wrap gap-2">
-        {['Fixe', 'Journées', 'Formulaires', 'Primes', 'Retenues'].map((t, i) => (
+        {['payChipFixed', 'payChipDays', 'payChipForms', 'payChipBonus', 'payChipDeduct'].map((chip, i) => (
           <span
-            key={t}
+            key={chip}
             className={cn(
               'rounded-full px-3 py-1 text-[12px] font-medium',
               i === 4 ? 'bg-rose-50 text-rose-600' : 'bg-[#f5f5f7] text-[#1d1d1f]',
             )}
           >
-            {t}
+            {t(`mock.${chip}`)}
           </span>
         ))}
-        <span className="rounded-full bg-emerald-50 px-3 py-1 text-[12px] font-semibold text-emerald-700">Payée · Mobile Money</span>
+        <span className="rounded-full bg-emerald-50 px-3 py-1 text-[12px] font-semibold text-emerald-700">{t('mock.payTilePaid')}</span>
       </div>
     </div>
   )
@@ -677,6 +683,7 @@ function FeatureChapter({ section }: { section: FeatureSection }) {
 }
 
 function ChapterVisual({ visual, imageId, dark }: { visual: LandingVisual; imageId?: string | null; dark: boolean }) {
+  const { t } = useTranslation('landing')
   if (visual === 'image' && imageId)
     return <img src={`/api/public/landing/assets/${imageId}`} alt="" loading="lazy" className="mx-auto w-full rounded-[28px] shadow-2xl" />
   if (visual === 'map')
@@ -699,14 +706,14 @@ function ChapterVisual({ visual, imageId, dark }: { visual: LandingVisual; image
         </div>
         <div className="hidden @3xl:block">
           <div className={cn('rounded-[28px] p-7', dark ? 'bg-white/5 ring-1 ring-white/10' : 'bg-[#f5f5f7]')}>
-            <p className={cn('text-[13px]', dark ? 'text-white/60' : 'text-[#6e6e73]')}>Paie de septembre · Koffi Brou</p>
+            <p className={cn('text-[13px]', dark ? 'text-white/60' : 'text-[#6e6e73]')}>{t('mock.chartHeading')}</p>
             <p className="mt-1 text-[34px] font-semibold tracking-tight">72 750 FCFA</p>
             <div className="mt-5 space-y-2.5 text-[15px]">
               {[
-                ['Fixe', '40 000'],
-                ['Journées validées', '22 500'],
-                ['Formulaires', '5 250'],
-                ['Prime de fin de campagne', '5 000'],
+                [t('mock.chartFixed'), '40 000'],
+                [t('mock.chartDays'), '22 500'],
+                [t('mock.chartForms'), '5 250'],
+                [t('mock.chartBonus'), '5 000'],
               ].map(([l, v]) => (
                 <div key={l} className="flex justify-between">
                   <span className={dark ? 'text-white/70' : 'text-[#6e6e73]'}>{l}</span>
@@ -715,7 +722,7 @@ function ChapterVisual({ visual, imageId, dark }: { visual: LandingVisual; image
               ))}
             </div>
             <span className="mt-6 inline-flex rounded-full bg-emerald-500/15 px-3 py-1 text-[12px] font-semibold text-emerald-600">
-              Payée · Orange Money
+              {t('mock.chartPaid')}
             </span>
           </div>
         </div>
@@ -924,6 +931,7 @@ function Stats({ section }: { section: StatsSection }) {
 // ------------------------------------------------------------------- tarifs
 
 function Pricing({ section, data, onAction }: { section: PricingSection; data: PublicLanding; onAction: LandingProps['onAction'] }) {
+  const { t } = useTranslation('landing')
   const ref = useRef<HTMLElement>(null)
   useReveal(ref)
   const [annual, setAnnual] = useState(false)
@@ -940,7 +948,7 @@ function Pricing({ section, data, onAction }: { section: PricingSection; data: P
         </div>
         {data.annualDiscountPercent > 0 && (
           <div data-reveal className="mt-10 flex justify-center">
-            <div className="inline-flex rounded-full bg-[#e8e8ed] p-1 text-[14px]" role="radiogroup" aria-label="Facturation">
+            <div className="inline-flex rounded-full bg-[#e8e8ed] p-1 text-[14px]" role="radiogroup" aria-label={t('home.billingAria')}>
               {[false, true].map((a) => (
                 <button
                   key={String(a)}
@@ -953,7 +961,7 @@ function Pricing({ section, data, onAction }: { section: PricingSection; data: P
                     annual === a ? 'bg-white text-[#1d1d1f] shadow-sm' : 'text-[#6e6e73]',
                   )}
                 >
-                  {a ? `Annuel · −${data.annualDiscountPercent} %` : 'Mensuel'}
+                  {a ? t('home.annual', { percent: data.annualDiscountPercent }) : t('home.monthly')}
                 </button>
               ))}
             </div>
@@ -973,49 +981,49 @@ function Pricing({ section, data, onAction }: { section: PricingSection; data: P
                 <div className={cn('relative flex h-full flex-col rounded-[29px] p-8', best ? 'bg-[#1d1d1f] text-white' : 'bg-white')}>
                   <div className="flex items-center justify-between">
                     <h3 className="text-[24px] font-semibold tracking-tight">{plan.name}</h3>
-                    {best && <span className="rounded-full bg-white/10 px-3 py-1 text-[12px] font-medium text-white">Le plus choisi</span>}
+                    {best && <span className="rounded-full bg-white/10 px-3 py-1 text-[12px] font-medium text-white">{t('home.best')}</span>}
                   </div>
                   <p className={cn('mt-2 min-h-12 text-[15px] leading-snug', best ? 'text-white/60' : 'text-[#6e6e73]')}>
                     {plan.description}
                   </p>
                   <p className="mt-8 flex items-baseline gap-1.5">
                     <span className="text-[48px] leading-none font-semibold tracking-tight tabular-nums">{money(price)}</span>
-                    <span className={cn('text-[15px]', best ? 'text-white/60' : 'text-[#6e6e73]')}>{unit} / mois</span>
+                    <span className={cn('text-[15px]', best ? 'text-white/60' : 'text-[#6e6e73]')}>{t('home.perMonth', { unit })}</span>
                   </p>
                   <p className={cn('mt-3 text-[15px]', best ? 'text-white/80' : 'text-[#1d1d1f]')}>
-                    {plan.includedLeads} chef{plan.includedLeads > 1 ? 's' : ''} d’équipe · {plan.includedAgents} agents
+                    {t('home.planIncluded', { count: plan.includedLeads, agents: plan.includedAgents })}
                   </p>
                   <p className={cn('text-[13px]', best ? 'text-white/50' : 'text-[#86868b]')}>
-                    puis {money(plan.extraAgentPrice)} {unit} par agent supplémentaire
+                    {t('home.planExtra', { price: money(plan.extraAgentPrice), unit })}
                   </p>
                   {/* Options facturées à l'usage : vente en camion, IA photo au-delà du quota. */}
                   {plan.features.includes(Feature.VanSales) && plan.vanPrice > 0 && (
                     <p className={cn('text-[13px]', best ? 'text-white/50' : 'text-[#86868b]')}>
-                      Vente en camion : {money(plan.vanPrice)} {unit} par camion actif dans le mois
+                      {t('home.planVan', { price: money(plan.vanPrice), unit })}
                     </p>
                   )}
                   {plan.features.includes(Feature.PhotoAi) && plan.photoAiMonthlyQuota > 0 && (
                     <p className={cn('text-[13px]', best ? 'text-white/50' : 'text-[#86868b]')}>
-                      IA photo : {money(plan.photoAiMonthlyQuota)} photos par mois
-                      {plan.photoAiExtraPrice > 0 && `, puis ${money(plan.photoAiExtraPrice)} ${unit} les 100`}
+                      {t('home.planPhotoAi', { quota: money(plan.photoAiMonthlyQuota) })}
+                      {plan.photoAiExtraPrice > 0 && t('home.planPhotoAiExtra', { price: money(plan.photoAiExtraPrice), unit })}
                     </p>
                   )}
                   <button
                     type="button"
-                    onClick={() => onAction({ label: 'Essayer', action: 'signup' })}
+                    onClick={() => onAction({ label: t('home.tryLabel'), action: 'signup' })}
                     className={cn(
                       'mt-8 h-12 w-full cursor-pointer rounded-full text-[15px] font-medium transition-colors duration-300',
                       best ? 'bg-[#0071e3] text-white hover:bg-[#0077ed]' : 'bg-[#1d1d1f] text-white hover:bg-black',
                     )}
                   >
-                    Essayer {data.trialDays} jours gratuitement
+                    {t('home.tryDays', { days: data.trialDays })}
                   </button>
                   <ul className={cn('mt-8 space-y-3 border-t pt-8 text-[15px]', best ? 'border-white/10' : 'border-black/5')}>
                     {[
-                      ...BASE_FEATURES,
+                      ...(t('common:baseFeatures', { returnObjects: true }) as string[]),
                       ...Object.values(Feature)
                         .filter((f) => plan.features.includes(f))
-                        .map((f) => featureLabel[f]),
+                        .map((f) => t(`common:feature.${f}`)),
                     ].map((label) => (
                       <li key={label} className="flex gap-3">
                         <Check className={cn('mt-0.5 size-[18px] shrink-0', best ? 'text-[#2997ff]' : 'text-[#0071e3]')} aria-hidden />
@@ -1030,8 +1038,8 @@ function Pricing({ section, data, onAction }: { section: PricingSection; data: P
         </div>
         {(data.onboardingPackages?.length ?? 0) > 0 && (
           <div data-reveal className="mt-12 rounded-[30px] bg-white p-8">
-            <h3 className="text-[21px] font-semibold tracking-tight">Mise en place incluse</h3>
-            <p className="mt-1 text-[15px] text-[#6e6e73]">Nous vous accompagnons au démarrage. Payée une seule fois, à l’activation de votre compte.</p>
+            <h3 className="text-[21px] font-semibold tracking-tight">{t('home.onboardingTitle')}</h3>
+            <p className="mt-1 text-[15px] text-[#6e6e73]">{t('home.onboardingDesc')}</p>
             <div className="mt-6 grid gap-5 @3xl:grid-cols-2">
               {data.onboardingPackages.map((p) => (
                 <div key={p.code} className="rounded-[22px] bg-[#f5f5f7] p-6">
@@ -1157,6 +1165,7 @@ function FinalCta({ section, onAction }: { section: CtaSection; onAction: Landin
 }
 
 function Footer({ data }: { data: PublicLanding }) {
+  const { t } = useTranslation('landing')
   const { footer, brand } = data.content
   const [year] = useState(() => new Date().getFullYear())
   return (
@@ -1179,23 +1188,23 @@ function Footer({ data }: { data: PublicLanding }) {
           ))}
           {footer.address && <span>{footer.address}</span>}
         </address>
-        <nav aria-label="Informations légales" className="flex flex-col gap-1.5">
+        <nav aria-label={t('home.footerLegalNav')} className="flex flex-col gap-1.5">
           <a href="/telecharger" className="hover:text-[#1d1d1f] hover:underline">
-            Télécharger l’app
+            {t('home.footerDownload')}
           </a>
           <a href="/assistance" className="hover:text-[#1d1d1f] hover:underline">
-            Assistance
+            {t('legal:support.title')}
           </a>
           <a href="/confidentialite" className="hover:text-[#1d1d1f] hover:underline">
-            Politique de confidentialité
+            {t('home.footerPrivacy')}
           </a>
           <a href="/suppression-compte" className="hover:text-[#1d1d1f] hover:underline">
-            Suppression de compte
+            {t('legal:deletion.title')}
           </a>
         </nav>
       </div>
       <p className="mx-auto mt-8 max-w-[980px] border-t border-black/10 pt-6">
-        Copyright © {year} {brand.name}. Tous droits réservés.
+        {t('home.copyright', { year, brand: brand.name })}
       </p>
     </footer>
   )

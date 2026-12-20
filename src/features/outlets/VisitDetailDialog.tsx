@@ -11,6 +11,7 @@ import { SubmissionPhoto } from '../missions/SubmissionPhoto'
 import { PhotoAnalysisPanel } from '../photo-ai/PhotoAnalysisPanel'
 import { formatQuantity, productName } from '../products/products'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { fieldValue } from './outlets'
 
 interface Reading {
@@ -50,6 +51,7 @@ export function VisitDetailDialog({ visitId, onClose }: { visitId: string | null
 }
 
 function VisitBody({ id }: { id: string }) {
+  const { t } = useTranslation('outlets')
   const visit = useQuery({
     queryKey: ['outlet-visit', id],
     queryFn: async () => (await api.get<VisitDetail>(`/outlets/visits/${id}`)).data,
@@ -70,10 +72,14 @@ function VisitBody({ id }: { id: string }) {
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{v ? `Visite · ${v.formName}` : 'Visite'}</DialogTitle>
+        <DialogTitle>{v ? t('visitDetail.title', { name: v.formName }) : t('visitDetail.titleFallback')}</DialogTitle>
         <DialogDescription>
           {v
-            ? [formatDateTime(v.submittedAt), v.agent, v.distance != null ? `à ${v.distance} m du point de vente` : null]
+            ? [
+                formatDateTime(v.submittedAt),
+                v.agent,
+                v.distance != null ? t('visitDetail.atMetersFull', { distance: v.distance }) : null,
+              ]
                 .filter(Boolean)
                 .join(' · ')
             : ''}
@@ -84,17 +90,17 @@ function VisitBody({ id }: { id: string }) {
           <div className="flex flex-col gap-4 text-sm">
             {v.status === 'rejected' && (
               <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-destructive">
-                Visite rejetée{v.rejectedReason ? ` : ${v.rejectedReason}` : ''}
+                {v.rejectedReason ? t('visitDetail.rejectedReason', { reason: v.rejectedReason }) : t('visitDetail.rejected')}
               </p>
             )}
             {answers.length > 0 && (
               <section className="flex flex-col gap-1">
-                <h3 className="font-medium">Réponses</h3>
+                <h3 className="font-medium">{t('visitDetail.answers')}</h3>
                 <dl className="divide-y rounded-lg border">
                   {answers.map((f) => (
                     <div key={f.key} className="flex flex-wrap justify-between gap-2 px-3 py-2">
                       <dt className="text-muted-foreground">{f.label}</dt>
-                      <dd className="text-right font-medium">{fieldValue(f, v.data[f.key]) ?? '—'}</dd>
+                      <dd className="text-right font-medium">{fieldValue(f, v.data[f.key], t) ?? '—'}</dd>
                     </div>
                   ))}
                 </dl>
@@ -102,24 +108,24 @@ function VisitBody({ id }: { id: string }) {
             )}
             {v.readings.length > 0 && (
               <section className="flex flex-col gap-1">
-                <h3 className="font-medium">Produits relevés</h3>
+                <h3 className="font-medium">{t('visitDetail.readings')}</h3>
                 <ul className="divide-y rounded-lg border">
                   {v.readings.map((r) => (
                     <li key={r.productId} className="flex flex-wrap items-baseline justify-between gap-2 px-3 py-2">
                       <span>
                         {productName(r)}
-                        {!r.own && <span className="ml-1.5 text-xs text-status-paused">concurrent</span>}
+                        {!r.own && <span className="ml-1.5 text-xs text-status-paused">{t('visitDetail.competitor')}</span>}
                       </span>
                       <span className={r.presence === false ? 'text-status-alert' : 'text-muted-foreground'}>
                         {r.presence === false
-                          ? 'Rupture'
+                          ? t('visitDetail.outOfStock')
                           : [
-                              r.stock != null ? `Stock ${formatQuantity(r.stock, r)}` : null,
+                              r.stock != null ? t('visitDetail.stock', { qty: formatQuantity(r.stock, r) }) : null,
                               r.price != null ? formatMoney(r.price) : null,
-                              r.sold ? `Vendu ${formatQuantity(r.sold, r)}` : null,
+                              r.sold ? t('visitDetail.sold', { qty: formatQuantity(r.sold, r) }) : null,
                             ]
                               .filter(Boolean)
-                              .join(' · ') || 'Présent'}
+                              .join(' · ') || t('visitDetail.present')}
                       </span>
                     </li>
                   ))}
@@ -127,9 +133,9 @@ function VisitBody({ id }: { id: string }) {
               </section>
             )}
             <section className="flex flex-col gap-1">
-              <h3 className="font-medium">Photos</h3>
+              <h3 className="font-medium">{t('visitDetail.photos')}</h3>
               {photos.length === 0 ? (
-                <p className="text-muted-foreground">Aucune photo pour cette visite.</p>
+                <p className="text-muted-foreground">{t('visitDetail.noPhotos')}</p>
               ) : (
                 <div className="flex flex-wrap gap-3">
                   {photos.map((f) => {
@@ -139,7 +145,7 @@ function VisitBody({ id }: { id: string }) {
                         <SubmissionPhoto id={photoId} meta={v.photos[photoId]} label={f.label} agentName={v.agent} zoneIds={[]} />
                         <span className="max-w-32 text-xs text-muted-foreground">{f.label}</span>
                         {v.photos[photoId]?.shelfScore != null && (
-                          <span className="text-xs font-medium">Rayon : {v.photos[photoId].shelfScore} / 100</span>
+                          <span className="text-xs font-medium">{t('visitDetail.shelfScore', { score: v.photos[photoId].shelfScore })}</span>
                         )}
                         {canRequest && !shelves.includes(f) && analyzing !== photoId && (
                           <button
@@ -147,7 +153,7 @@ function VisitBody({ id }: { id: string }) {
                             className="w-fit text-xs text-primary underline-offset-2 hover:underline"
                             onClick={() => setAnalyzing(photoId)}
                           >
-                            Analyser avec l’IA
+                            {t('visitDetail.analyze')}
                           </button>
                         )}
                       </div>
@@ -158,7 +164,7 @@ function VisitBody({ id }: { id: string }) {
             </section>
             {(shelves.length > 0 || analyzing) && (
               <section className="flex flex-col gap-2">
-                <h3 className="font-medium">Analyse des rayons par l’IA</h3>
+                <h3 className="font-medium">{t('visitDetail.shelfAnalysis')}</h3>
                 {shelves.map((f) => (
                   <div key={f.key} className="flex flex-col gap-1">
                     {shelves.length > 1 && <span className="text-xs text-muted-foreground">{f.label}</span>}

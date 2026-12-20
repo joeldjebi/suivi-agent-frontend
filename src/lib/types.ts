@@ -9,6 +9,7 @@ import type {
   Feature,
   InvoiceLine,
   InvoiceStatus,
+  Locale,
   MissionField,
   MissionPay,
   MissionStatus,
@@ -48,6 +49,8 @@ export interface User {
   lastName: string
   phone: string | null
   role: Role
+  /** Langue d'interface choisie par l'utilisateur (« fr » par défaut) */
+  locale?: Locale
   /** Durée de travail par jour de l'agent ; vide : celle de son groupe ou de la structure */
   workdayMinutes?: number | null
   groupId: string | null
@@ -415,7 +418,10 @@ export interface TrackPoint {
 export interface MissionType {
   id: string
   name: string
+  /** Nom en anglais (double saisie FR/EN) */
+  nameEn?: string | null
   description: string | null
+  descriptionEn?: string | null
   fields: MissionField[]
   isActive: boolean
   /** Le type a ses propres conditions de rémunération */
@@ -434,7 +440,10 @@ export interface Mission {
   id: string
   typeId: string
   title: string
+  /** Titre en anglais (double saisie FR/EN) */
+  titleEn?: string | null
   description: string | null
+  descriptionEn?: string | null
   assigneeAgentId: string | null
   assigneeGroupId: string | null
   progressMethod: ProgressMethod

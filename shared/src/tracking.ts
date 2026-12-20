@@ -19,9 +19,13 @@ export interface PositionBatch {
 export interface MissionField {
   key: string;
   label: string;
+  /** Libellé en anglais (saisie bilingue facultative ; repli sur `label` si vide). */
+  label_en?: string;
   type: import('./enums').FieldType;
   required: boolean;
   options?: string[];
+  /** Options en anglais, même ordre que `options` (repli sur `options` si vide). */
+  options_en?: string[];
   /** Relevé par produit : produits concernés et mesures relevées */
   products?: import('./products').ProductFieldConfig;
   /** Photo : photo de rayon, analysée par l'IA photo (formule qui l'inclut) */

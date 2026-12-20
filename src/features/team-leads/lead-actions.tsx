@@ -1,7 +1,8 @@
 import { Role } from '@suivi/shared'
 import { MoreHorizontal, PenLine, UserCheck, UserX } from 'lucide-react'
 import { useState } from 'react'
-import { IMPACT_LABELS, RemoveDialog } from '@/components/app/remove-dialog'
+import { useTranslation } from 'react-i18next'
+import { impactLabels, RemoveDialog } from '@/components/app/remove-dialog'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { UserFormDialog } from '@/features/users/UserFormDialog'
@@ -33,12 +34,13 @@ const asUser = (lead: LeadStats, tenantId: string): User => ({
  * la fiche.
  */
 export function LeadActions({ lead, variant = 'menu' }: { lead: LeadStats; variant?: 'menu' | 'buttons' }) {
+  const { t } = useTranslation('teams')
   const { user } = useMe()
   const [editing, setEditing] = useState(false)
   const [removing, setRemoving] = useState(false)
   const invalidate = [['team-leads'], ['users'], ['groups'], ['live']]
   const reactivate = useApiMutation(() => api.patch(`/users/${lead.id}`, { isActive: true }), {
-    success: 'Compte réactivé',
+    success: t('leads.reactivatedToast'),
     invalidate,
   })
 
@@ -51,11 +53,11 @@ export function LeadActions({ lead, variant = 'menu' }: { lead: LeadStats; varia
         config={
           removing
             ? {
-                noun: 'le compte de',
+                noun: t('leads.removeNoun'),
                 url: `/users/${lead.id}`,
-                deactivateLabel: 'Désactiver le compte',
-                deactivateEffect: 'Le chef est déconnecté immédiatement ; ses groupes restent en place, sans validation de sa part.',
-                impactLabels: IMPACT_LABELS.user,
+                deactivateLabel: t('leads.removeDeactivateLabel'),
+                deactivateEffect: t('leads.removeDeactivateEffect'),
+                impactLabels: impactLabels(t).user,
                 invalidate,
               }
             : null
@@ -68,19 +70,19 @@ export function LeadActions({ lead, variant = 'menu' }: { lead: LeadStats; varia
     return (
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" onClick={() => setEditing(true)}>
-          <PenLine aria-hidden /> Modifier
+          <PenLine aria-hidden /> {t('leads.editAction')}
         </Button>
         {lead.isActive ? (
           <Button variant="outline" className="text-destructive hover:text-destructive" onClick={() => setRemoving(true)}>
-            <UserX aria-hidden /> Désactiver…
+            <UserX aria-hidden /> {t('leads.deactivateAction')}
           </Button>
         ) : (
           <>
             <Button variant="outline" disabled={reactivate.isPending} onClick={() => reactivate.mutate(undefined)}>
-              <UserCheck aria-hidden /> Réactiver
+              <UserCheck aria-hidden /> {t('leads.reactivateAction')}
             </Button>
             <Button variant="ghost" className="text-destructive hover:text-destructive" onClick={() => setRemoving(true)}>
-              Supprimer…
+              {t('leads.deleteAction')}
             </Button>
           </>
         )}
@@ -92,21 +94,23 @@ export function LeadActions({ lead, variant = 'menu' }: { lead: LeadStats; varia
     <>
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={<Button variant="ghost" size="icon-sm" className="relative z-10" aria-label={`Actions pour ${fullName(lead)}`} />}
+          render={
+            <Button variant="ghost" size="icon-sm" className="relative z-10" aria-label={t('leads.actionsFor', { name: fullName(lead) })} />
+          }
         >
           <MoreHorizontal aria-hidden />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => setEditing(true)}>
-            <PenLine aria-hidden /> Modifier
+            <PenLine aria-hidden /> {t('leads.editAction')}
           </DropdownMenuItem>
           {!lead.isActive && (
             <DropdownMenuItem disabled={reactivate.isPending} onClick={() => reactivate.mutate(undefined)}>
-              <UserCheck aria-hidden /> Réactiver
+              <UserCheck aria-hidden /> {t('leads.reactivateAction')}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem variant="destructive" onClick={() => setRemoving(true)}>
-            <UserX aria-hidden /> {lead.isActive ? 'Désactiver ou supprimer…' : 'Supprimer définitivement…'}
+            <UserX aria-hidden /> {lead.isActive ? t('leads.removeActive') : t('leads.removePermanent')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

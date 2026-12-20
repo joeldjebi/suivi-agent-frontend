@@ -3,6 +3,7 @@ import L from 'leaflet'
 import { AlertTriangle, ChevronRight, Clock, PackageX, ShoppingBag, Store, TrendingDown } from 'lucide-react'
 import { Link } from 'react-router'
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CircleMarker, Tooltip as MapTooltip, useMap } from 'react-leaflet'
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Page, PageHeader, QueryState } from '@/components/app/page'
@@ -90,6 +91,7 @@ interface Prices {
  * prix face à la concurrence. Le chef ne voit que les relevés de son équipe.
  */
 export function ProductInsightsPage() {
+  const { t } = useTranslation('products')
   const period = usePeriod()
   const [zoneId, setZoneId] = useState(ALL)
   const [category, setCategory] = useState(ALL)
@@ -120,20 +122,19 @@ export function ProductInsightsPage() {
 
   return (
     <Page>
-      <PageHeader
-        title="Tableau de bord produits"
-        description="Ce que vos agents relèvent dans les points de vente : ruptures, ventes, pertes et prix face à la concurrence."
-      />
+      <PageHeader title={t('page.insightsTitle')} description={t('page.insightsDesc')} />
       <div className="flex flex-wrap items-end gap-3">
         <PeriodPicker period={period} />
         <div className="flex flex-col gap-1.5">
-          <Label>Zone</Label>
+          <Label>{t('filter.zone')}</Label>
           <Select value={zoneId} onValueChange={(v) => setZoneId(v ?? ALL)}>
-            <SelectTrigger className="w-44" aria-label="Zone">
-              <SelectValue>{(v: string) => (v === ALL ? 'Toutes les zones' : (zones.find((z) => z.id === v)?.name ?? 'Zone'))}</SelectValue>
+            <SelectTrigger className="w-44" aria-label={t('filter.zone')}>
+              <SelectValue>
+                {(v: string) => (v === ALL ? t('filter.allZones') : (zones.find((z) => z.id === v)?.name ?? t('filter.zoneFallback')))}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>Toutes les zones</SelectItem>
+              <SelectItem value={ALL}>{t('filter.allZones')}</SelectItem>
               {zones.map((z) => (
                 <SelectItem key={z.id} value={z.id}>
                   {z.name}
@@ -144,13 +145,13 @@ export function ProductInsightsPage() {
         </div>
         {categories.length > 0 && (
           <div className="flex flex-col gap-1.5">
-            <Label>Catégorie</Label>
+            <Label>{t('filter.category')}</Label>
             <Select value={category} onValueChange={(v) => setCategory(v ?? ALL)}>
-              <SelectTrigger className="w-44" aria-label="Catégorie">
-                <SelectValue>{(v: string) => (v === ALL ? 'Toutes' : v)}</SelectValue>
+              <SelectTrigger className="w-44" aria-label={t('filter.category')}>
+                <SelectValue>{(v: string) => (v === ALL ? t('filter.allCategories') : v)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={ALL}>Toutes</SelectItem>
+                <SelectItem value={ALL}>{t('filter.allCategories')}</SelectItem>
                 {categories.map((c) => (
                   <SelectItem key={c} value={c}>
                     {c}
@@ -162,9 +163,9 @@ export function ProductInsightsPage() {
         )}
         <Tabs value={side} onValueChange={(v) => setSide(v as typeof side)}>
           <TabsList>
-            <TabsTrigger value="all">Tous</TabsTrigger>
-            <TabsTrigger value="own">Nos produits</TabsTrigger>
-            <TabsTrigger value="competitor">Concurrents</TabsTrigger>
+            <TabsTrigger value="all">{t('side.all')}</TabsTrigger>
+            <TabsTrigger value="own">{t('side.own')}</TabsTrigger>
+            <TabsTrigger value="competitor">{t('side.competitor')}</TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
@@ -174,36 +175,36 @@ export function ProductInsightsPage() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <Kpi
               icon={PackageX}
-              label="Taux de rupture (nos produits)"
+              label={t('kpi.stockoutRate')}
               value={o.stockoutRate === null ? '—' : `${o.stockoutRate} %`}
               hint={
                 o.ownChecked
-                  ? `${o.ownStockouts} rupture${o.ownStockouts > 1 ? 's' : ''} sur ${o.ownChecked} relevés`
-                  : 'Aucun relevé de présence'
+                  ? t('kpi.stockoutHint', { count: o.ownStockouts, checked: o.ownChecked })
+                  : t('kpi.noPresence')
               }
               tone={o.stockoutRate !== null && o.stockoutRate >= 20 ? 'text-status-alert' : undefined}
             />
             <Kpi
               icon={Store}
-              label="Points de vente relevés"
+              label={t('kpi.outletsChecked')}
               value={formatNumber(o.outlets)}
-              hint={`${formatNumber(o.visits)} visite${o.visits > 1 ? 's' : ''} avec relevé · ${o.products} produit${o.products > 1 ? 's' : ''}`}
+              hint={`${t('kpi.visitsCount', { count: o.visits, display: formatNumber(o.visits) })} · ${t('kpi.productsCount', { count: o.products })}`}
             />
             <Kpi
               icon={ShoppingBag}
-              label="Vendu (nos produits)"
+              label={t('kpi.ownSold')}
               value={formatNumber(o.ownSold)}
-              suffix="unités"
-              hint={`Concurrence : ${formatNumber(o.competitorSold)} unités`}
+              suffix={t('kpi.unitsSuffix')}
+              hint={t('kpi.competitorHint', { count: formatNumber(o.competitorSold) })}
             />
-            <Kpi icon={TrendingDown} label="Pertes (nos produits)" value={formatNumber(o.ownLosses)} suffix="unités" />
+            <Kpi icon={TrendingDown} label={t('kpi.ownLosses')} value={formatNumber(o.ownLosses)} suffix={t('kpi.unitsSuffix')} />
           </div>
         )}
       </QueryState>
 
       <OverdueBanner zoneId={params.zoneId} />
 
-      <Card title="Ruptures en cours" actions={<Legend />}>
+      <Card title={t('card.stockouts')} actions={<Legend />}>
         <QueryState query={stockouts}>
           {stockouts.data && (
             <div className="grid gap-4 lg:grid-cols-[1fr_24rem]">
@@ -217,9 +218,9 @@ export function ProductInsightsPage() {
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Produit</TableHead>
-                        <TableHead>Point de vente</TableHead>
-                        <TableHead>Relevé le</TableHead>
+                        <TableHead>{t('col.product')}</TableHead>
+                        <TableHead>{t('col.outlet')}</TableHead>
+                        <TableHead>{t('col.checkedOn')}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -241,7 +242,7 @@ export function ProductInsightsPage() {
                       {stockouts.data.outlets.length === 0 && (
                         <TableRow>
                           <TableCell colSpan={3} className="py-6 text-center text-muted-foreground">
-                            Aucune rupture en cours sur la période.
+                            {t('stockouts.none')}
                           </TableCell>
                         </TableRow>
                       )}
@@ -250,7 +251,7 @@ export function ProductInsightsPage() {
                 </div>
               </div>
               <div className="flex flex-col gap-2">
-                <p className="text-sm font-medium">Taux de rupture par produit</p>
+                <p className="text-sm font-medium">{t('stockouts.rateByProduct')}</p>
                 <ul className="flex flex-col gap-2.5">
                   {stockouts.data.byProduct.map((p) => (
                     <li key={p.productId} className="flex flex-col gap-1">
@@ -270,10 +271,10 @@ export function ProductInsightsPage() {
                           </span>
                         </span>
                       </div>
-                      <Progress value={p.rate} className="h-1.5" aria-label={`Rupture de ${p.name} : ${p.rate} %`} />
+                      <Progress value={p.rate} className="h-1.5" aria-label={t('stockouts.rateAria', { name: p.name, rate: p.rate })} />
                     </li>
                   ))}
-                  {stockouts.data.byProduct.length === 0 && <li className="text-sm text-muted-foreground">Aucun relevé de présence.</li>}
+                  {stockouts.data.byProduct.length === 0 && <li className="text-sm text-muted-foreground">{t('stockouts.noPresence')}</li>}
                 </ul>
               </div>
             </div>
@@ -282,19 +283,19 @@ export function ProductInsightsPage() {
       </Card>
 
       <div className="grid gap-4 xl:grid-cols-2">
-        <Card title="Ventes" actions={<Legend />}>
+        <Card title={t('card.sales')} actions={<Legend />}>
           <QueryState query={sales}>{sales.data && <SalesChart rows={sales.data.products} byId={byId} />}</QueryState>
         </Card>
-        <Card title="Pertes">
+        <Card title={t('card.losses')}>
           <QueryState query={sales}>
             {sales.data && (
               <div className="flex flex-col gap-4">
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Produit</TableHead>
-                      <TableHead className="text-right">Pertes</TableHead>
-                      <TableHead className="text-right">Commandé</TableHead>
+                      <TableHead>{t('col.product')}</TableHead>
+                      <TableHead className="text-right">{t('col.losses')}</TableHead>
+                      <TableHead className="text-right">{t('col.ordered')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -315,7 +316,7 @@ export function ProductInsightsPage() {
                 {sales.data.lossOutlets.length > 0 && (
                   <div className="flex flex-col gap-1.5">
                     <p className="flex items-center gap-1.5 text-sm font-medium">
-                      <AlertTriangle className="size-4 text-status-paused" aria-hidden /> Points de vente aux pertes les plus fortes
+                      <AlertTriangle className="size-4 text-status-paused" aria-hidden /> {t('losses.topOutlets')}
                     </p>
                     <ul className="flex flex-col divide-y rounded-md border text-sm">
                       {sales.data.lossOutlets.map((l) => (
@@ -330,7 +331,7 @@ export function ProductInsightsPage() {
                               {l.zone && <span className="text-muted-foreground"> · {l.zone}</span>}
                             </span>
                             <span className="tabular-nums text-muted-foreground">
-                              {formatNumber(l.losses)} unités · {l.products} produit{l.products > 1 ? 's' : ''}
+                              {t('losses.outletSummary', { count: l.products, display: formatNumber(l.losses) })}
                             </span>
                           </button>
                         </li>
@@ -339,7 +340,7 @@ export function ProductInsightsPage() {
                   </div>
                 )}
                 {sales.data.products.every((p) => !p.losses && !p.ordered) && (
-                  <p className="py-6 text-center text-sm text-muted-foreground">Aucune perte relevée sur la période.</p>
+                  <p className="py-6 text-center text-sm text-muted-foreground">{t('losses.none')}</p>
                 )}
               </div>
             )}
@@ -347,7 +348,7 @@ export function ProductInsightsPage() {
         </Card>
       </div>
 
-      <Card title="Prix face à la concurrence" actions={<Legend />}>
+      <Card title={t('card.prices')} actions={<Legend />}>
         <QueryState query={prices}>
           {prices.data && (
             <div className="flex flex-col gap-4">
@@ -357,15 +358,18 @@ export function ProductInsightsPage() {
                     <div key={c.category} className="rounded-md border p-3">
                       <p className="text-sm font-medium">{c.category}</p>
                       <p className="mt-1 flex items-baseline gap-2 text-sm">
-                        <SideDot own /> Nous <span className="font-semibold tabular-nums">{formatPrice(c.own)}</span>
+                        <SideDot own /> {t('prices.us')} <span className="font-semibold tabular-nums">{formatPrice(c.own)}</span>
                       </p>
                       <p className="flex items-baseline gap-2 text-sm">
-                        <SideDot own={false} /> Concurrence <span className="font-semibold tabular-nums">{formatPrice(c.competitor)}</span>
+                        <SideDot own={false} /> {t('prices.competition')}{' '}
+                        <span className="font-semibold tabular-nums">{formatPrice(c.competitor)}</span>
                       </p>
                       <p className={cn('mt-1 text-xs font-medium', c.gapPercent > 0 ? 'text-status-paused' : 'text-status-active')}>
                         {c.gapPercent === 0
-                          ? 'Même prix moyen'
-                          : `Nous sommes ${Math.abs(c.gapPercent)} % ${c.gapPercent > 0 ? 'plus chers' : 'moins chers'}`}
+                          ? t('prices.samePrice')
+                          : c.gapPercent > 0
+                            ? t('prices.gapMore', { percent: Math.abs(c.gapPercent) })
+                            : t('prices.gapLess', { percent: Math.abs(c.gapPercent) })}
                       </p>
                     </div>
                   ))}
@@ -375,11 +379,11 @@ export function ProductInsightsPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Produit</TableHead>
-                      <TableHead className="text-right">Prix moyen</TableHead>
-                      <TableHead className="text-right">Minimum</TableHead>
-                      <TableHead className="text-right">Maximum</TableHead>
-                      <TableHead>Par zone</TableHead>
+                      <TableHead>{t('col.product')}</TableHead>
+                      <TableHead className="text-right">{t('col.avgPrice')}</TableHead>
+                      <TableHead className="text-right">{t('col.min')}</TableHead>
+                      <TableHead className="text-right">{t('col.max')}</TableHead>
+                      <TableHead>{t('col.byZone')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -388,7 +392,7 @@ export function ProductInsightsPage() {
                         <TableCell>
                           <SideDot own={p.own} /> {productName(p)}
                           <span className="block text-xs text-muted-foreground">
-                            {p.readings} relevé{p.readings > 1 ? 's' : ''} · par {p.unit.toLowerCase()}
+                            {t('prices.readings', { count: p.readings })} · {t('prices.perUnit', { unit: p.unit.toLowerCase() })}
                           </span>
                         </TableCell>
                         <TableCell className="text-right font-medium tabular-nums">{formatPrice(p.avg)}</TableCell>
@@ -408,7 +412,7 @@ export function ProductInsightsPage() {
                     {prices.data.products.length === 0 && (
                       <TableRow>
                         <TableCell colSpan={5} className="py-6 text-center text-muted-foreground">
-                          Aucun prix relevé sur la période.
+                          {t('prices.none')}
                         </TableCell>
                       </TableRow>
                     )}
@@ -426,23 +430,25 @@ export function ProductInsightsPage() {
 }
 
 function SideDot({ own }: { own: boolean }) {
+  const { t } = useTranslation('products')
   return (
     <span
       className="mr-1 inline-block size-2 rounded-full align-middle"
       style={{ background: own ? OWN : COMPETITOR }}
-      aria-label={own ? 'Notre produit' : 'Concurrent'}
+      aria-label={own ? t('sideDot.own') : t('sideDot.competitor')}
     />
   )
 }
 
 function Legend() {
+  const { t } = useTranslation('products')
   return (
     <span className="flex items-center gap-3 text-xs text-muted-foreground">
       <span className="flex items-center gap-1.5">
-        <span className="size-2.5 rounded-full" style={{ background: OWN }} aria-hidden /> Nos produits
+        <span className="size-2.5 rounded-full" style={{ background: OWN }} aria-hidden /> {t('legend.own')}
       </span>
       <span className="flex items-center gap-1.5">
-        <span className="size-2.5 rounded-full" style={{ background: COMPETITOR }} aria-hidden /> Concurrents
+        <span className="size-2.5 rounded-full" style={{ background: COMPETITOR }} aria-hidden /> {t('legend.competitor')}
       </span>
     </span>
   )
@@ -450,13 +456,14 @@ function Legend() {
 
 /** Meilleures ventes : barres horizontales, nos produits en bleu et la concurrence en orange. */
 function SalesChart({ rows, byId }: { rows: Sales['products']; byId: Map<string, Product> }) {
+  const { t } = useTranslation('products')
   const data = rows
     .filter((r) => r.sold > 0)
     .slice(0, 12)
     .map((r) => ({ label: productName(r), sold: r.sold, own: r.own, productId: r.productId }))
-  if (!data.length) return <p className="py-10 text-center text-sm text-muted-foreground">Aucune vente relevée sur la période.</p>
+  if (!data.length) return <p className="py-10 text-center text-sm text-muted-foreground">{t('sales.none')}</p>
   return (
-    <div style={{ height: Math.max(160, data.length * 34 + 24) }} role="img" aria-label="Graphique : quantités vendues par produit">
+    <div style={{ height: Math.max(160, data.length * 34 + 24) }} role="img" aria-label={t('sales.chartAria')}>
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} layout="vertical" margin={{ top: 0, right: 16, bottom: 0, left: 8 }}>
           <CartesianGrid horizontal={false} stroke="var(--border)" />
@@ -467,7 +474,7 @@ function SalesChart({ rows, byId }: { rows: Sales['products']; byId: Map<string,
             contentStyle={{ borderRadius: 8, border: '1px solid var(--border)', fontSize: 12 }}
             formatter={(value, _name, item) => [
               formatQuantity(Number(value), byId.get((item.payload as { productId: string }).productId)),
-              (item.payload as { own: boolean }).own ? 'Vendu (notre produit)' : 'Vendu (concurrent)',
+              (item.payload as { own: boolean }).own ? t('sales.soldOwn') : t('sales.soldCompetitor'),
             ]}
           />
           <Bar dataKey="sold" radius={[0, 4, 4, 0]} maxBarSize={22}>
@@ -483,6 +490,7 @@ function SalesChart({ rows, byId }: { rows: Sales['products']; byId: Map<string,
 
 /** Un point rouge par point de vente en rupture (le nombre de produits dans la bulle). */
 function StockoutMarkers({ rows, onSelect }: { rows: Stockouts['outlets']; onSelect: (id: string) => void }) {
+  const { t } = useTranslation('products')
   const map = useMap()
   const outlets = useMemo(() => {
     const byOutlet = new Map<string, { id: string; name: string; lat: number; lng: number; products: string[] }>()
@@ -509,7 +517,7 @@ function StockoutMarkers({ rows, onSelect }: { rows: Stockouts['outlets']; onSel
       eventHandlers={{ click: () => onSelect(o.id) }}
     >
       <MapTooltip direction="top">
-        <strong>{o.name}</strong> · rupture : {o.products.join(', ')}
+        <strong>{o.name}</strong> · {t('stockouts.markerTooltip', { products: o.products.join(', ') })}
       </MapTooltip>
     </CircleMarker>
   ))
@@ -517,6 +525,7 @@ function StockoutMarkers({ rows, onSelect }: { rows: Stockouts['outlets']; onSel
 
 /** Points de vente en retard de visite : rappel avec un lien vers la liste filtrée. */
 function OverdueBanner({ zoneId }: { zoneId?: string }) {
+  const { t } = useTranslation('products')
   const query = useQuery({
     queryKey: ['outlets', 'list', 'overdue-count', zoneId],
     queryFn: async () => (await api.get<{ total: number }>('/outlets', { params: { overdue: true, zoneId, limit: 1 } })).data.total,
@@ -529,10 +538,8 @@ function OverdueBanner({ zoneId }: { zoneId?: string }) {
     >
       <Clock className="size-5 shrink-0 text-[#ea580c]" aria-hidden />
       <span className="flex-1">
-        <span className="font-medium">
-          {query.data} point{query.data > 1 ? 's' : ''} de vente en retard de visite
-        </span>
-        <span className="text-muted-foreground"> : leurs relevés datent. Voir la liste et organiser les tournées.</span>
+        <span className="font-medium">{t('overdue.banner', { count: query.data })}</span>
+        <span className="text-muted-foreground">{t('overdue.bannerRest')}</span>
       </span>
       <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
     </Link>

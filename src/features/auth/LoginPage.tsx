@@ -1,7 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2 } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
@@ -11,21 +12,27 @@ import { errorMessage } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { AuthLayout } from './AuthLayout'
 
-const schema = z.object({
-  email: z
-    .string()
-    .trim()
-    .refine(
-      (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) || /^\+?[\d\s.\-()]{8,20}$/.test(v),
-      'Saisissez un email ou un numéro de téléphone',
-    ),
-  password: z.string().min(1, 'Mot de passe requis'),
-})
-type Values = z.infer<typeof schema>
+type Values = { email: string; password: string }
 
 export function LoginPage() {
+  const { t } = useTranslation('auth')
   const { login } = useAuth()
   const [error, setError] = useState<string | null>(null)
+  // Les messages de validation suivent la langue active.
+  const schema = useMemo(
+    () =>
+      z.object({
+        email: z
+          .string()
+          .trim()
+          .refine(
+            (v) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) || /^\+?[\d\s.\-()]{8,20}$/.test(v),
+            t('login.invalidIdentifier'),
+          ),
+        password: z.string().min(1, t('login.passwordRequired')),
+      }),
+    [t],
+  )
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { email: '', password: '' } })
   const { errors, isSubmitting } = form.formState
 
@@ -41,13 +48,13 @@ export function LoginPage() {
 
   return (
     <AuthLayout
-      title="Connexion"
-      description="Suivez vos agents terrain en temps réel"
+      title={t('login.title')}
+      description={t('login.description')}
       footer={
         <>
-          Nouvelle structure ?{' '}
+          {t('login.noAccount')}{' '}
           <Link to="/register" className="font-medium text-primary hover:underline">
-            Créer un espace
+            {t('login.createSpace')}
           </Link>
         </>
       }
@@ -55,7 +62,7 @@ export function LoginPage() {
       <form onSubmit={onSubmit} noValidate>
         <FieldGroup>
           <Field data-invalid={!!errors.email}>
-            <FieldLabel htmlFor="email">Email ou téléphone</FieldLabel>
+            <FieldLabel htmlFor="email">{t('login.identifier')}</FieldLabel>
             <Input
               id="email"
               type="text"
@@ -68,7 +75,7 @@ export function LoginPage() {
             <FieldError errors={[errors.email]} />
           </Field>
           <Field data-invalid={!!errors.password}>
-            <FieldLabel htmlFor="password">Mot de passe</FieldLabel>
+            <FieldLabel htmlFor="password">{t('login.password')}</FieldLabel>
             <Input
               id="password"
               type="password"
@@ -85,7 +92,7 @@ export function LoginPage() {
           )}
           <Button type="submit" size="lg" disabled={isSubmitting} className="w-full">
             {isSubmitting && <Loader2 className="animate-spin" aria-hidden />}
-            Se connecter
+            {t('login.submit')}
           </Button>
         </FieldGroup>
       </form>

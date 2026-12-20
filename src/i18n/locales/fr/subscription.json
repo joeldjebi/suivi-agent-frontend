@@ -1,0 +1,264 @@
+{
+  "page": {
+    "title": "Abonnement",
+    "desc": "Votre formule, son coût et vos factures. Chaque formule est un forfait mensuel qui inclut un nombre de chefs d’équipe et d’agents."
+  },
+  "suspended": {
+    "title": "Abonnement suspendu",
+    "body": "Vos agents et chefs d’équipe n’ont plus accès à l’application. Réglez les factures en attente pour rétablir l’accès."
+  },
+  "legacy": {
+    "title": "Votre tarif est garanti jusqu’au {{date}}",
+    "body": "Vous gardez vos conditions actuelles : {{current}} par mois pour la formule {{plan}}. Ensuite, elle passera à {{after}} par mois (hors options). Changer de formule met fin à cette garantie."
+  },
+  "card": {
+    "currentPlan": "Formule actuelle",
+    "estimateOf": "Estimation de {{month}}",
+    "accountsUsed": "Comptes utilisés",
+    "toPay": "À régler"
+  },
+  "cycle": {
+    "annualEngaged": "Engagement annuel (−{{percent}} %)",
+    "monthlyNoCommit": "Sans engagement, mensuel",
+    "until": "jusqu’au {{date}}",
+    "monthly": "Mensuel",
+    "annualPercent": "Annuel −{{percent}} %",
+    "aria": "Facturation"
+  },
+  "trial": {
+    "left_one": "Essai gratuit : {{count}} jour restant, toutes les fonctionnalités incluses.",
+    "left_other": "Essai gratuit : {{count}} jours restants, toutes les fonctionnalités incluses."
+  },
+  "est": {
+    "base": "Forfait {{amount}}",
+    "extraAgents_one": "+ {{count}} agent × {{price}}",
+    "extraAgents_other": "+ {{count}} agents × {{price}}",
+    "discount": "− {{percent}} %",
+    "prorata": "{{percent}} % du mois (après l’essai)",
+    "vans_one": "+ {{count}} camion actif",
+    "vans_other": "+ {{count}} camions actifs",
+    "photoLots_one": "+ {{count}} lot de photos",
+    "photoLots_other": "+ {{count}} lots de photos",
+    "setup": "+ mise en place",
+    "seeDetail": "Voir le détail"
+  },
+  "quota": {
+    "agents": "Agents",
+    "leads": "Chefs d’équipe"
+  },
+  "accounts": {
+    "included": "{{count}} agents inclus",
+    "extra_one": "+ {{count}} supplémentaire",
+    "extra_other": "+ {{count}} supplémentaires",
+    "trialQuota": "quotas Entreprise pendant l’essai",
+    "addAgents": "Agents supplémentaires"
+  },
+  "unpaid": {
+    "none": "Aucune facture en attente",
+    "count_one": "{{count}} facture en attente",
+    "count_other": "{{count}} factures en attente"
+  },
+  "plans": {
+    "title": "Formules"
+  },
+  "plan": {
+    "yourPlan": "Votre formule",
+    "perMonth": "/ mois",
+    "includedLeads_one": "{{count}} chef d’équipe",
+    "includedLeads_other": "{{count}} chefs d’équipe",
+    "includedAgents": "{{count}} agents",
+    "includedSuffix": "inclus",
+    "extraAgentLine": "+ {{price}} par agent supplémentaire et par mois",
+    "legacyNote": "Vous payez {{current}} jusqu’au {{date}} (tarif garanti).",
+    "included": "(inclus)",
+    "notIncluded": "(non inclus)",
+    "current": "Formule actuelle",
+    "commitmentOngoing": "Engagement annuel en cours",
+    "choose": "Choisir {{name}}",
+    "quotaAria": "{{label}} : {{used}} sur {{limit}}"
+  },
+  "options": {
+    "vanPrefix": "Vente en camion :",
+    "vanBold": "{{price}}",
+    "vanSuffix": "par camion actif dans le mois",
+    "photoPrefix": "IA photo :",
+    "photoBold": "{{count}} photos",
+    "photoSuffix": "comprises par mois",
+    "photoExtra": ", puis {{price}} les 100"
+  },
+  "invoices": {
+    "title": "Factures",
+    "emptyTitle": "Aucune facture pour le moment",
+    "emptyDesc": "Une facture est émise au début de chaque mois pour le mois écoulé.",
+    "payNote": "Pour régler une facture (Mobile Money ou virement), contactez l’éditeur de la plateforme ; le paiement est enregistré sous 24 h."
+  },
+  "invCol": {
+    "invoice": "Facture",
+    "month": "Mois",
+    "plan": "Formule",
+    "detail": "Détail",
+    "amount": "Montant",
+    "status": "Statut",
+    "due": "Échéance"
+  },
+  "inv": {
+    "annual": "annuel",
+    "base": "Forfait {{amount}}",
+    "extraInline": "+ {{count}} × {{price}}",
+    "agents_one": "{{count}} agent actif",
+    "agents_other": "{{count}} agents actifs",
+    "discount": "−{{percent}} %",
+    "prorata": "{{percent}} % du mois",
+    "vans_one": "{{count}} camion",
+    "vans_other": "{{count}} camions",
+    "photoLots_one": "{{count}} lot de photos",
+    "photoLots_other": "{{count}} lots de photos",
+    "setup": "mise en place",
+    "paidOn": "Payée le {{date}}",
+    "before": "Avant le {{date}}",
+    "detail": "Détail",
+    "detailAria": "Détail de la facture {{number}}",
+    "planLine": "Formule {{name}}",
+    "extraAgentsLine": "Agents en plus",
+    "discountLine": "Remise annuelle de {{percent}} %",
+    "caption": "Détail de la facture",
+    "lineHead": "Ligne",
+    "amountHead": "Montant"
+  },
+  "invStatus": {
+    "paid": "Payée",
+    "void": "Annulée",
+    "overdue": "En retard",
+    "toPay": "À régler"
+  },
+  "change": {
+    "title": "Passer à la formule {{name}} ?",
+    "titleAnnual": "Passer à la formule {{name}} (annuel) ?",
+    "desc": "{{price}} par mois pour {{leads}} et {{agentCount}} agents, appliqué dès la prochaine facture.",
+    "annualNote": " L’engagement annuel vous lie pour 12 mois, avec {{percent}} % de remise sur chaque facture.",
+    "legacyWarn": "Votre tarif garanti jusqu’au {{date}} prend fin : la nouvelle formule est au tarif actuel.",
+    "confirm": "Confirmer"
+  },
+  "extra": {
+    "title": "Agents supplémentaires",
+    "desc": "Votre formule inclut {{count}} agents. Chaque agent en plus coûte {{price}} par mois.",
+    "removeAria": "Retirer un agent",
+    "countAria": "Nombre d’agents supplémentaires",
+    "addAria": "Ajouter un agent",
+    "summary": "Soit {{total}} agents actifs autorisés, pour {{amount}} de plus par mois."
+  },
+  "detail": {
+    "estimateTitle": "Estimation de {{month}}",
+    "invoiceTitle": "Facture {{month}}",
+    "estimateDesc": "Camions et photos comptés jusqu’à aujourd’hui : le montant final est connu à la fin du mois.",
+    "invoiceDesc": "{{number}} · émise le {{date}}",
+    "estimateTotal": "Estimation",
+    "total": "Total"
+  },
+  "blocking": {
+    "title": "Changement impossible pour l’instant",
+    "desc": "Cette formule ne couvre pas des fonctionnalités que vous utilisez. Avant de changer :",
+    "ok": "Compris"
+  },
+  "toast": {
+    "updated": "Abonnement mis à jour"
+  },
+  "gate": {
+    "upgradeIncluded": "Cette fonctionnalité est incluse dans la formule",
+    "notIncluded": "Cette fonctionnalité n’est pas incluse dans votre formule.",
+    "yourPlan": "Votre structure utilise la formule {{plan}}.",
+    "seePlans": "Voir les formules",
+    "askAdmin": "Demandez à votre administrateur de changer de formule."
+  },
+  "billing": {
+    "title": "Agents actifs",
+    "desc": "Agents ayant démarré au moins une journée dans le mois, avec leur activité. Les filtres ne changent que la liste, pas le total du mois.",
+    "exportBtn": "Exporter (CSV)",
+    "exportTooltip": "Export inclus à partir de la formule Avancée",
+    "clearFilters": "Effacer les filtres",
+    "shown_one": "{{count}} agent affiché",
+    "shown_other": "{{count}} agents affichés",
+    "activeOf_one": "sur {{count}} actif ce mois-ci",
+    "activeOf_other": "sur {{count}} actifs ce mois-ci"
+  },
+  "bFilter": {
+    "month": "Mois",
+    "search": "Recherche",
+    "searchPlaceholder": "Nom, email ou numéro",
+    "group": "Groupe",
+    "allGroups": "Tous les groupes",
+    "zone": "Zone travaillée",
+    "allZones": "Toutes les zones",
+    "account": "Compte",
+    "allAccounts": "Tous les comptes",
+    "accountActive": "Actifs",
+    "accountInactive": "Désactivés",
+    "days": "Journées",
+    "daysMinAria": "Journées minimum",
+    "allDays": "Toutes",
+    "daysAndMore": "{{count}} et plus"
+  },
+  "bKpi": {
+    "activeAgents": "Agents actifs du mois",
+    "workedDays": "Journées travaillées",
+    "perAgent": "{{value}} par agent",
+    "workedTime": "Temps travaillé",
+    "perDay": "{{value}} par journée",
+    "formsSent": "Formulaires envoyés"
+  },
+  "bEmpty": {
+    "noMatch": "Aucun agent ne correspond",
+    "noActive": "Aucun agent actif ce mois-ci",
+    "modifyFilters": "Modifiez ou effacez les filtres."
+  },
+  "bCol": {
+    "agent": "Agent",
+    "phone": "Téléphone",
+    "group": "Groupe",
+    "mainZone": "Zone principale",
+    "days": "Journées",
+    "workedTime": "Temps travaillé",
+    "period": "Période",
+    "forms": "Formulaires",
+    "account": "Compte"
+  },
+  "bRow": {
+    "otherZones_one": "+ {{count}} autre",
+    "otherZones_other": "+ {{count}} autres",
+    "autoEnd_one": "{{count}} fin auto",
+    "autoEnd_other": "{{count}} fins auto",
+    "autoEndTooltip": "Journées non terminées par l’agent, clôturées automatiquement",
+    "perDay": "{{value}} / jour",
+    "rejected_one": "{{count}} rejeté",
+    "rejected_other": "{{count}} rejetés"
+  },
+  "bStatus": {
+    "active": "Actif",
+    "inactive": "Désactivé"
+  },
+  "trend": {
+    "stable": "Stable par rapport à {{month}}",
+    "diff": "{{sign}}{{diff}} par rapport à {{month}} ({{previous}})"
+  },
+  "csv": {
+    "lastName": "Nom",
+    "firstName": "Prénom",
+    "phone": "Téléphone",
+    "email": "Email",
+    "group": "Groupe",
+    "account": "Compte",
+    "days": "Journées",
+    "workedHours": "Heures travaillées",
+    "avgPerDay": "Moyenne par journée (h)",
+    "firstDay": "Premier jour",
+    "lastDay": "Dernier jour",
+    "mainZone": "Zone principale",
+    "zones": "Zones",
+    "forms": "Formulaires",
+    "rejectedForms": "Formulaires rejetés",
+    "autoClosed": "Fins automatiques",
+    "accountActive": "Actif",
+    "accountInactive": "Désactivé",
+    "filename": "agents-actifs-{{month}}"
+  }
+}

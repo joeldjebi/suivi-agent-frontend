@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import L from 'leaflet'
 import { MapPinOff } from 'lucide-react'
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 import { CircleMarker, Polygon, Polyline, Tooltip, useMap } from 'react-leaflet'
 import { QueryState } from '@/components/app/page'
 import { BaseMap } from '@/components/map/base-map'
@@ -28,6 +29,7 @@ function minutes(e: ZoneExitInfo) {
 }
 
 export function TrackDialog({ day, onClose }: { day: WorkDay | null; onClose: () => void }) {
+  const { t } = useTranslation('history')
   const { settings } = useMe()
   const zones = useZones(true)
   const track = useQuery({
@@ -48,15 +50,15 @@ export function TrackDialog({ day, onClose }: { day: WorkDay | null; onClose: ()
     <Dialog open={!!day} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Trajet — {fullName(day?.agent)}</DialogTitle>
+          <DialogTitle>{t('track.title', { name: fullName(day?.agent) })}</DialogTitle>
           <DialogDescription>
-            {day && `${formatDate(day.workDate)} · ${points.length} position(s)`}
-            {exitList.length > 0 && ` · ${exitList.length} sortie(s) de zone`}
+            {day && t('track.descDay', { date: formatDate(day.workDate), count: points.length })}
+            {exitList.length > 0 && t('track.descExits', { count: exitList.length })}
           </DialogDescription>
         </DialogHeader>
         <QueryState query={track} rows={1}>
           {points.length === 0 ? (
-            <p className="py-10 text-center text-sm text-muted-foreground">Aucune position enregistrée pour cette journée.</p>
+            <p className="py-10 text-center text-sm text-muted-foreground">{t('track.noPositions')}</p>
           ) : (
             <div className="h-[60vh] overflow-hidden rounded-lg border">
               <BaseMap>
@@ -76,7 +78,13 @@ export function TrackDialog({ day, onClose }: { day: WorkDay | null; onClose: ()
                       }}
                     >
                       <Tooltip>
-                        {i === 0 ? 'Départ' : i === points.length - 1 ? 'Dernière position' : p.isMocked ? 'Position simulée' : 'Hors zone'}{' '}
+                        {i === 0
+                          ? t('track.tooltipStart')
+                          : i === points.length - 1
+                            ? t('track.tooltipLast')
+                            : p.isMocked
+                              ? t('track.tooltipMocked')
+                              : t('track.tooltipOutside')}{' '}
                         · {formatTime(p.recordedAt, settings.timezone)}
                       </Tooltip>
                     </CircleMarker>
@@ -88,22 +96,25 @@ export function TrackDialog({ day, onClose }: { day: WorkDay | null; onClose: ()
           )}
         </QueryState>
         {exitList.length > 0 && (
-          <section aria-label="Sorties de zone" className="flex flex-col gap-2">
-            <h3 className="text-sm font-semibold">Sorties de zone</h3>
+          <section aria-label={t('track.exitsAria')} className="flex flex-col gap-2">
+            <h3 className="text-sm font-semibold">{t('track.exitsTitle')}</h3>
             <ul className="divide-y rounded-lg border text-sm">
               {exitList.map((e) => (
                 <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2">
                   <MapPinOff className="size-4 shrink-0 text-status-alert" aria-hidden />
                   <span className="font-medium tabular-nums">
-                    {formatTime(e.exitedAt, settings.timezone)} → {e.endedAt ? formatTime(e.endedAt, settings.timezone) : 'en cours'}
+                    {formatTime(e.exitedAt, settings.timezone)} →{' '}
+                    {e.endedAt ? formatTime(e.endedAt, settings.timezone) : t('track.ongoing')}
                   </span>
                   <span className="text-muted-foreground">
-                    {minutes(e)} min · jusqu’à {Math.max(10, Math.round(e.maxDistanceM / 10) * 10)} m
-                    {e.endReason === ZoneExitEndReason.DayEnded && ' · fin de journée'}
-                    {e.endReason === ZoneExitEndReason.ZoneChanged && ' · changement de zone'}
+                    {t('track.exitSummary', { minutes: minutes(e), distance: Math.max(10, Math.round(e.maxDistanceM / 10) * 10) })}
+                    {e.endReason === ZoneExitEndReason.DayEnded && t('track.exitDayEnded')}
+                    {e.endReason === ZoneExitEndReason.ZoneChanged && t('track.exitZoneChanged')}
                   </span>
-                  {e.justification && <span className="w-full text-xs text-status-paused">Justifiée : {e.justification}</span>}
-                  {e.alertedAt && <span className="ml-auto text-xs font-medium text-status-alert">Responsable prévenu</span>}
+                  {e.justification && (
+                    <span className="w-full text-xs text-status-paused">{t('track.exitJustified', { reason: e.justification })}</span>
+                  )}
+                  {e.alertedAt && <span className="ml-auto text-xs font-medium text-status-alert">{t('track.supervisorNotified')}</span>}
                 </li>
               ))}
             </ul>

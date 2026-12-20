@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type L from 'leaflet'
 import { AlertTriangle, BatteryLow, BatteryMedium, MapPinOff, Route, Search, ShieldAlert, Users, WifiOff, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Marker, Polygon, Polyline, Tooltip, useMap } from 'react-leaflet'
 import { useSearchParams } from 'react-router'
 import { EmptyState, QueryState } from '@/components/app/page'
@@ -16,7 +17,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { api } from '@/lib/api'
-import { ALERT_META } from '@/lib/alerts'
+import { alertLabel, ALERT_META } from '@/lib/alerts'
 import { useMe } from '@/lib/auth'
 import { formatRelative, formatTime, fullName, initials } from '@/lib/format'
 import { useAvatarUrl } from '@/lib/use-avatar-url'
@@ -64,25 +65,29 @@ function FlyTo({ position }: { position: [number, number] | null }) {
   return null
 }
 
-const LEGEND = (
-  <div className="flex flex-col gap-3">
-    <LegendSection
-      title="Agents"
-      items={[
-        { swatch: <MarkerSwatch color="#15803d" />, label: 'Journée en cours' },
-        { swatch: <MarkerSwatch color="#b45309" symbol="‖" />, label: 'En pause' },
-        { swatch: <MarkerSwatch color="#dc2626" symbol="!" />, label: 'Alerte : signal perdu, hors zone, immobile, batterie faible…' },
-      ]}
-    />
-    <LegendSection title="Zones" items={ZONE_LEGEND} />
-    <LegendSection
-      title="Trajet"
-      items={[{ swatch: <span className="w-6 border-t-[3px] border-dashed border-primary" />, label: 'Trajet de la journée' }]}
-    />
-  </div>
-)
+function Legend() {
+  const { t } = useTranslation('live')
+  return (
+    <div className="flex flex-col gap-3">
+      <LegendSection
+        title={t('map.legendAgents')}
+        items={[
+          { swatch: <MarkerSwatch color="#15803d" />, label: t('map.legendActive') },
+          { swatch: <MarkerSwatch color="#b45309" symbol="‖" />, label: t('map.legendPaused') },
+          { swatch: <MarkerSwatch color="#dc2626" symbol="!" />, label: t('map.legendAlert') },
+        ]}
+      />
+      <LegendSection title={t('map.legendZones')} items={ZONE_LEGEND} />
+      <LegendSection
+        title={t('map.legendTrack')}
+        items={[{ swatch: <span className="w-6 border-t-[3px] border-dashed border-primary" />, label: t('map.legendTrackDay') }]}
+      />
+    </div>
+  )
+}
 
 export function LiveMapPage() {
+  const { t } = useTranslation('live')
   const { settings } = useMe()
   const queryClient = useQueryClient()
   const zonesQuery = useZones()
@@ -168,7 +173,7 @@ export function LiveMapPage() {
   })
 
   const zones = useMemo(() => zonesQuery.data ?? [], [zonesQuery.data])
-  const zoneName = (id: string | null) => zones.find((z) => z.id === id)?.name ?? 'Sans zone'
+  const zoneName = (id: string | null) => zones.find((z) => z.id === id)?.name ?? t('map.noZone')
 
   const select = (id: string | null) => {
     setSelectedId(id)
@@ -178,12 +183,12 @@ export function LiveMapPage() {
   const panel = (
     <>
       <div className="flex flex-col gap-3 border-b p-3">
-        <div className="grid grid-cols-3 gap-2" role="group" aria-label="Filtrer par statut">
+        <div className="grid grid-cols-3 gap-2" role="group" aria-label={t('map.filterStatusAria')}>
           {(
             [
-              ['active', 'En cours', counts.active, 'text-status-active', 'bg-status-active'],
-              ['paused', 'En pause', counts.paused, 'text-status-paused', 'bg-status-paused'],
-              ['alert', 'Alertes', counts.alert, 'text-status-alert', 'bg-status-alert'],
+              ['active', t('map.statusActive'), counts.active, 'text-status-active', 'bg-status-active'],
+              ['paused', t('map.statusPaused'), counts.paused, 'text-status-paused', 'bg-status-paused'],
+              ['alert', t('map.statusAlert'), counts.alert, 'text-status-alert', 'bg-status-alert'],
             ] as const
           ).map(([key, label, count, color, bar]) => (
             <button
@@ -207,8 +212,8 @@ export function LiveMapPage() {
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
             type="search"
-            placeholder="Rechercher un agent"
-            aria-label="Rechercher un agent"
+            placeholder={t('map.searchAgent')}
+            aria-label={t('map.searchAgent')}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-8"
@@ -217,13 +222,13 @@ export function LiveMapPage() {
         <div className="grid grid-cols-2 gap-2">
           {settings.useGroups && (
             <Select value={groupId} onValueChange={(v) => setGroupId(v ?? ALL)}>
-              <SelectTrigger className="w-full" aria-label="Filtrer par groupe">
+              <SelectTrigger className="w-full" aria-label={t('map.filterGroupAria')}>
                 <SelectValue>
-                  {(v: string) => (v === ALL ? 'Tous les groupes' : groupsQuery.data?.find((g) => g.id === v)?.name)}
+                  {(v: string) => (v === ALL ? t('map.allGroups') : groupsQuery.data?.find((g) => g.id === v)?.name)}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={ALL}>Tous les groupes</SelectItem>
+                <SelectItem value={ALL}>{t('map.allGroups')}</SelectItem>
                 {groupsQuery.data?.map((g) => (
                   <SelectItem key={g.id} value={g.id}>
                     {g.name}
@@ -233,11 +238,11 @@ export function LiveMapPage() {
             </Select>
           )}
           <Select value={zoneId} onValueChange={(v) => setZoneId(v ?? ALL)}>
-            <SelectTrigger className={cn('w-full', !settings.useGroups && 'col-span-2')} aria-label="Filtrer par zone">
-              <SelectValue>{(v: string) => (v === ALL ? 'Toutes les zones' : zoneName(v))}</SelectValue>
+            <SelectTrigger className={cn('w-full', !settings.useGroups && 'col-span-2')} aria-label={t('map.filterZoneAria')}>
+              <SelectValue>{(v: string) => (v === ALL ? t('map.allZones') : zoneName(v))}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>Toutes les zones</SelectItem>
+              <SelectItem value={ALL}>{t('map.allZones')}</SelectItem>
               {zones.map((z) => (
                 <SelectItem key={z.id} value={z.id}>
                   {z.name}
@@ -254,8 +259,8 @@ export function LiveMapPage() {
             <div className="p-3">
               <EmptyState
                 icon={Users}
-                title={agents.length ? 'Aucun agent ne correspond aux filtres' : 'Aucun agent en journée'}
-                description={agents.length ? undefined : 'Les agents apparaissent ici dès qu’ils démarrent leur journée dans l’app mobile.'}
+                title={agents.length ? t('map.emptyNoMatch') : t('map.emptyNone')}
+                description={agents.length ? undefined : t('map.emptyNoneDesc')}
               />
             </div>
           ) : (
@@ -285,18 +290,20 @@ export function LiveMapPage() {
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <span className="truncate text-sm font-medium">{fullName(a.agent)}</span>
                         <span className="truncate text-xs text-muted-foreground">
-                          {zoneName(a.zoneId)} · {a.position ? formatRelative(a.position.recordedAt) : 'aucune position'}
+                          {zoneName(a.zoneId)} · {a.position ? formatRelative(a.position.recordedAt) : t('map.noPosition')}
                         </span>
                       </span>
                       <span className="flex flex-col items-end gap-1">
                         <DayStatusPill status={a.status} signalLost={a.signalLost} />
                         {a.zoneExit && (
-                          <span className="text-xs font-medium text-status-alert">Hors zone · {since(a.zoneExit.exitedAt)}</span>
+                          <span className="text-xs font-medium text-status-alert">
+                            {t('map.outOfZonePill', { since: since(a.zoneExit.exitedAt) })}
+                          </span>
                         )}
-                        {a.position?.isMocked && <span className="text-xs font-medium text-status-alert">Position simulée</span>}
-                        {extraAlerts(a).map((t) => (
-                          <span key={t} className="text-xs font-medium text-status-alert">
-                            {ALERT_META[t].label}
+                        {a.position?.isMocked && <span className="text-xs font-medium text-status-alert">{t('map.mockedPosition')}</span>}
+                        {extraAlerts(a).map((at) => (
+                          <span key={at} className="text-xs font-medium text-status-alert">
+                            {alertLabel(at, t)}
                           </span>
                         ))}
                       </span>
@@ -317,28 +324,28 @@ export function LiveMapPage() {
         <div className="min-w-0">
           <p className="truncate font-semibold">{fullName(selected.agent)}</p>
           <p className="text-xs text-muted-foreground">
-            {zoneName(selected.zoneId)} · depuis {formatTime(selected.startedAt, settings.timezone)}
+            {zoneName(selected.zoneId)} · {t('map.cardSince', { time: formatTime(selected.startedAt, settings.timezone) })}
           </p>
         </div>
-        <Button variant="ghost" size="icon-sm" aria-label="Fermer la fiche" onClick={() => select(null)}>
+        <Button variant="ghost" size="icon-sm" aria-label={t('map.cardClose')} onClick={() => select(null)}>
           <X aria-hidden />
         </Button>
       </div>
       <div className="mt-3 flex flex-wrap gap-1.5">
         <DayStatusPill status={selected.status} signalLost={selected.signalLost} />
-        {selected.zoneExit && <StatusPill tone="alert" icon={MapPinOff} label="Hors de sa zone" />}
-        {selected.position?.isMocked && <StatusPill tone="alert" icon={ShieldAlert} label="Position simulée" />}
-        {extraAlerts(selected).map((t) => (
-          <StatusPill key={t} tone="alert" icon={ALERT_META[t].icon} label={ALERT_META[t].label} />
+        {selected.zoneExit && <StatusPill tone="alert" icon={MapPinOff} label={t('map.pillOutOfZone')} />}
+        {selected.position?.isMocked && <StatusPill tone="alert" icon={ShieldAlert} label={t('map.pillMocked')} />}
+        {extraAlerts(selected).map((at) => (
+          <StatusPill key={at} tone="alert" icon={ALERT_META[at].icon} label={alertLabel(at, t)} />
         ))}
       </div>
       <dl className="mt-3 grid grid-cols-3 gap-2 text-sm">
         <div>
-          <dt className="text-xs text-muted-foreground">Dernière position</dt>
+          <dt className="text-xs text-muted-foreground">{t('map.dtLastPosition')}</dt>
           <dd>{selected.position ? formatRelative(selected.position.recordedAt) : '—'}</dd>
         </div>
         <div>
-          <dt className="text-xs text-muted-foreground">Batterie</dt>
+          <dt className="text-xs text-muted-foreground">{t('map.dtBattery')}</dt>
           <dd className="flex items-center gap-1">
             {selected.position?.batteryLevel != null ? (
               <>
@@ -355,7 +362,7 @@ export function LiveMapPage() {
           </dd>
         </div>
         <div>
-          <dt className="text-xs text-muted-foreground">Précision</dt>
+          <dt className="text-xs text-muted-foreground">{t('map.dtAccuracy')}</dt>
           <dd>{selected.position ? `± ${Math.round(selected.position.accuracy)} m` : '—'}</dd>
         </div>
       </dl>
@@ -363,13 +370,19 @@ export function LiveMapPage() {
         <p className="mt-3 flex items-start gap-2 rounded-md bg-status-alert/10 p-2 text-xs text-status-alert">
           <MapPinOff className="mt-0.5 size-3.5 shrink-0" aria-hidden />
           <span>
-            Hors de {zoneName(selected.zoneExit.zoneId)} depuis {since(selected.zoneExit.exitedAt)} (sortie à{' '}
-            {formatTime(selected.zoneExit.exitedAt, settings.timezone)}), jusqu’à {distance(selected.zoneExit.maxDistanceM)}.{' '}
+            {t('map.zoneExitMain', {
+              zone: zoneName(selected.zoneExit.zoneId),
+              since: since(selected.zoneExit.exitedAt),
+              time: formatTime(selected.zoneExit.exitedAt, settings.timezone),
+              distance: distance(selected.zoneExit.maxDistanceM),
+            })}{' '}
             {selected.zoneExit.alertedAt
-              ? `Responsable prévenu à ${formatTime(selected.zoneExit.alertedAt, settings.timezone)}.`
-              : `Responsable prévenu au-delà de ${settings.zoneExitAlertMinutes} min.`}
+              ? t('map.zoneExitAlerted', { time: formatTime(selected.zoneExit.alertedAt, settings.timezone) })
+              : t('map.zoneExitNotAlerted', { minutes: settings.zoneExitAlertMinutes })}
             {selected.zoneExit.justification && (
-              <span className="mt-1 block font-medium">Justifiée : {selected.zoneExit.justification}</span>
+              <span className="mt-1 block font-medium">
+                {t('map.zoneExitJustified', { reason: selected.zoneExit.justification })}
+              </span>
             )}
           </span>
         </p>
@@ -377,15 +390,15 @@ export function LiveMapPage() {
       {selected.signalLost && (
         <p className="mt-3 flex items-start gap-2 rounded-md bg-status-alert/10 p-2 text-xs text-status-alert">
           <WifiOff className="mt-0.5 size-3.5 shrink-0" aria-hidden />
-          Aucune position depuis plus de {settings.signalLostMinutes} min : GPS coupé, application fermée ou réseau absent.
+          {t('map.signalLostDetail', { minutes: settings.signalLostMinutes })}
         </p>
       )}
       <Button variant="outline" size="sm" className="mt-3 w-full" onClick={() => setShowTrack((v) => !v)} disabled={!selected.position}>
-        <Route aria-hidden /> {showTrack ? 'Masquer le trajet' : 'Voir le trajet'}
+        <Route aria-hidden /> {showTrack ? t('map.hideTrack') : t('map.showTrack')}
       </Button>
       {showTrack && trackQuery.isError && (
         <p className="mt-2 flex items-center gap-1 text-xs text-destructive">
-          <AlertTriangle className="size-3.5" aria-hidden /> Trajet indisponible
+          <AlertTriangle className="size-3.5" aria-hidden /> {t('map.trackUnavailable')}
         </p>
       )}
     </div>
@@ -394,26 +407,28 @@ export function LiveMapPage() {
   return (
     <MapSplitLayout
       storageKey="live-map"
-      title="Carte en temps réel"
+      title={t('map.title')}
       subtitle={
         <span className="inline-flex items-center gap-1.5">
           <span className="relative flex size-2" aria-hidden>
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-status-active opacity-60" />
             <span className="relative inline-flex size-2 rounded-full bg-status-active" />
           </span>
-          {agents.length} agent(s) en journée
+          {t('map.subtitleAgents', { count: agents.length })}
         </span>
       }
       collapsedSummary={
         <>
-          {agents.length} en journée
-          {counts.alert > 0 && <span className="ml-1 font-semibold text-status-alert">· {counts.alert} alerte(s)</span>}
+          {t('map.collapsedAgents', { count: agents.length })}
+          {counts.alert > 0 && (
+            <span className="ml-1 font-semibold text-status-alert">{t('map.collapsedAlerts', { count: counts.alert })}</span>
+          )}
         </>
       }
       panel={panel}
       overlay={
         <>
-          <MapTools onFit={map ? () => fitToZones(map, zones) : undefined} legend={LEGEND} />
+          <MapTools onFit={map ? () => fitToZones(map, zones) : undefined} legend={<Legend />} />
           {card}
         </>
       }
@@ -429,7 +444,9 @@ export function LiveMapPage() {
               <Tooltip sticky>
                 <strong>{zone.name}</strong>
                 <br />
-                {zone.capacity === null ? `${zone.taken} agent(s), illimitée` : `${zone.taken} / ${zone.capacity} places`}
+                {zone.capacity === null
+                  ? t('map.zoneTooltipUnlimited', { taken: zone.taken })
+                  : t('map.zoneTooltipCapacity', { taken: zone.taken, capacity: zone.capacity })}
               </Tooltip>
             </Polygon>
           ))}
@@ -451,12 +468,14 @@ export function LiveMapPage() {
 
 /** Marqueur d'un agent : sa photo de profil si elle existe, sinon ses initiales. */
 function AgentMarker({ agent, selected, onSelect }: { agent: LiveAgent; selected: boolean; onSelect: (id: string | null) => void }) {
+  const { t } = useTranslation('live')
   const photoUrl = useAvatarUrl(agent.agent.id, agent.agent.avatarVersion)
   if (!agent.position) return null
+  const state = agent.signalLost ? t('map.markerSignalLost') : agent.status === DayStatus.Paused ? t('map.markerPaused') : t('map.markerActive')
   return (
     <Marker
       position={[agent.position.lat, agent.position.lng]}
-      title={`${fullName(agent.agent)} — ${agent.signalLost ? 'signal perdu' : agent.status === DayStatus.Paused ? 'en pause' : 'en cours'}`}
+      title={t('map.markerTitle', { name: fullName(agent.agent), state })}
       icon={agentIcon({
         initials: initials(agent.agent),
         status: agent.status,

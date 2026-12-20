@@ -1,0 +1,106 @@
+{
+  "language": "Langue",
+  "french": "Français",
+  "english": "Anglais",
+  "loading": "Chargement…",
+  "save": "Enregistrer",
+  "cancel": "Annuler",
+  "roles": {
+    "admin": "Administrateur",
+    "team_lead": "Chef d’équipe",
+    "agent": "Agent"
+  },
+  "dayStatus": {
+    "active": "En cours",
+    "paused": "En pause",
+    "ended": "Terminée"
+  },
+  "requestStatus": {
+    "pending": "En attente",
+    "approved": "Approuvée",
+    "rejected": "Refusée",
+    "expired": "Expirée",
+    "cancelled": "Annulée",
+    "released": "Place libérée"
+  },
+  "signalLost": "Signal perdu",
+  "approvalMode": {
+    "automatic": "Automatique",
+    "manual": "Manuel",
+    "mixed": "Mixte"
+  },
+  "expirationAction": {
+    "auto_approve": "Approuver automatiquement",
+    "release_seat": "Libérer la place"
+  },
+  "missionStatus": {
+    "todo": "À faire",
+    "in_progress": "En cours",
+    "achieved": "Atteinte",
+    "failed": "Échouée"
+  },
+  "progressMethod": {
+    "count": "Nombre de formulaires",
+    "field_sum": "Somme d’un champ",
+    "manual": "Validation manuelle",
+    "outlets": "Points de vente visités"
+  },
+  "fieldType": {
+    "text": "Texte",
+    "number": "Nombre",
+    "boolean": "Oui / Non",
+    "date": "Date",
+    "select": "Liste de choix",
+    "photo": "Photo géolocalisée",
+    "products": "Relevé par produit"
+  },
+  "paymentMethod": {
+    "cash": "Espèces",
+    "mobile_money": "Mobile money",
+    "bank": "Virement ou chèque"
+  },
+  "subscriptionStatus": {
+    "trialing": "Essai gratuit",
+    "active": "Actif",
+    "past_due": "Paiement en retard",
+    "suspended": "Suspendu",
+    "cancelled": "Résilié"
+  },
+  "feature": {
+    "groups": "Groupes et chefs d’équipe",
+    "manual_approval": "Validation des zones (manuelle ou mixte)",
+    "missions": "Missions et formulaires",
+    "branding": "App mobile aux couleurs de la structure",
+    "exports": "Exports CSV",
+    "stats": "Statistiques détaillées",
+    "team_leads": "Suivi des chefs d’équipe",
+    "audit": "Journal d’accès",
+    "payroll": "Rémunération des agents et chefs",
+    "push_notifications": "Notifications push et messages aux équipes",
+    "points_of_sale": "Points de vente : identification, statuts, import et export",
+    "product_audits": "Relevés produits : stocks, prix, ventes, pertes et concurrence",
+    "orders": "Prise de commande : types de client, prix et suivi des commandes",
+    "van_sales": "Vente en camionnette : stock des camions, vente directe, reçus et caisse",
+    "photo_ai": "IA photo : analyse des rayons (présence, faces, prix), avec un quota mensuel"
+  },
+  "baseFeatures": [
+    "Suivi en temps réel sur la carte",
+    "Zones, demandes de zone et journées de travail",
+    "Historique et itinéraires",
+    "App mobile pour les agents"
+  ],
+  "plan": {
+    "base": "Essentiel",
+    "advanced": "Pro",
+    "enterprise": "Entreprise",
+    "fallback": "Formule"
+  },
+  "productMeasure": {
+    "presence": "Présent / rupture",
+    "stock": "Stock",
+    "price": "Prix de vente",
+    "sold": "Quantité vendue",
+    "losses": "Pertes",
+    "ordered": "Quantité commandée"
+  }
+}

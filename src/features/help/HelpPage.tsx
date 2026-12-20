@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Role } from '@suivi/shared'
 import { BookOpen, LifeBuoy, Rocket } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
 import { EmptyState, Page, PageHeader, QueryState } from '@/components/app/page'
 import { SearchInput } from '@/components/app/search-input'
@@ -18,6 +19,7 @@ import { cn } from '@/lib/utils'
  * connectés ; le contenu est rédigé par l'éditeur.
  */
 export function HelpPage() {
+  const { t } = useTranslation('support')
   const { slug } = useParams<{ slug: string }>()
   const { user } = useMe()
   const [search, setSearch] = useState('')
@@ -46,22 +48,22 @@ export function HelpPage() {
   return (
     <Page>
       <PageHeader
-        title="Documentation"
-        description="Le manuel d’utilisation de PerformX : prise en main, terrain, organisation, application mobile."
+        title={t('help.title')}
+        description={t('help.desc')}
         actions={
           user.role === Role.Admin && (
             <Button variant="outline" nativeButton={false} render={<Link to="/start" />}>
-              <Rocket aria-hidden /> Guide « Bien démarrer »
+              <Rocket aria-hidden /> {t('help.startGuide')}
             </Button>
           )
         }
       />
       <QueryState query={list}>
         <div className="grid gap-4 lg:grid-cols-[18rem_1fr]">
-          <aside className="flex flex-col gap-3 lg:sticky lg:top-4 lg:self-start" aria-label="Sommaire">
-            <SearchInput value={search} onChange={setSearch} placeholder="Rechercher" label="Rechercher dans la documentation" />
+          <aside className="flex flex-col gap-3 lg:sticky lg:top-4 lg:self-start" aria-label={t('help.tocAria')}>
+            <SearchInput value={search} onChange={setSearch} placeholder={t('help.searchPlaceholder')} label={t('help.searchLabel')} />
             {sections.length === 0 ? (
-              <p className="px-1 text-sm text-muted-foreground">Aucun article ne correspond.</p>
+              <p className="px-1 text-sm text-muted-foreground">{t('help.noMatch')}</p>
             ) : (
               <nav className="flex flex-col gap-4 rounded-lg border bg-card p-3">
                 {sections.map(([section, items]) => (
@@ -88,7 +90,7 @@ export function HelpPage() {
 
           <article className="flex min-w-0 flex-col gap-4 rounded-lg border bg-card p-5 sm:p-8">
             {!current ? (
-              <EmptyState icon={BookOpen} title="Aucun article" description="La documentation n’est pas encore disponible." />
+              <EmptyState icon={BookOpen} title={t('help.emptyTitle')} description={t('help.emptyDesc')} />
             ) : (
               <QueryState query={article}>
                 {article.data && (
@@ -101,11 +103,10 @@ export function HelpPage() {
                     <Markdown source={article.data.body} className="max-w-[68ch]" />
                     <footer className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
                       <p className="text-xs text-muted-foreground">
-                        Mis à jour le {formatDate(article.data.updatedAt)} · © PerformX, documentation réservée aux clients. Reproduction
-                        interdite.
+                        {t('help.updatedAt', { date: formatDate(article.data.updatedAt) })}
                       </p>
                       <Button size="sm" variant="outline" nativeButton={false} render={<Link to="/support?new=1" />}>
-                        <LifeBuoy aria-hidden /> Contacter le support
+                        <LifeBuoy aria-hidden /> {t('help.contactSupport')}
                       </Button>
                     </footer>
                   </>

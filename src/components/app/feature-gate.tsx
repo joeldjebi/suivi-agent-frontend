@@ -1,14 +1,15 @@
 import { Role, type Feature } from '@suivi/shared'
 import { Lock } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { useMe } from '@/lib/auth'
-import { featureLabel } from '@/lib/subscription'
 import { Page } from './page'
 
 /** Page réservée à une formule : sinon, explication et accès aux formules. */
 export function FeatureGate({ feature: required, children }: { feature: Feature | Feature[]; children: ReactNode }) {
+  const { t } = useTranslation('subscription')
   const { user, subscription } = useMe()
   // Page commune à plusieurs modules : l'un d'eux suffit.
   const list = Array.isArray(required) ? required : [required]
@@ -21,23 +22,23 @@ export function FeatureGate({ feature: required, children }: { feature: Feature 
         <span className="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
           <Lock className="size-5" aria-hidden />
         </span>
-        <h1 className="text-lg font-semibold">{featureLabel[feature]}</h1>
+        <h1 className="text-lg font-semibold">{t(`common:feature.${feature}`)}</h1>
         <p className="text-sm text-muted-foreground">
           {upgrade ? (
             <>
-              Cette fonctionnalité est incluse dans la formule <strong>{upgrade.name}</strong>.
+              {t('gate.upgradeIncluded')} <strong>{upgrade.name}</strong>.
             </>
           ) : (
-            'Cette fonctionnalité n’est pas incluse dans votre formule.'
+            t('gate.notIncluded')
           )}{' '}
-          Votre structure utilise la formule {subscription.planName}.
+          {t('gate.yourPlan', { plan: subscription.planName })}
         </p>
         {user.role === Role.Admin ? (
           <Button nativeButton={false} render={<Link to="/subscription" />}>
-            Voir les formules
+            {t('gate.seePlans')}
           </Button>
         ) : (
-          <p className="text-sm text-muted-foreground">Demandez à votre administrateur de changer de formule.</p>
+          <p className="text-sm text-muted-foreground">{t('gate.askAdmin')}</p>
         )}
       </div>
     </Page>

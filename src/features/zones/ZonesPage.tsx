@@ -2,8 +2,9 @@ import { Role, ZoneAccessWithoutGroups } from '@suivi/shared'
 import type { Polygon as GeoPolygon } from 'geojson'
 import { ArchiveRestore, CircleSlash, MapPinned, MoreHorizontal, PenLine, Plus, ShieldCheck, Trash2, UserCheck, X } from 'lucide-react'
 import { useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Polygon, Tooltip } from 'react-leaflet'
-import { IMPACT_LABELS, RemoveDialog } from '@/components/app/remove-dialog'
+import { impactLabels, RemoveDialog } from '@/components/app/remove-dialog'
 import { SearchInput } from '@/components/app/search-input'
 import { EmptyState, QueryState } from '@/components/app/page'
 import { StatusPill } from '@/components/app/status'
@@ -34,22 +35,28 @@ import { PlaceSearch, type Place } from './PlaceSearch'
 import { useOpenFromQuery } from '@/lib/use-open-from-query'
 
 function Occupancy({ zone }: { zone: Zone }) {
+  const { t } = useTranslation('zones')
   if (zone.capacity === null) {
-    return <span className="text-xs text-muted-foreground tabular-nums">{zone.taken} agent(s) · illimitée</span>
+    return <span className="text-xs text-muted-foreground tabular-nums">{t('occupancy.unlimited', { count: zone.taken })}</span>
   }
   const percent = Math.round((zone.taken / zone.capacity) * 100)
   return (
     <div className="flex items-center gap-2">
-      <Progress value={percent} className="h-1.5 w-20" aria-label={`${zone.taken} places prises sur ${zone.capacity}`} />
+      <Progress
+        value={percent}
+        className="h-1.5 w-20"
+        aria-label={t('occupancy.seatsAria', { taken: zone.taken, capacity: zone.capacity })}
+      />
       <span className={cn('text-xs tabular-nums', zone.isFull ? 'font-medium text-status-alert' : 'text-muted-foreground')}>
         {zone.taken}/{zone.capacity}
-        {zone.isFull && ' · pleine'}
+        {zone.isFull && t('occupancy.full')}
       </span>
     </div>
   )
 }
 
 export function ZonesPage() {
+  const { t } = useTranslation('zones')
   const { user, settings } = useMe()
   const isAdmin = user.role === Role.Admin
   const [showClosed, setShowClosed] = useState(false)
@@ -97,7 +104,7 @@ export function ZonesPage() {
   }
 
   const saveShape = useApiMutation(() => api.patch(`/zones/${reshaping!.id}`, { area: reshapedArea }), {
-    success: 'Tracé enregistré',
+    success: t('reshape.saved'),
     invalidate: [['zones']],
     onSuccess: () => {
       setReshaping(null)
@@ -105,20 +112,20 @@ export function ZonesPage() {
     },
   })
   const reopen = useApiMutation((id: string) => api.patch(`/zones/${id}`, { isActive: true }), {
-    success: 'Zone rouverte',
+    success: t('reopened'),
     invalidate: [['zones']],
   })
 
   const reshapeBar = reshaping && (
     <div className="absolute top-3 left-1/2 z-[400] flex -translate-x-1/2 items-center gap-2 rounded-lg border bg-card p-2 shadow-lg">
       <span className="px-1 text-sm">
-        Déplacez les sommets de <strong>{reshaping.name}</strong>
+        {t('reshape.move')} <strong>{reshaping.name}</strong>
       </span>
       <Button size="sm" variant="outline" onClick={() => setReshaping(null)}>
-        Annuler
+        {t('cancel')}
       </Button>
       <Button size="sm" disabled={!reshapedArea || saveShape.isPending} onClick={() => saveShape.mutate(undefined)}>
-        Enregistrer le tracé
+        {t('reshape.saveShape')}
       </Button>
     </div>
   )
@@ -128,15 +135,15 @@ export function ZonesPage() {
       <div className="min-w-0 flex-1 px-1">
         <p className="truncate text-sm font-medium">{place.name}</p>
         <p className="text-xs text-muted-foreground">
-          {place.trimmed ? `Partie déjà couverte par ${place.overlaps.join(', ')} retirée. ` : ''}
-          Déplacez les points orange pour ajuster si besoin.
+          {place.trimmed ? t('place.trimmedBar', { names: place.overlaps.join(', ') }) : ''}
+          {t('place.adjustHint')}
         </p>
       </div>
       <Button size="sm" variant="outline" onClick={() => setPlace(null)}>
-        Annuler
+        {t('cancel')}
       </Button>
       <Button size="sm" onClick={createFromPlace}>
-        <Plus aria-hidden /> Créer cette zone
+        <Plus aria-hidden /> {t('place.create')}
       </Button>
     </div>
   )
@@ -151,9 +158,9 @@ export function ZonesPage() {
     <>
       <MapSplitLayout
         storageKey="zones"
-        title="Zones"
-        subtitle={`${activeZones.length} zone(s) ouverte(s)`}
-        collapsedSummary={`${activeZones.length} zone(s)`}
+        title={t('title')}
+        subtitle={t('subtitle', { count: activeZones.length })}
+        collapsedSummary={t('collapsed', { count: activeZones.length })}
         actions={
           isAdmin && (
             <Button
@@ -166,7 +173,7 @@ export function ZonesPage() {
               disabled={!!reshaping}
             >
               {drawing ? <X aria-hidden /> : <Plus aria-hidden />}
-              {drawing ? 'Annuler' : 'Dessiner une zone'}
+              {drawing ? t('cancel') : t('draw')}
             </Button>
           )
         }
@@ -174,33 +181,29 @@ export function ZonesPage() {
           <>
             {isAdmin && <PlaceSearch onPick={pickPlace} disabled={!!reshaping} />}
             <div className="border-b px-3 py-2">
-              <SearchInput value={nameFilter} onChange={setNameFilter} placeholder="Filtrer par nom" label="Filtrer les zones par nom" />
+              <SearchInput value={nameFilter} onChange={setNameFilter} placeholder={t('filterPlaceholder')} label={t('filterLabel')} />
             </div>
             {isAdmin && (
               <label className="flex items-center gap-2 border-b px-3 py-2 text-sm text-muted-foreground">
                 <Switch size="sm" checked={showClosed} onCheckedChange={setShowClosed} />
-                Afficher les zones fermées
+                {t('showClosed')}
               </label>
             )}
             {drawing && (
               <p role="status" className="border-b bg-primary/5 px-3 py-2 text-xs text-primary">
-                Cliquez sur la carte pour placer les points du polygone, puis cliquez sur le premier point pour le fermer.
+                {t('drawHint')}
               </p>
             )}
             <div className="min-h-0 flex-1 overflow-y-auto">
               <QueryState query={zonesQuery}>
                 {zones.length > 0 && listed.length === 0 ? (
-                  <p className="p-6 text-center text-sm text-muted-foreground">Aucune zone ne s’appelle ainsi.</p>
+                  <p className="p-6 text-center text-sm text-muted-foreground">{t('noMatch')}</p>
                 ) : zones.length === 0 ? (
                   <div className="p-3">
                     <EmptyState
                       icon={MapPinned}
-                      title="Aucune zone"
-                      description={
-                        isAdmin
-                          ? 'Cherchez une commune ou un quartier ci-dessus, ou dessinez la zone sur la carte.'
-                          : 'Aucune zone n’est attribuée à vos groupes.'
-                      }
+                      title={t('empty')}
+                      description={isAdmin ? t('emptyAdmin') : t('emptyLead')}
                     />
                   </div>
                 ) : (
@@ -224,29 +227,31 @@ export function ZonesPage() {
                         <div className="min-w-0 flex-1">
                           <p className="flex items-center gap-1.5 truncate text-sm font-medium">
                             {zone.name}
-                            {zone.sensitive && <StatusPill tone="paused" icon={ShieldCheck} label="Sensible" className="h-5" />}
-                            {restrictionOn && zone.restricted && (
-                              <StatusPill tone="info" icon={UserCheck} label="Réservée" className="h-5" />
+                            {zone.sensitive && (
+                              <StatusPill tone="paused" icon={ShieldCheck} label={t('pillSensitive')} className="h-5" />
                             )}
-                            {!zone.isActive && <StatusPill tone="ended" icon={CircleSlash} label="Fermée" className="h-5" />}
+                            {restrictionOn && zone.restricted && (
+                              <StatusPill tone="info" icon={UserCheck} label={t('pillReserved')} className="h-5" />
+                            )}
+                            {!zone.isActive && <StatusPill tone="ended" icon={CircleSlash} label={t('pillClosed')} className="h-5" />}
                           </p>
                           {zone.isActive ? (
                             <Occupancy zone={zone} />
                           ) : (
-                            <span className="text-xs text-muted-foreground">Historique conservé</span>
+                            <span className="text-xs text-muted-foreground">{t('historyKept')}</span>
                           )}
                         </div>
                         {isAdmin && (
                           <DropdownMenu>
                             <DropdownMenuTrigger
-                              render={<Button variant="ghost" size="icon-sm" aria-label={`Actions pour ${zone.name}`} />}
+                              render={<Button variant="ghost" size="icon-sm" aria-label={t('actionsFor', { name: zone.name })} />}
                             >
                               <MoreHorizontal aria-hidden />
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               {!zone.isActive && (
                                 <DropdownMenuItem disabled={reopen.isPending} onClick={() => reopen.mutate(zone.id)}>
-                                  <ArchiveRestore aria-hidden /> Rouvrir la zone
+                                  <ArchiveRestore aria-hidden /> {t('reopen')}
                                 </DropdownMenuItem>
                               )}
                               <DropdownMenuItem
@@ -257,7 +262,7 @@ export function ZonesPage() {
                                   setFormOpen(true)
                                 }}
                               >
-                                <PenLine aria-hidden /> Modifier
+                                <PenLine aria-hidden /> {t('edit')}
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={() => {
@@ -267,16 +272,16 @@ export function ZonesPage() {
                                   setReshapedArea(null)
                                 }}
                               >
-                                <MapPinned aria-hidden /> Modifier le tracé
+                                <MapPinned aria-hidden /> {t('editShape')}
                               </DropdownMenuItem>
                               {restrictionOn && zone.restricted && (
                                 <DropdownMenuItem onClick={() => setAccessZone(zone)}>
-                                  <UserCheck aria-hidden /> Agents autorisés
+                                  <UserCheck aria-hidden /> {t('allowedAgents')}
                                 </DropdownMenuItem>
                               )}
                               <DropdownMenuSeparator />
                               <DropdownMenuItem variant="destructive" onClick={() => setRemoving(zone)}>
-                                <Trash2 aria-hidden /> {zone.isActive ? 'Fermer ou supprimer…' : 'Supprimer définitivement…'}
+                                <Trash2 aria-hidden /> {zone.isActive ? t('removeActive') : t('removePermanent')}
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -296,8 +301,8 @@ export function ZonesPage() {
               legend={
                 <div className="flex flex-col gap-3">
                   <LegendSection
-                    title="Zones"
-                    items={[...ZONE_LEGEND, { swatch: <ZoneSwatch color="#94a3b8" dashed />, label: 'Zone fermée' }]}
+                    title={t('legendTitle')}
+                    items={[...ZONE_LEGEND, { swatch: <ZoneSwatch color="#94a3b8" dashed />, label: t('legendClosed') }]}
                   />
                 </div>
               }
@@ -339,11 +344,11 @@ export function ZonesPage() {
         onOpenChange={(o) => !o && setRemoving(null)}
         config={
           removing && {
-            noun: 'la zone',
+            noun: t('removeNoun'),
             url: `/zones/${removing.id}`,
-            deactivateLabel: 'Fermer la zone',
-            deactivateEffect: 'Les agents qui l’occupent ou l’ont demandée sont prévenus et choisissent une autre zone.',
-            impactLabels: IMPACT_LABELS.zone,
+            deactivateLabel: t('removeDeactivateLabel'),
+            deactivateEffect: t('removeDeactivateEffect'),
+            impactLabels: impactLabels(t).zone,
             invalidate: [['zones']],
           }
         }

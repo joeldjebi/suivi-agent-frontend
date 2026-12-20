@@ -3,18 +3,15 @@ import { useSearchParams } from 'react-router'
 const isoDay = (d: Date) => d.toISOString().slice(0, 10)
 const daysAgo = (n: number) => isoDay(new Date(Date.now() - n * 86400_000))
 
-/** Périodes prédéfinies : du `from` au `to` inclus. */
-export const PRESETS: Record<string, { label: string; range: () => { from: string; to: string } }> = {
+/** Périodes prédéfinies : du `from` au `to` inclus. Le libellé est traduit via `shared:period.preset.*`. */
+export const PRESETS: Record<string, { range: () => { from: string; to: string } }> = {
   '7d': {
-    label: '7 derniers jours',
     range: () => ({ from: daysAgo(6), to: daysAgo(0) }),
   },
   '30d': {
-    label: '30 derniers jours',
     range: () => ({ from: daysAgo(29), to: daysAgo(0) }),
   },
   month: {
-    label: 'Ce mois-ci',
     range: () => {
       const now = new Date()
       return {
@@ -24,7 +21,6 @@ export const PRESETS: Record<string, { label: string; range: () => { from: strin
     },
   },
   lastMonth: {
-    label: 'Mois dernier',
     range: () => {
       const now = new Date()
       return {
@@ -34,7 +30,6 @@ export const PRESETS: Record<string, { label: string; range: () => { from: strin
     },
   },
   custom: {
-    label: 'Personnalisée',
     range: () => ({ from: daysAgo(29), to: daysAgo(0) }),
   },
 }

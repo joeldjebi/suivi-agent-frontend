@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
+import type { TFunction } from 'i18next'
 import { AlertTriangle, Archive, Loader2, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
@@ -57,6 +59,7 @@ export function RemoveDialog({
 }
 
 function RemoveContent({ target, config, onDone }: { target: RemoveTarget; config: RemoveConfig; onDone: () => void }) {
+  const { t } = useTranslation('shared')
   const [step, setStep] = useState<'choose' | 'delete'>(target.isActive ? 'choose' : 'delete')
   const [typed, setTyped] = useState('')
   const impact = useQuery({
@@ -65,12 +68,12 @@ function RemoveContent({ target, config, onDone }: { target: RemoveTarget; confi
   })
 
   const deactivate = useApiMutation(() => api.patch(config.url, { isActive: false }), {
-    success: `Désactivation effectuée : « ${target.name} ». Elle est réversible.`,
+    success: t('remove.deactivateToast', { name: target.name }),
     invalidate: config.invalidate,
     onSuccess: onDone,
   })
   const remove = useApiMutation(() => api.delete(config.url, { params: { force: impact.data?.requiresForce || undefined } }), {
-    success: `Suppression définitive effectuée : « ${target.name} ».`,
+    success: t('remove.removeToast', { name: target.name }),
     invalidate: config.invalidate,
     onSuccess: () => {
       onDone()
@@ -86,10 +89,8 @@ function RemoveContent({ target, config, onDone }: { target: RemoveTarget; confi
     return (
       <>
         <DialogHeader>
-          <DialogTitle>
-            Retirer {config.noun} « {target.name} »
-          </DialogTitle>
-          <DialogDescription>Choisissez comment retirer cet élément.</DialogDescription>
+          <DialogTitle>{t('remove.chooseTitle', { noun: config.noun, name: target.name })}</DialogTitle>
+          <DialogDescription>{t('remove.chooseDesc')}</DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-2">
           <button
@@ -103,11 +104,13 @@ function RemoveContent({ target, config, onDone }: { target: RemoveTarget; confi
             </span>
             <span>
               <span className="flex items-center gap-2 font-medium">
-                {config.deactivateLabel ?? 'Désactiver'}
-                <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[11px] font-semibold text-primary">Recommandé</span>
+                {config.deactivateLabel ?? t('remove.deactivate')}
+                <span className="rounded-full bg-primary/15 px-1.5 py-0.5 text-[11px] font-semibold text-primary">
+                  {t('remove.recommended')}
+                </span>
               </span>
               <span className="mt-0.5 block text-sm text-muted-foreground">
-                {config.deactivateEffect} L'historique est conservé et l'opération est réversible.
+                {config.deactivateEffect} {t('remove.deactivateEffectSuffix')}
               </span>
             </span>
           </button>
@@ -120,16 +123,14 @@ function RemoveContent({ target, config, onDone }: { target: RemoveTarget; confi
               <Trash2 className="size-4" aria-hidden />
             </span>
             <span>
-              <span className="font-medium">Supprimer définitivement</span>
-              <span className="mt-0.5 block text-sm text-muted-foreground">
-                Supprime l'élément et, en cascade, les données qui lui sont liées. Irréversible.
-              </span>
+              <span className="font-medium">{t('remove.deleteForever')}</span>
+              <span className="mt-0.5 block text-sm text-muted-foreground">{t('remove.deleteDesc')}</span>
             </span>
           </button>
         </div>
         <div className="flex justify-end">
           <Button variant="outline" onClick={onDone}>
-            Annuler
+            {t('common:cancel')}
           </Button>
         </div>
       </>
@@ -139,27 +140,25 @@ function RemoveContent({ target, config, onDone }: { target: RemoveTarget; confi
   return (
     <>
       <DialogHeader>
-        <DialogTitle>
-          Supprimer définitivement {config.noun} « {target.name} » ?
-        </DialogTitle>
-        <DialogDescription>Cette action est irréversible.</DialogDescription>
+        <DialogTitle>{t('remove.deleteTitle', { noun: config.noun, name: target.name })}</DialogTitle>
+        <DialogDescription>{t('remove.irreversible')}</DialogDescription>
       </DialogHeader>
       {impact.isPending ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="size-4 animate-spin" aria-hidden /> Analyse des données liées…
+          <Loader2 className="size-4 animate-spin" aria-hidden /> {t('remove.analyzing')}
         </p>
       ) : linked.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Aucune donnée n'est liée à cet élément.</p>
+        <p className="text-sm text-muted-foreground">{t('remove.noLinked')}</p>
       ) : (
         <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3">
           <p className="flex items-center gap-2 text-sm font-medium text-destructive">
-            <AlertTriangle className="size-4" aria-hidden /> Suppression en cascade
+            <AlertTriangle className="size-4" aria-hidden /> {t('remove.cascade')}
           </p>
           <ul className="mt-2 flex flex-col gap-1 text-sm">
             {linked.map(([key, count]) => (
               <li key={key} className="flex gap-2">
                 <span className="w-12 shrink-0 text-right font-semibold tabular-nums">{count.toLocaleString('fr-FR')}</span>
-                <span>{config.impactLabels[key] ?? 'élément(s) lié(s)'}</span>
+                <span>{config.impactLabels[key] ?? t('remove.linkedFallback')}</span>
               </li>
             ))}
           </ul>
@@ -167,14 +166,14 @@ function RemoveContent({ target, config, onDone }: { target: RemoveTarget; confi
       )}
       {needsTyping && (
         <Field>
-          <FieldLabel htmlFor="confirm-name">Pour confirmer, saisissez « {target.name} »</FieldLabel>
+          <FieldLabel htmlFor="confirm-name">{t('remove.confirmLabel', { name: target.name })}</FieldLabel>
           <Input id="confirm-name" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} />
-          <FieldDescription>La désactivation reste possible si vous voulez conserver l'historique.</FieldDescription>
+          <FieldDescription>{t('remove.confirmHint')}</FieldDescription>
         </Field>
       )}
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         <Button variant="outline" onClick={target.isActive ? () => setStep('choose') : onDone}>
-          {target.isActive ? 'Retour' : 'Annuler'}
+          {target.isActive ? t('remove.back') : t('common:cancel')}
         </Button>
         <Button
           className="bg-destructive text-white hover:bg-destructive/90"
@@ -182,32 +181,34 @@ function RemoveContent({ target, config, onDone }: { target: RemoveTarget; confi
           onClick={() => remove.mutate(undefined)}
         >
           {remove.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <Trash2 aria-hidden />}
-          Supprimer définitivement
+          {t('remove.deleteForever')}
         </Button>
       </div>
     </>
   )
 }
 
-/** Libellés des conséquences, par entité (alignés sur les réponses /impact de l'API). */
-export const IMPACT_LABELS = {
-  zone: {
-    requests: 'demande(s) de zone supprimée(s) de l’historique',
-    days: 'journée(s) passée(s) n’auront plus de zone',
-    groups: 'groupe(s) perdront cette zone',
-  },
-  group: {
-    agents: 'agent(s) ne seront plus rattachés à aucun groupe',
-    missions: 'mission(s) du groupe supprimée(s), avec leurs formulaires',
-    zones: 'attribution(s) de zone retirée(s)',
-  },
-  user: {
-    days: 'journée(s) de travail supprimée(s)',
-    positions: 'position(s) GPS supprimée(s)',
-    submissions: 'formulaire(s) de mission supprimé(s)',
-    missions: 'mission(s) individuelle(s) supprimée(s)',
-    ledGroups: 'groupe(s) perdront leur chef d’équipe',
-  },
-  missionType: { missions: 'mission(s) de ce type supprimée(s), avec leurs formulaires' },
-  mission: { submissions: 'formulaire(s) reçu(s) supprimé(s)' },
+/** Libellés des conséquences, par entité (alignés sur les réponses /impact de l'API), traduits. */
+export function impactLabels(t: TFunction<string>) {
+  return {
+    zone: {
+      requests: t('shared:impact.zone.requests'),
+      days: t('shared:impact.zone.days'),
+      groups: t('shared:impact.zone.groups'),
+    },
+    group: {
+      agents: t('shared:impact.group.agents'),
+      missions: t('shared:impact.group.missions'),
+      zones: t('shared:impact.group.zones'),
+    },
+    user: {
+      days: t('shared:impact.user.days'),
+      positions: t('shared:impact.user.positions'),
+      submissions: t('shared:impact.user.submissions'),
+      missions: t('shared:impact.user.missions'),
+      ledGroups: t('shared:impact.user.ledGroups'),
+    },
+    missionType: { missions: t('shared:impact.missionType.missions') },
+    mission: { submissions: t('shared:impact.mission.submissions') },
+  }
 }

@@ -1,12 +1,14 @@
 import { ClipboardCheck, Radio, Target } from 'lucide-react'
-import { LogoMark } from '@/components/app/logo'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { LanguageSwitcher } from '@/components/app/language-switcher'
+import { LogoMark } from '@/components/app/logo'
 
 const FEATURES = [
-  { icon: Radio, title: 'Positions en temps réel', text: 'Chaque agent en journée apparaît sur la carte, même hors connexion.' },
-  { icon: ClipboardCheck, title: 'Zones et places maîtrisées', text: 'Capacité par zone, approbation automatique, manuelle ou mixte.' },
-  { icon: Target, title: 'Missions mesurables', text: 'Objectifs chiffrés et formulaires adaptés à votre activité.' },
-]
+  { icon: Radio, key: 'realtime' },
+  { icon: ClipboardCheck, key: 'zones' },
+  { icon: Target, key: 'missions' },
+] as const
 
 /** Écran d'authentification : panneau de marque à gauche (grand écran), formulaire à droite. */
 export function AuthLayout({
@@ -20,6 +22,7 @@ export function AuthLayout({
   children: ReactNode
   footer: ReactNode
 }) {
+  const { t } = useTranslation('auth')
   return (
     <div className="grid min-h-dvh bg-background lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <aside
@@ -47,27 +50,28 @@ export function AuthLayout({
           <span className="text-lg font-semibold">PerformX</span>
         </div>
         <div className="relative max-w-md">
-          <h2 className="text-3xl leading-tight font-semibold text-balance">Vos équipes terrain, en temps réel, sur une seule carte.</h2>
+          <h2 className="text-3xl leading-tight font-semibold text-balance">{t('side.headline')}</h2>
           <ul className="mt-8 flex flex-col gap-5">
             {FEATURES.map((f) => (
-              <li key={f.title} className="flex gap-3">
+              <li key={f.key} className="flex gap-3">
                 <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-white/15">
                   <f.icon className="size-4.5" />
                 </span>
                 <span>
-                  <span className="block font-medium">{f.title}</span>
-                  <span className="text-sm text-white/80">{f.text}</span>
+                  <span className="block font-medium">{t(`side.${f.key}.title`)}</span>
+                  <span className="text-sm text-white/80">{t(`side.${f.key}.text`)}</span>
                 </span>
               </li>
             ))}
           </ul>
         </div>
-        <p className="relative text-xs text-white/70">
-          Les données de chaque structure sont isolées. Le suivi se limite à la journée de travail.
-        </p>
+        <p className="relative text-xs text-white/70">{t('side.privacy')}</p>
       </aside>
 
-      <main className="flex items-center justify-center p-4 sm:p-8">
+      <main className="relative flex items-center justify-center p-4 sm:p-8">
+        <div className="absolute top-4 right-4">
+          <LanguageSwitcher />
+        </div>
         <div className="w-full max-w-sm">
           <div className="mb-6 flex flex-col gap-3">
             <span className="flex size-11 items-center justify-center rounded-xl bg-primary text-primary-foreground lg:hidden">

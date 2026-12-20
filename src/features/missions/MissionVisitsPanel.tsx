@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import L from 'leaflet'
 import { CheckCircle2, Store } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Marker, Polygon, Tooltip, useMap } from 'react-leaflet'
 import { QueryState } from '@/components/app/page'
 import { BaseMap } from '@/components/map/base-map'
@@ -14,7 +15,7 @@ import { useZones } from '@/lib/queries'
 import { cn } from '@/lib/utils'
 import { categoryIcon, outletIcon, visitedIcon } from '../outlets/outlet-icons'
 import { OutletSheet } from '../outlets/OutletSheet'
-import { OUTLET_STATUS } from '../outlets/outlets'
+import { OUTLET_STATUS, outletStatusLabel } from '../outlets/outlets'
 
 interface MissionOutlet {
   id: string
@@ -34,6 +35,7 @@ interface MissionOutlet {
  * carte (verts cochés une fois visités) et en liste.
  */
 export function MissionVisitsPanel({ missionId, zoneIds, free }: { missionId: string; zoneIds: string[]; free: boolean }) {
+  const { t } = useTranslation('missions')
   const [tab, setTab] = useState<'todo' | 'done'>('todo')
   const [selected, setSelected] = useState<string | null>(null)
   const [hovered, setHovered] = useState<string | null>(null)
@@ -49,15 +51,17 @@ export function MissionVisitsPanel({ missionId, zoneIds, free }: { missionId: st
   const shown = tab === 'done' ? done : todo
 
   return (
-    <section className="flex flex-col gap-3 rounded-lg border bg-card p-4" aria-label="Points de vente de la mission">
+    <section className="flex flex-col gap-3 rounded-lg border bg-card p-4" aria-label={t('visits.region')}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-base font-semibold">Points de vente</h2>
+        <h2 className="text-base font-semibold">{t('visits.title')}</h2>
         <Tabs value={tab} onValueChange={(v) => setTab(v as 'todo' | 'done')}>
           <TabsList>
             <TabsTrigger value="todo">
-              {free ? 'Pas encore visités' : 'À visiter'} ({todo.length})
+              {free ? t('visits.todoFree') : t('visits.todo')} ({todo.length})
             </TabsTrigger>
-            <TabsTrigger value="done">Visités ({done.length})</TabsTrigger>
+            <TabsTrigger value="done">
+              {t('visits.done')} ({done.length})
+            </TabsTrigger>
           </TabsList>
         </Tabs>
       </div>
@@ -79,7 +83,7 @@ export function MissionVisitsPanel({ missionId, zoneIds, free }: { missionId: st
           <ul className="flex max-h-96 flex-col divide-y overflow-y-auto rounded-md border">
             {shown.length === 0 ? (
               <li className="p-6 text-center text-sm text-muted-foreground">
-                {tab === 'done' ? 'Aucune visite pour le moment.' : 'Tous les points de vente ont été visités.'}
+                {tab === 'done' ? t('visits.emptyDone') : t('visits.emptyTodo')}
               </li>
             ) : (
               shown.map((o) => {
@@ -104,8 +108,10 @@ export function MissionVisitsPanel({ missionId, zoneIds, free }: { missionId: st
                         <span className="block truncate text-sm font-medium">{o.name}</span>
                         <span className="block truncate text-xs text-muted-foreground">
                           {o.visited
-                            ? `${o.visits} visite${o.visits > 1 ? 's' : ''} · ${formatDateTime(o.lastVisitAt)}${o.lastVisitBy ? ` · ${o.lastVisitBy}` : ''}`
-                            : [o.category, OUTLET_STATUS[o.status].label, o.lat == null ? 'À localiser' : null].filter(Boolean).join(' · ')}
+                            ? `${t('visits.visitCount', { count: o.visits })} · ${formatDateTime(o.lastVisitAt)}${o.lastVisitBy ? ` · ${o.lastVisitBy}` : ''}`
+                            : [o.category, outletStatusLabel(o.status, t), o.lat == null ? t('visits.toLocate') : null]
+                                .filter(Boolean)
+                                .join(' · ')}
                         </span>
                       </span>
                     </button>
@@ -117,8 +123,7 @@ export function MissionVisitsPanel({ missionId, zoneIds, free }: { missionId: st
         </div>
         {free && (
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Store className="size-3.5" aria-hidden /> Objectif libre : tous les points de vente des zones de la mission peuvent être
-            visités.
+            <Store className="size-3.5" aria-hidden /> {t('visits.freeNote')}
           </p>
         )}
       </QueryState>
@@ -128,6 +133,7 @@ export function MissionVisitsPanel({ missionId, zoneIds, free }: { missionId: st
 }
 
 function VisitMarkers({ outlets, focus, onSelect }: { outlets: MissionOutlet[]; focus: string | null; onSelect: (id: string) => void }) {
+  const { t } = useTranslation('missions')
   const map = useMap()
   const located = useMemo(() => outlets.filter((o) => o.lat != null && o.lng != null), [outlets])
   const [fitted, setFitted] = useState(false)
@@ -146,7 +152,7 @@ function VisitMarkers({ outlets, focus, onSelect }: { outlets: MissionOutlet[]; 
       eventHandlers={{ click: () => onSelect(o.id) }}
     >
       <Tooltip direction="top">
-        {o.name} · {o.visited ? `visité (${o.visits})` : 'à visiter'}
+        {o.name} · {o.visited ? t('visits.tooltipVisited', { count: o.visits }) : t('visits.tooltipToVisit')}
       </Tooltip>
     </Marker>
   ))

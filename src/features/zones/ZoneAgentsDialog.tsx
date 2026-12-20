@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -12,6 +13,7 @@ import type { User, Zone } from '@/lib/types'
 
 /** Agents autorisés sur une zone réservée (RG-15). */
 export function ZoneAgentsDialog({ zone, onOpenChange }: { zone: Zone | null; onOpenChange: (open: boolean) => void }) {
+  const { t } = useTranslation('zones')
   const current = useQuery({
     queryKey: ['zones', zone?.id, 'agents'],
     enabled: !!zone,
@@ -21,13 +23,13 @@ export function ZoneAgentsDialog({ zone, onOpenChange }: { zone: Zone | null; on
     <Dialog open={!!zone} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Agents autorisés — {zone?.name}</DialogTitle>
-          <DialogDescription>Seuls ces agents pourront choisir cette zone réservée.</DialogDescription>
+          <DialogTitle>{t('agents.title', { name: zone?.name })}</DialogTitle>
+          <DialogDescription>{t('agents.desc')}</DialogDescription>
         </DialogHeader>
         {zone && current.data ? (
           <AgentsForm zone={zone} initial={current.data} onDone={() => onOpenChange(false)} />
         ) : (
-          <p className="p-4 text-sm text-muted-foreground">Chargement…</p>
+          <p className="p-4 text-sm text-muted-foreground">{t('common:loading')}</p>
         )}
       </DialogContent>
     </Dialog>
@@ -35,11 +37,12 @@ export function ZoneAgentsDialog({ zone, onOpenChange }: { zone: Zone | null; on
 }
 
 function AgentsForm({ zone, initial, onDone }: { zone: Zone; initial: User[]; onDone: () => void }) {
+  const { t } = useTranslation('zones')
   const agents = useAgents()
   const [selected, setSelected] = useState<Set<string>>(() => new Set(initial.map((u) => u.id)))
 
   const save = useApiMutation(() => api.put(`/zones/${zone.id}/agents`, { ids: [...selected] }), {
-    success: 'Accès mis à jour',
+    success: t('agents.savedToast'),
     invalidate: [['zones']],
     onSuccess: onDone,
   })
@@ -56,7 +59,7 @@ function AgentsForm({ zone, initial, onDone }: { zone: Zone; initial: User[]; on
     <>
       <ScrollArea className="max-h-80 rounded-md border">
         {agents.isPending ? (
-          <p className="p-4 text-sm text-muted-foreground">Chargement…</p>
+          <p className="p-4 text-sm text-muted-foreground">{t('common:loading')}</p>
         ) : (
           <ul className="divide-y">
             {agents.data
@@ -73,13 +76,13 @@ function AgentsForm({ zone, initial, onDone }: { zone: Zone; initial: User[]; on
         )}
       </ScrollArea>
       <DialogFooter>
-        <span className="mr-auto text-sm text-muted-foreground">{selected.size} sélectionné(s)</span>
+        <span className="mr-auto text-sm text-muted-foreground">{t('agents.selected', { count: selected.size })}</span>
         <Button variant="outline" onClick={onDone}>
-          Annuler
+          {t('cancel')}
         </Button>
         <Button onClick={() => save.mutate(undefined)} disabled={save.isPending}>
           {save.isPending && <Loader2 className="animate-spin" aria-hidden />}
-          Enregistrer
+          {t('save')}
         </Button>
       </DialogFooter>
     </>

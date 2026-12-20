@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import axios from 'axios'
 import { ArrowRight, Download, Globe } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 
 /** Fichier d'installation Android publié avec le site. */
 const APK = '/downloads/performx.apk'
@@ -24,6 +25,7 @@ const webAppUrl = () => {
  * (celui réglé dans la console s'il s'agit d'un APK), iPhone par la version web installable.
  */
 export function DownloadSection() {
+  const { t } = useTranslation('landing')
   const query = useQuery({
     queryKey: ['public', 'app-version'],
     queryFn: async () => (await axios.get<AppVersion>('/api/app/version')).data,
@@ -38,47 +40,47 @@ export function DownloadSection() {
     <section id="telecharger" className="bg-[#f5f5f7] px-5 py-24 @3xl:py-32">
       <div className="mx-auto max-w-[980px]">
         <div className="text-center">
-          <p className="text-[17px] font-semibold text-[#0071e3]">L’app des équipes terrain</p>
-          <h2 className="mt-2 text-[40px] leading-[1.06] font-semibold tracking-[-0.025em] @3xl:text-[56px]">Téléchargez PerformX.</h2>
-          <p className="mx-auto mt-4 max-w-[560px] text-[19px] text-[#6e6e73]">
-            Pour vos agents et vos chefs d’équipe. Ils se connectent avec le numéro et le mot de passe donnés par leur responsable.
-          </p>
+          <p className="text-[17px] font-semibold text-[#0071e3]">{t('downloadSection.eyebrow')}</p>
+          <h2 className="mt-2 text-[40px] leading-[1.06] font-semibold tracking-[-0.025em] @3xl:text-[56px]">{t('downloadSection.title')}</h2>
+          <p className="mx-auto mt-4 max-w-[560px] text-[19px] text-[#6e6e73]">{t('downloadSection.intro')}</p>
         </div>
 
         <div className="mt-14 grid gap-5 @3xl:grid-cols-2">
           <Platform
             icon={<AndroidMark />}
-            title="Android"
-            subtitle={version ? `Version ${version}` : 'Téléphones Android'}
+            title={t('downloadSection.android')}
+            subtitle={version ? t('downloadSection.androidVersion', { version }) : t('downloadSection.androidSub')}
             href={android}
             download
-            action="Télécharger pour Android"
+            action={t('downloadSection.actionAndroid')}
             actionIcon={<Download className="size-4" aria-hidden />}
           >
-            <li>Touchez « Télécharger pour Android », puis ouvrez le fichier.</li>
-            <li>Si le téléphone le demande, autorisez l’installation depuis le navigateur.</li>
-            <li>Touchez « Installer », puis ouvrez PerformX.</li>
+            <li>{t('downloadSection.androidStep1')}</li>
+            <li>{t('downloadSection.androidStep2')}</li>
+            <li>{t('downloadSection.androidStep3')}</li>
           </Platform>
           <Platform
             icon={<AppleMark />}
-            title="iPhone"
-            subtitle="Version web, dans Safari"
+            title={t('downloadSection.iphone')}
+            subtitle={t('downloadSection.iphoneSub')}
             href={webAppUrl()}
-            action="Ouvrir l’app web"
+            action={t('downloadSection.actionWeb')}
             actionIcon={<Globe className="size-4" aria-hidden />}
           >
-            <li>Ouvrez le lien dans Safari et connectez-vous.</li>
+            <li>{t('downloadSection.iphoneStep1')}</li>
             <li>
-              Touchez <span className="font-medium text-[#1d1d1f]">Partager</span>, puis{' '}
-              <span className="font-medium text-[#1d1d1f]">« Sur l’écran d’accueil »</span>.
+              {t('downloadSection.iphoneStep2a')}
+              <span className="font-medium text-[#1d1d1f]">{t('downloadSection.share')}</span>
+              {t('downloadSection.iphoneStep2b')}
+              <span className="font-medium text-[#1d1d1f]">{t('downloadSection.addToHome')}</span>.
             </li>
-            <li>PerformX s’ouvre ensuite comme une app, depuis son icône.</li>
+            <li>{t('downloadSection.iphoneStep3')}</li>
           </Platform>
         </div>
 
         <p className="mt-8 text-center text-[14px] text-[#6e6e73]">
           <a href="/telecharger" className="inline-flex items-center gap-1 text-[#0066cc] hover:underline">
-            Toutes les options de téléchargement <ArrowRight className="size-3.5" aria-hidden />
+            {t('downloadSection.allOptions')} <ArrowRight className="size-3.5" aria-hidden />
           </a>
         </p>
       </div>

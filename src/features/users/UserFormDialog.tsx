@@ -1,8 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Role } from '@suivi/shared'
 import { Loader2 } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Controller, useForm, useWatch } from 'react-hook-form'
+import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -13,19 +14,20 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Switch } from '@/components/ui/switch'
 import { api } from '@/lib/api'
 import { useMe } from '@/lib/auth'
-import { roleLabel } from '@/lib/labels'
 import { useApiMutation, useGroups } from '@/lib/queries'
 import type { User } from '@/lib/types'
 import { DurationSelect } from '@/components/app/duration-select'
 
 const NO_GROUP = 'none'
 
-const schema = (creating: boolean) =>
+type T = (key: string, opts?: Record<string, unknown>) => string
+
+const schema = (creating: boolean, t: T) =>
   z
     .object({
-      firstName: z.string().trim().min(1, 'Prénom requis'),
-      lastName: z.string().trim().min(1, 'Nom requis'),
-      email: z.email('Adresse email invalide'),
+      firstName: z.string().trim().min(1, t('form.errFirstName')),
+      lastName: z.string().trim().min(1, t('form.errLastName')),
+      email: z.email(t('form.errEmail')),
       phone: z.string().trim(),
       role: z.enum([Role.Admin, Role.TeamLead, Role.Agent]),
       groupId: z.string(),
@@ -33,12 +35,12 @@ const schema = (creating: boolean) =>
       workdayMinutes: z.number().nullable(),
       ledGroupIds: z.array(z.string()),
       password: creating
-        ? z.string().min(8, 'Au moins 8 caractères')
-        : z.string().refine((v) => v === '' || v.length >= 8, 'Au moins 8 caractères, ou vide pour ne pas changer'),
+        ? z.string().min(8, t('form.errPasswordMin'))
+        : z.string().refine((v) => v === '' || v.length >= 8, t('form.errPasswordOptional')),
     })
     .refine((v) => v.role === Role.Admin || v.phone.length > 0, {
       path: ['phone'],
-      message: "Numéro obligatoire : c'est l'identifiant de connexion à l'app mobile",
+      message: t('form.errPhoneRequired'),
     })
 
 type Values = z.infer<ReturnType<typeof schema>>
@@ -55,10 +57,17 @@ export function UserFormDialog({
   /** Rôle proposé à la création (ex. depuis la page des chefs d'équipe) */
   defaultRole?: Role
 }) {
+  const { t } = useTranslation('users')
   const { settings } = useMe()
   const groups = useGroups()
   const creating = !user
-  const form = useForm<Values>({ resolver: zodResolver(schema(creating)) })
+  const roleLabel: Record<Role, string> = {
+    [Role.Admin]: t('common:roles.admin'),
+    [Role.TeamLead]: t('common:roles.team_lead'),
+    [Role.Agent]: t('common:roles.agent'),
+  }
+  const resolver = useMemo(() => zodResolver(schema(creating, t)), [creating, t])
+  const form = useForm<Values>({ resolver })
   const { errors } = form.formState
   const role = useWatch({ control: form.control, name: 'role' })
   // Agents et chefs d'équipe se connectent à l'app mobile avec leur numéro.
@@ -103,7 +112,7 @@ export function UserFormDialog({
       return creating ? api.post('/users', body) : api.patch(`/users/${user.id}`, body)
     },
     {
-      success: creating ? 'Utilisateur créé' : 'Utilisateur mis à jour',
+      success: creating ? t('form.createdToast') : t('form.updatedToast'),
       invalidate: [['users'], ['groups'], ['team-leads']],
       onSuccess: () => onOpenChange(false),
     },
@@ -125,28 +134,24 @@ export function UserFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{creating ? 'Nouvel utilisateur' : 'Modifier l’utilisateur'}</DialogTitle>
-          <DialogDescription>
-            {creating
-              ? 'Communiquez l’email et le mot de passe à la personne : elle se connectera avec ces identifiants.'
-              : 'Laissez le mot de passe vide pour le conserver.'}
-          </DialogDescription>
+          <DialogTitle>{creating ? t('form.titleCreate') : t('form.titleEdit')}</DialogTitle>
+          <DialogDescription>{creating ? t('form.descCreate') : t('form.descEdit')}</DialogDescription>
         </DialogHeader>
         <form id="user-form" onSubmit={form.handleSubmit((v) => save.mutate(v))} noValidate>
           <FieldGroup>
             <div className="grid gap-4 sm:grid-cols-2">
-              {input('firstName', 'Prénom', { autoFocus: true })}
-              {input('lastName', 'Nom')}
+              {input('firstName', t('form.firstName'), { autoFocus: true })}
+              {input('lastName', t('form.lastName'))}
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              {input('email', 'Email', { type: 'email', autoComplete: 'off' })}
+              {input('email', t('form.email'), { type: 'email', autoComplete: 'off' })}
               <Field data-invalid={!!errors.phone}>
-                <FieldLabel htmlFor="user-phone">{phoneRequired ? 'Téléphone' : 'Téléphone (facultatif)'}</FieldLabel>
+                <FieldLabel htmlFor="user-phone">{phoneRequired ? t('form.phone') : t('form.phoneOptional')}</FieldLabel>
                 <Input
                   id="user-phone"
                   type="tel"
                   autoComplete="off"
-                  placeholder="07 00 00 00 00"
+                  placeholder={t('form.phonePlaceholder')}
                   aria-invalid={!!errors.phone}
                   readOnly={phoneLocked}
                   aria-readonly={phoneLocked}
@@ -154,9 +159,9 @@ export function UserFormDialog({
                   {...form.register('phone')}
                 />
                 {phoneLocked ? (
-                  <FieldDescription>Non modifiable : ce compte s'est déjà connecté à l'app avec ce numéro.</FieldDescription>
+                  <FieldDescription>{t('form.phoneLocked')}</FieldDescription>
                 ) : (
-                  phoneRequired && !errors.phone && <FieldDescription>Identifiant de connexion à l'app mobile.</FieldDescription>
+                  phoneRequired && !errors.phone && <FieldDescription>{t('form.phoneHint')}</FieldDescription>
                 )}
                 <FieldError errors={[errors.phone]} />
               </Field>
@@ -167,9 +172,9 @@ export function UserFormDialog({
                 name="role"
                 render={({ field }) => (
                   <Field>
-                    <FieldLabel>Rôle</FieldLabel>
+                    <FieldLabel>{t('form.role')}</FieldLabel>
                     <Select value={field.value} onValueChange={(v) => v && field.onChange(v)}>
-                      <SelectTrigger className="w-full" aria-label="Rôle">
+                      <SelectTrigger className="w-full" aria-label={t('form.role')}>
                         <SelectValue>{(v: Role) => roleLabel[v]}</SelectValue>
                       </SelectTrigger>
                       <SelectContent>
@@ -191,15 +196,15 @@ export function UserFormDialog({
                   name="groupId"
                   render={({ field }) => (
                     <Field>
-                      <FieldLabel>Groupe</FieldLabel>
+                      <FieldLabel>{t('form.group')}</FieldLabel>
                       <Select value={field.value} onValueChange={(v) => v && field.onChange(v)}>
-                        <SelectTrigger className="w-full" aria-label="Groupe">
+                        <SelectTrigger className="w-full" aria-label={t('form.group')}>
                           <SelectValue>
-                            {(v: string) => (v === NO_GROUP ? 'Aucun groupe' : groups.data?.find((g) => g.id === v)?.name)}
+                            {(v: string) => (v === NO_GROUP ? t('form.noGroup') : groups.data?.find((g) => g.id === v)?.name)}
                           </SelectValue>
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value={NO_GROUP}>Aucun groupe</SelectItem>
+                          <SelectItem value={NO_GROUP}>{t('form.noGroup')}</SelectItem>
                           {groups.data?.map((g) => (
                             <SelectItem key={g.id} value={g.id}>
                               {g.name}
@@ -219,8 +224,8 @@ export function UserFormDialog({
                 render={({ field }) => (
                   <Field orientation="horizontal">
                     <FieldContent>
-                      <FieldLabel htmlFor="user-probation">Période d'essai</FieldLabel>
-                      <FieldDescription>En mode mixte, ses choix de zone peuvent nécessiter une approbation.</FieldDescription>
+                      <FieldLabel htmlFor="user-probation">{t('form.probation')}</FieldLabel>
+                      <FieldDescription>{t('form.probationHint')}</FieldDescription>
                     </FieldContent>
                     <Switch id="user-probation" checked={field.value} onCheckedChange={field.onChange} />
                   </Field>
@@ -233,14 +238,14 @@ export function UserFormDialog({
                 name="workdayMinutes"
                 render={({ field }) => (
                   <Field>
-                    <FieldLabel htmlFor="user-workday">Durée de travail par jour</FieldLabel>
+                    <FieldLabel htmlFor="user-workday">{t('form.workday')}</FieldLabel>
                     <DurationSelect
                       id="user-workday"
                       value={field.value}
                       onChange={field.onChange}
-                      inheritLabel={settings.useGroups ? 'Celle de son groupe ou de la structure' : 'Celle de la structure'}
+                      inheritLabel={settings.useGroups ? t('form.workdayInheritGroup') : t('form.workdayInheritOrg')}
                     />
-                    <FieldDescription>Pour un temps partiel ; sinon, laissez la durée par défaut.</FieldDescription>
+                    <FieldDescription>{t('form.workdayHint')}</FieldDescription>
                   </Field>
                 )}
               />
@@ -251,7 +256,7 @@ export function UserFormDialog({
                 name="ledGroupIds"
                 render={({ field }) => (
                   <Field>
-                    <FieldLabel>Groupes dirigés</FieldLabel>
+                    <FieldLabel>{t('form.ledGroups')}</FieldLabel>
                     {groups.data?.length ? (
                       <div className="grid max-h-48 gap-1 overflow-y-auto rounded-lg border p-1 sm:grid-cols-2">
                         {groups.data.map((g) => {
@@ -272,7 +277,7 @@ export function UserFormDialog({
                                 <span className="block truncate font-medium">{g.name}</span>
                                 {otherLeader && (
                                   <span className="block text-xs text-muted-foreground">
-                                    {checked ? 'Sera retiré à son chef actuel' : 'A déjà un chef'}
+                                    {checked ? t('form.ledGroupsRemoved') : t('form.ledGroupsHasLeader')}
                                   </span>
                                 )}
                               </span>
@@ -281,14 +286,14 @@ export function UserFormDialog({
                         })}
                       </div>
                     ) : (
-                      <p className="text-sm text-muted-foreground">Aucun groupe pour l'instant.</p>
+                      <p className="text-sm text-muted-foreground">{t('form.noGroups')}</p>
                     )}
-                    <FieldDescription>Le chef suit et valide les agents de ces groupes.</FieldDescription>
+                    <FieldDescription>{t('form.ledGroupsHint')}</FieldDescription>
                   </Field>
                 )}
               />
             )}
-            {input('password', creating ? 'Mot de passe initial' : 'Nouveau mot de passe', {
+            {input('password', creating ? t('form.passwordInitial') : t('form.passwordNew'), {
               type: 'password',
               autoComplete: 'new-password',
             })}
@@ -296,11 +301,11 @@ export function UserFormDialog({
         </form>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Annuler
+            {t('form.cancel')}
           </Button>
           <Button type="submit" form="user-form" disabled={save.isPending}>
             {save.isPending && <Loader2 className="animate-spin" aria-hidden />}
-            Enregistrer
+            {t('form.submit')}
           </Button>
         </DialogFooter>
       </DialogContent>

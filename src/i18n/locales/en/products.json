@@ -1,0 +1,224 @@
+{
+  "page": {
+    "title": "Products",
+    "desc": "Your products and your competitors’, recorded by agents during their visits: availability, stock, price, sales, losses.",
+    "insightsTitle": "Products dashboard",
+    "insightsDesc": "What your agents record in outlets: stockouts, sales, losses and prices against the competition."
+  },
+  "g": {
+    "import": "Import",
+    "newProduct": "New product",
+    "edit": "Edit",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate",
+    "delete": "Delete…",
+    "add": "Add",
+    "remove": "Remove",
+    "reject": "Reject",
+    "back": "Back",
+    "none": "None",
+    "showInactive": "Show deactivated products"
+  },
+  "side": {
+    "all": "All",
+    "own": "Our products",
+    "competitor": "Competitors"
+  },
+  "search": {
+    "placeholder": "Name, brand, category",
+    "label": "Search for a product"
+  },
+  "empty": {
+    "title": "No products",
+    "descAdmin": "Add your products and your competitors’, one by one or by importing an Excel list.",
+    "descAgent": "The administrator hasn’t created the catalog yet.",
+    "noneMatch": "No product matches."
+  },
+  "col": {
+    "product": "Product",
+    "category": "Category",
+    "unitPacks": "Unit and packagings",
+    "actions": "Actions",
+    "outlet": "Outlet",
+    "checkedOn": "Recorded on",
+    "losses": "Losses",
+    "ordered": "Ordered",
+    "avgPrice": "Average price",
+    "min": "Minimum",
+    "max": "Maximum",
+    "byZone": "By zone"
+  },
+  "badge": {
+    "competitor": "Competitor",
+    "inactive": "Deactivated"
+  },
+  "actionsFor": "Actions for {{name}}",
+  "toast": {
+    "updated": "Product updated",
+    "added": "Product added",
+    "removed": "Product deleted",
+    "acceptedNew": "Product added to the catalog",
+    "acceptedAttach": "Report linked to the product",
+    "rejected": "Report rejected"
+  },
+  "import": {
+    "title": "Import products",
+    "desc": "One row per product, with its base unit and up to three packagings (e.g. “Crate” and “12”). Enter “Yes” in the Competitor column for competitor products.",
+    "noun": {
+      "one": "product",
+      "many": "products",
+      "added": "added",
+      "addedMany": "added"
+    },
+    "hint": "Recognized columns: Name, Brand, Category, Format, Competitor, Unit, Packaging 1 to 3 and Units 1 to 3."
+  },
+  "dialog": {
+    "editTitle": "Edit product",
+    "newTitle": "New product",
+    "desc": "Recorded quantities are counted in base units; the agent can enter them in packagings.",
+    "defaultUnit": "Unit",
+    "defaultUnitPlural": "units"
+  },
+  "radioAria": "Product",
+  "sideChoice": {
+    "own": "Our product",
+    "ownHint": "Sold by your organization.",
+    "competitor": "Competitor",
+    "competitorHint": "To track the competition."
+  },
+  "field": {
+    "name": "Name",
+    "namePlaceholder": "E.g. Coca-Cola",
+    "format": "Format",
+    "formatPlaceholder": "33 cl",
+    "brand": "Brand",
+    "category": "Category",
+    "categoryPlaceholder": "Drinks",
+    "baseUnit": "Base unit",
+    "baseUnitHint": "What is counted per unit: bottle, sachet, piece, kg…",
+    "product": "Product",
+    "unit": "Unit",
+    "packaging": "Packaging"
+  },
+  "packs": {
+    "title": "Packagings",
+    "empty": "None: quantities are counted per unit only.",
+    "nameAria": "Packaging name {{n}}",
+    "namePlaceholder": "Crate",
+    "unitsAria": "Packaging units {{n}}"
+  },
+  "err": {
+    "name": "Give the product a name.",
+    "unit": "Enter the base unit (bottle, sachet, kg…).",
+    "pack": "Each packaging has a name and contains at least 2 units."
+  },
+  "remove": {
+    "title": "Delete “{{name}}”?",
+    "desc": "Only possible if the product has never been recorded. Otherwise, deactivate it: it disappears from forms and its history is kept.",
+    "confirm": "Delete"
+  },
+  "sugg": {
+    "sectionAria": "Reported products",
+    "photoAlt": "Photo of {{name}}",
+    "heading_one": "{{count}} competitor product reported by agents",
+    "heading_other": "{{count}} competitor products reported by agents",
+    "seenAt": "Seen at {{outlet}}",
+    "addToCatalog": "Add to catalog"
+  },
+  "accept": {
+    "title": "Add “{{name}}” to the catalog",
+    "desc": "It will be added as a competitor product: agents will be able to record it during their visits.",
+    "alreadyLabel": "Already in the catalog:",
+    "similarHint": "Link the report to the right product rather than creating a new one; choose “New product” only for a format missing from the catalog.",
+    "newCompetitor": "New competitor product",
+    "alreadyOption": "Already in the catalog: {{name}}",
+    "defaultUnit": "Bottle",
+    "unitsPerPack": "{{unit}}s per {{pack}}",
+    "attach": "Link"
+  },
+  "reject": {
+    "title": "Reject “{{name}}”?",
+    "desc": "The agent is notified with the reason.",
+    "reasonLabel": "Reason",
+    "reasonPlaceholder": "E.g. already in the catalog under another name"
+  },
+  "op": {
+    "title": "Recorded products",
+    "present": "Available",
+    "outOfStock": "Out of stock",
+    "competitor": "competitor",
+    "stock": "Stock {{qty}}",
+    "stockEvolutionAria": "Stock trend: {{points}}"
+  },
+  "filter": {
+    "zone": "Zone",
+    "allZones": "All zones",
+    "zoneFallback": "Zone",
+    "category": "Category",
+    "allCategories": "All"
+  },
+  "kpi": {
+    "stockoutRate": "Stockout rate (our products)",
+    "stockoutHint_one": "{{count}} stockout out of {{checked}} records",
+    "stockoutHint_other": "{{count}} stockouts out of {{checked}} records",
+    "noPresence": "No availability record",
+    "outletsChecked": "Outlets recorded",
+    "visitsCount_one": "{{display}} visit with a record",
+    "visitsCount_other": "{{display}} visits with a record",
+    "productsCount_one": "{{count}} product",
+    "productsCount_other": "{{count}} products",
+    "ownSold": "Sold (our products)",
+    "unitsSuffix": "units",
+    "competitorHint": "Competition: {{count}} units",
+    "ownLosses": "Losses (our products)"
+  },
+  "card": {
+    "stockouts": "Current stockouts",
+    "sales": "Sales",
+    "losses": "Losses",
+    "prices": "Prices against the competition"
+  },
+  "stockouts": {
+    "none": "No current stockouts in the period.",
+    "rateByProduct": "Stockout rate by product",
+    "rateAria": "Stockout of {{name}}: {{rate}} %",
+    "noPresence": "No availability record.",
+    "markerTooltip": "stockout: {{products}}"
+  },
+  "losses": {
+    "topOutlets": "Outlets with the highest losses",
+    "outletSummary_one": "{{display}} units · {{count}} product",
+    "outletSummary_other": "{{display}} units · {{count}} products",
+    "none": "No losses recorded in the period."
+  },
+  "prices": {
+    "us": "Us",
+    "competition": "Competition",
+    "samePrice": "Same average price",
+    "gapMore": "We are {{percent}} % more expensive",
+    "gapLess": "We are {{percent}} % cheaper",
+    "readings_one": "{{count}} record",
+    "readings_other": "{{count}} records",
+    "perUnit": "per {{unit}}",
+    "none": "No prices recorded in the period."
+  },
+  "legend": {
+    "own": "Our products",
+    "competitor": "Competitors"
+  },
+  "sideDot": {
+    "own": "Our product",
+    "competitor": "Competitor"
+  },
+  "sales": {
+    "none": "No sales recorded in the period.",
+    "chartAria": "Chart: quantities sold per product",
+    "soldOwn": "Sold (our product)",
+    "soldCompetitor": "Sold (competitor)"
+  },
+  "overdue": {
+    "banner_one": "{{count}} outlet overdue for a visit",
+    "banner_other": "{{count}} outlets overdue for a visit",
+    "bannerRest": ": their records are old. See the list and plan the rounds."
+  }
+}

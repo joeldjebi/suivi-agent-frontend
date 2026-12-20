@@ -1,0 +1,224 @@
+{
+  "page": {
+    "title": "Produits",
+    "desc": "Vos produits et ceux de la concurrence, relevés par les agents pendant leurs visites : présence, stock, prix, ventes, pertes.",
+    "insightsTitle": "Tableau de bord produits",
+    "insightsDesc": "Ce que vos agents relèvent dans les points de vente : ruptures, ventes, pertes et prix face à la concurrence."
+  },
+  "g": {
+    "import": "Importer",
+    "newProduct": "Nouveau produit",
+    "edit": "Modifier",
+    "deactivate": "Désactiver",
+    "reactivate": "Réactiver",
+    "delete": "Supprimer…",
+    "add": "Ajouter",
+    "remove": "Retirer",
+    "reject": "Refuser",
+    "back": "Retour",
+    "none": "Aucun",
+    "showInactive": "Afficher les produits désactivés"
+  },
+  "side": {
+    "all": "Tous",
+    "own": "Nos produits",
+    "competitor": "Concurrents"
+  },
+  "search": {
+    "placeholder": "Nom, marque, catégorie",
+    "label": "Rechercher un produit"
+  },
+  "empty": {
+    "title": "Aucun produit",
+    "descAdmin": "Ajoutez vos produits et ceux de vos concurrents, un par un ou en important une liste Excel.",
+    "descAgent": "L’administrateur n’a pas encore créé le catalogue.",
+    "noneMatch": "Aucun produit ne correspond."
+  },
+  "col": {
+    "product": "Produit",
+    "category": "Catégorie",
+    "unitPacks": "Unité et conditionnements",
+    "actions": "Actions",
+    "outlet": "Point de vente",
+    "checkedOn": "Relevé le",
+    "losses": "Pertes",
+    "ordered": "Commandé",
+    "avgPrice": "Prix moyen",
+    "min": "Minimum",
+    "max": "Maximum",
+    "byZone": "Par zone"
+  },
+  "badge": {
+    "competitor": "Concurrent",
+    "inactive": "Désactivé"
+  },
+  "actionsFor": "Actions pour {{name}}",
+  "toast": {
+    "updated": "Produit mis à jour",
+    "added": "Produit ajouté",
+    "removed": "Produit supprimé",
+    "acceptedNew": "Produit ajouté au catalogue",
+    "acceptedAttach": "Signalement rattaché au produit",
+    "rejected": "Signalement refusé"
+  },
+  "import": {
+    "title": "Importer des produits",
+    "desc": "Une ligne par produit, avec son unité de base et jusqu’à trois conditionnements (ex. « Casier » et « 12 »). Indiquez « Oui » dans la colonne Concurrent pour les produits de la concurrence.",
+    "noun": {
+      "one": "produit",
+      "many": "produits",
+      "added": "ajouté",
+      "addedMany": "ajoutés"
+    },
+    "hint": "Colonnes reconnues : Nom, Marque, Catégorie, Format, Concurrent, Unité, Conditionnement 1 à 3 et Unités 1 à 3."
+  },
+  "dialog": {
+    "editTitle": "Modifier le produit",
+    "newTitle": "Nouveau produit",
+    "desc": "Les quantités relevées sont comptées en unités de base ; l’agent peut les saisir en conditionnements.",
+    "defaultUnit": "Unité",
+    "defaultUnitPlural": "unités"
+  },
+  "radioAria": "Produit",
+  "sideChoice": {
+    "own": "Notre produit",
+    "ownHint": "Vendu par votre structure.",
+    "competitor": "Concurrent",
+    "competitorHint": "Pour suivre la concurrence."
+  },
+  "field": {
+    "name": "Nom",
+    "namePlaceholder": "Ex. : Coca-Cola",
+    "format": "Format",
+    "formatPlaceholder": "33 cl",
+    "brand": "Marque",
+    "category": "Catégorie",
+    "categoryPlaceholder": "Boissons",
+    "baseUnit": "Unité de base",
+    "baseUnitHint": "Ce que l’on compte à l’unité : bouteille, sachet, pièce, kg…",
+    "product": "Produit",
+    "unit": "Unité",
+    "packaging": "Conditionnement"
+  },
+  "packs": {
+    "title": "Conditionnements",
+    "empty": "Aucun : les quantités se comptent seulement à l’unité.",
+    "nameAria": "Nom du conditionnement {{n}}",
+    "namePlaceholder": "Casier",
+    "unitsAria": "Unités du conditionnement {{n}}"
+  },
+  "err": {
+    "name": "Donnez un nom au produit.",
+    "unit": "Indiquez l’unité de base (bouteille, sachet, kg…).",
+    "pack": "Chaque conditionnement a un nom et contient au moins 2 unités."
+  },
+  "remove": {
+    "title": "Supprimer « {{name}} » ?",
+    "desc": "Possible seulement si le produit n’a jamais été relevé. Sinon, désactivez-le : il disparaît des formulaires et son historique est conservé.",
+    "confirm": "Supprimer"
+  },
+  "sugg": {
+    "sectionAria": "Produits signalés",
+    "photoAlt": "Photo de {{name}}",
+    "heading_one": "{{count}} produit concurrent signalé par les agents",
+    "heading_other": "{{count}} produits concurrents signalés par les agents",
+    "seenAt": "Vu chez {{outlet}}",
+    "addToCatalog": "Ajouter au catalogue"
+  },
+  "accept": {
+    "title": "Ajouter « {{name}} » au catalogue",
+    "desc": "Il sera ajouté comme produit concurrent : les agents pourront le relever pendant leurs visites.",
+    "alreadyLabel": "Déjà au catalogue :",
+    "similarHint": "Rattachez le signalement au bon produit plutôt que d’en créer un nouveau ; ne choisissez « Nouveau produit » que pour un format absent du catalogue.",
+    "newCompetitor": "Nouveau produit concurrent",
+    "alreadyOption": "Déjà au catalogue : {{name}}",
+    "defaultUnit": "Bouteille",
+    "unitsPerPack": "{{unit}}s par {{pack}}",
+    "attach": "Rattacher"
+  },
+  "reject": {
+    "title": "Refuser « {{name}} » ?",
+    "desc": "L’agent est prévenu avec le motif.",
+    "reasonLabel": "Motif",
+    "reasonPlaceholder": "Ex. : déjà au catalogue sous un autre nom"
+  },
+  "op": {
+    "title": "Produits relevés",
+    "present": "Présent",
+    "outOfStock": "Rupture",
+    "competitor": "concurrent",
+    "stock": "Stock {{qty}}",
+    "stockEvolutionAria": "Évolution du stock : {{points}}"
+  },
+  "filter": {
+    "zone": "Zone",
+    "allZones": "Toutes les zones",
+    "zoneFallback": "Zone",
+    "category": "Catégorie",
+    "allCategories": "Toutes"
+  },
+  "kpi": {
+    "stockoutRate": "Taux de rupture (nos produits)",
+    "stockoutHint_one": "{{count}} rupture sur {{checked}} relevés",
+    "stockoutHint_other": "{{count}} ruptures sur {{checked}} relevés",
+    "noPresence": "Aucun relevé de présence",
+    "outletsChecked": "Points de vente relevés",
+    "visitsCount_one": "{{display}} visite avec relevé",
+    "visitsCount_other": "{{display}} visites avec relevé",
+    "productsCount_one": "{{count}} produit",
+    "productsCount_other": "{{count}} produits",
+    "ownSold": "Vendu (nos produits)",
+    "unitsSuffix": "unités",
+    "competitorHint": "Concurrence : {{count}} unités",
+    "ownLosses": "Pertes (nos produits)"
+  },
+  "card": {
+    "stockouts": "Ruptures en cours",
+    "sales": "Ventes",
+    "losses": "Pertes",
+    "prices": "Prix face à la concurrence"
+  },
+  "stockouts": {
+    "none": "Aucune rupture en cours sur la période.",
+    "rateByProduct": "Taux de rupture par produit",
+    "rateAria": "Rupture de {{name}} : {{rate}} %",
+    "noPresence": "Aucun relevé de présence.",
+    "markerTooltip": "rupture : {{products}}"
+  },
+  "losses": {
+    "topOutlets": "Points de vente aux pertes les plus fortes",
+    "outletSummary_one": "{{display}} unités · {{count}} produit",
+    "outletSummary_other": "{{display}} unités · {{count}} produits",
+    "none": "Aucune perte relevée sur la période."
+  },
+  "prices": {
+    "us": "Nous",
+    "competition": "Concurrence",
+    "samePrice": "Même prix moyen",
+    "gapMore": "Nous sommes {{percent}} % plus chers",
+    "gapLess": "Nous sommes {{percent}} % moins chers",
+    "readings_one": "{{count}} relevé",
+    "readings_other": "{{count}} relevés",
+    "perUnit": "par {{unit}}",
+    "none": "Aucun prix relevé sur la période."
+  },
+  "legend": {
+    "own": "Nos produits",
+    "competitor": "Concurrents"
+  },
+  "sideDot": {
+    "own": "Notre produit",
+    "competitor": "Concurrent"
+  },
+  "sales": {
+    "none": "Aucune vente relevée sur la période.",
+    "chartAria": "Graphique : quantités vendues par produit",
+    "soldOwn": "Vendu (notre produit)",
+    "soldCompetitor": "Vendu (concurrent)"
+  },
+  "overdue": {
+    "banner_one": "{{count}} point de vente en retard de visite",
+    "banner_other": "{{count}} points de vente en retard de visite",
+    "bannerRest": " : leurs relevés datent. Voir la liste et organiser les tournées."
+  }
+}

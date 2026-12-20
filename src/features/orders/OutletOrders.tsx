@@ -1,6 +1,7 @@
 import { Feature, Role } from '@suivi/shared'
 import { ShoppingCart } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { api } from '@/lib/api'
@@ -19,6 +20,7 @@ const DEFAULT = 'default'
  * décide de ses prix, et ses dernières commandes.
  */
 export function OutletOrders({ outlet }: { outlet: Outlet }) {
+  const { t } = useTranslation('orders')
   const enabled = useFeature(Feature.Orders)
   const { user } = useMe()
   const canEdit = user.role !== Role.Agent
@@ -26,7 +28,7 @@ export function OutletOrders({ outlet }: { outlet: Outlet }) {
   const orders = useOrders({ outletId: outlet.id, limit: 5 }, enabled)
   const [open, setOpen] = useState<string | null>(null)
   const save = useApiMutation((priceListId: string | null) => api.patch(`/outlets/${outlet.id}`, { priceListId }), {
-    success: 'Type de client enregistré',
+    success: t('toast.clientTypeSaved'),
     invalidate: [['outlets'], ['orders']],
   })
   if (!enabled) return null
@@ -34,26 +36,30 @@ export function OutletOrders({ outlet }: { outlet: Outlet }) {
   const items = orders.data?.items ?? []
 
   return (
-    <section className="flex flex-col gap-2" aria-label="Commandes">
+    <section className="flex flex-col gap-2" aria-label={t('oo.aria')}>
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-sm font-medium">Commandes</h3>
+        <h3 className="text-sm font-medium">{t('oo.title')}</h3>
         {orders.data && orders.data.total > items.length && (
-          <span className="text-xs text-muted-foreground">{orders.data.total} au total</span>
+          <span className="text-xs text-muted-foreground">{t('oo.totalCount', { count: orders.data.total })}</span>
         )}
       </div>
       <div className="flex items-center gap-2 text-sm">
-        <span className="text-xs text-muted-foreground">Type de client</span>
+        <span className="text-xs text-muted-foreground">{t('oo.clientType')}</span>
         {canEdit && lists.data?.length ? (
           <Select value={outlet.priceList?.id ?? DEFAULT} onValueChange={(v) => v && save.mutate(v === DEFAULT ? null : v)}>
-            <SelectTrigger size="sm" className="w-52" aria-label="Type de client">
+            <SelectTrigger size="sm" className="w-52" aria-label={t('oo.clientType')}>
               <SelectValue>
                 {(v: string) =>
-                  v === DEFAULT ? `Par défaut${fallback ? ` (${fallback.name})` : ''}` : (lists.data?.find((l) => l.id === v)?.name ?? '…')
+                  v === DEFAULT
+                    ? fallback
+                      ? t('oo.defaultNamed', { name: fallback.name })
+                      : t('oo.default')
+                    : (lists.data?.find((l) => l.id === v)?.name ?? t('oo.ellipsis'))
                 }
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={DEFAULT}>Par défaut{fallback ? ` (${fallback.name})` : ''}</SelectItem>
+              <SelectItem value={DEFAULT}>{fallback ? t('oo.defaultNamed', { name: fallback.name }) : t('oo.default')}</SelectItem>
               {lists.data.map((l) => (
                 <SelectItem key={l.id} value={l.id}>
                   {l.name}
@@ -62,17 +68,17 @@ export function OutletOrders({ outlet }: { outlet: Outlet }) {
             </SelectContent>
           </Select>
         ) : (
-          <span>{outlet.priceList?.name ?? (fallback ? `${fallback.name} (par défaut)` : 'Aucun')}</span>
+          <span>{outlet.priceList?.name ?? (fallback ? t('oo.namedDefault', { name: fallback.name }) : t('oo.none'))}</span>
         )}
         {user.role === Role.Admin && !lists.data?.length && (
           <Link to="/prices" className="text-xs text-primary hover:underline">
-            Créer les types de client
+            {t('oo.createTypes')}
           </Link>
         )}
       </div>
       {items.length === 0 ? (
         <p className="flex items-center gap-2 rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
-          <ShoppingCart className="size-4 shrink-0" aria-hidden /> Pas encore de commande.
+          <ShoppingCart className="size-4 shrink-0" aria-hidden /> {t('oo.noOrders')}
         </p>
       ) : (
         <ul className="flex flex-col divide-y rounded-lg border">

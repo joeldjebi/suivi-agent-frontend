@@ -1,6 +1,7 @@
 import { Feature, ProgressMethod, Role } from '@suivi/shared'
 import { Coins, Loader2, Undo2 } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { api } from '@/lib/api'
@@ -16,6 +17,7 @@ import { describePay, draftFrom, draftInvalid, payFromDraft, type PayDraft } fro
  * grille ; l'administrateur peut fixer des conditions propres, qui remplacent la grille ici.
  */
 export function MissionPayCard({ mission }: { mission: MissionDetail }) {
+  const { t } = useTranslation('missions')
   const { user } = useMe()
   const enabled = useFeature(Feature.Payroll)
   const [editing, setEditing] = useState(false)
@@ -24,31 +26,31 @@ export function MissionPayCard({ mission }: { mission: MissionDetail }) {
   const typePay = mission.type.pay ?? null
 
   const clear = useApiMutation(() => api.delete(`/missions/${mission.id}/pay`), {
-    success: typePay ? 'La mission suit de nouveau les conditions de son type' : 'La mission suit de nouveau la grille de chaque agent',
+    success: typePay ? t('pay.clearedToType') : t('pay.clearedToGrid'),
     invalidate: [['missions'], ['pay']],
   })
 
   if (!enabled) return null
   if (!admin)
     return mission.hasOwnPay || mission.type.hasPay ? (
-      <section className="flex flex-col gap-1 rounded-lg border bg-card p-4" aria-label="Rémunération">
+      <section className="flex flex-col gap-1 rounded-lg border bg-card p-4" aria-label={t('pay.title')}>
         <h2 className="flex items-center gap-2 text-sm font-semibold">
-          <Coins className="size-4 text-muted-foreground" aria-hidden /> Rémunération
+          <Coins className="size-4 text-muted-foreground" aria-hidden /> {t('pay.title')}
         </h2>
         <p className="text-sm text-muted-foreground">
-          {mission.hasOwnPay ? 'Rémunération propre à cette mission' : `Rémunération du type « ${mission.type.name} »`}, fixée par
-          l’administrateur.
+          {mission.hasOwnPay ? t('pay.forAgentOwn') : t('pay.forAgentType', { name: mission.type.name })}
+          {t('pay.forAgentSuffix')}
         </p>
       </section>
     ) : null
 
   // La mission, sinon son type, sinon la grille de chaque agent.
   const effective = mission.pay ?? typePay
-  const lines = effective ? describePay(effective, sum) : []
+  const lines = effective ? describePay(effective, t, sum) : []
   return (
-    <section className="flex flex-col gap-3 rounded-lg border bg-card p-4" aria-label="Rémunération">
+    <section className="flex flex-col gap-3 rounded-lg border bg-card p-4" aria-label={t('pay.title')}>
       <h2 className="flex items-center gap-2 text-sm font-semibold">
-        <Coins className="size-4 text-muted-foreground" aria-hidden /> Rémunération
+        <Coins className="size-4 text-muted-foreground" aria-hidden /> {t('pay.title')}
       </h2>
       {effective ? (
         <>
@@ -59,32 +61,27 @@ export function MissionPayCard({ mission }: { mission: MissionDetail }) {
               ))}
             </ul>
           ) : (
-            <p className="text-sm">Cette mission ne rapporte rien en plus (fixe et journées seulement).</p>
+            <p className="text-sm">{t('pay.nothingExtra')}</p>
           )}
           <p className="text-xs text-muted-foreground">
-            {mission.pay
-              ? 'Conditions propres à cette mission : elles remplacent celles du type et la grille des agents.'
-              : `Conditions du type « ${mission.type.name} » (menu Types de missions) : elles remplacent la grille des agents.`}
+            {mission.pay ? t('pay.ownNote') : t('pay.typeNote', { name: mission.type.name })}
           </p>
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" onClick={() => setEditing(true)}>
-              {mission.pay ? 'Modifier' : 'Conditions propres à cette mission'}
+              {mission.pay ? t('pay.edit') : t('pay.ownConditions')}
             </Button>
             {mission.pay && (
               <Button size="sm" variant="ghost" disabled={clear.isPending} onClick={() => clear.mutate(undefined)}>
-                <Undo2 aria-hidden /> {typePay ? 'Revenir aux conditions du type' : 'Revenir à la grille'}
+                <Undo2 aria-hidden /> {typePay ? t('pay.revertType') : t('pay.revertGrid')}
               </Button>
             )}
           </div>
         </>
       ) : (
         <>
-          <p className="text-sm text-muted-foreground">
-            Chaque agent est payé selon sa grille de rémunération. Vous pouvez aussi régler la paie de tout le type « {mission.type.name} »
-            dans Types de missions.
-          </p>
+          <p className="text-sm text-muted-foreground">{t('pay.gridNote', { name: mission.type.name })}</p>
           <Button size="sm" variant="outline" className="w-fit" onClick={() => setEditing(true)}>
-            Conditions propres à cette mission
+            {t('pay.ownConditions')}
           </Button>
         </>
       )}
@@ -98,9 +95,10 @@ export function MissionPayCard({ mission }: { mission: MissionDetail }) {
 }
 
 function PayForm({ mission, sum, onDone }: { mission: MissionDetail; sum: boolean; onDone: () => void }) {
+  const { t } = useTranslation('missions')
   // Point de départ : les conditions de la mission, sinon celles de son type.
   const [draft, setDraft] = useState<PayDraft>(() => draftFrom(mission.pay ?? mission.type.pay))
-  const invalid = draftInvalid(draft)
+  const invalid = draftInvalid(draft, t)
   const save = useApiMutation(
     () => {
       const pay = payFromDraft(draft)
@@ -110,26 +108,23 @@ function PayForm({ mission, sum, onDone }: { mission: MissionDetail; sum: boolea
         leadPerTeamForm: mission.assigneeGroupId ? pay.leadPerTeamForm : null,
       })
     },
-    { success: 'Rémunération de la mission enregistrée', invalidate: [['missions'], ['pay']], onSuccess: onDone },
+    { success: t('pay.savedToast'), invalidate: [['missions'], ['pay']], onSuccess: onDone },
   )
 
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Rémunération de la mission</DialogTitle>
-        <DialogDescription>
-          Ces conditions remplacent celles du type et la grille des agents pour les formulaires et l’objectif de « {mission.title} ». Le
-          fixe, les journées, les retenues et le plafond restent ceux de la grille. Laissez un champ vide pour ne rien verser.
-        </DialogDescription>
+        <DialogTitle>{t('pay.formTitle')}</DialogTitle>
+        <DialogDescription>{t('pay.formDesc', { title: mission.title })}</DialogDescription>
       </DialogHeader>
       <PayFields draft={draft} onChange={setDraft} commission={sum} lead={!!mission.assigneeGroupId} id="mp" />
       <DialogFooter>
         <Button variant="outline" onClick={onDone}>
-          Annuler
+          {t('cancel')}
         </Button>
         <Button disabled={!!invalid || save.isPending} onClick={() => save.mutate(undefined)}>
           {save.isPending && <Loader2 className="animate-spin" aria-hidden />}
-          Enregistrer
+          {t('save')}
         </Button>
       </DialogFooter>
     </>

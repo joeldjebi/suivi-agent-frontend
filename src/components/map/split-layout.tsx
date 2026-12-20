@@ -1,5 +1,6 @@
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { usePersistentState } from '@/lib/use-persistent-state'
@@ -30,6 +31,7 @@ export function MapSplitLayout({
   overlay?: ReactNode
   map: ReactNode
 }) {
+  const { t } = useTranslation('shared')
   const [collapsed, setCollapsed] = usePersistentState(`layout.${storageKey}.collapsed`, false)
   const panelId = `${storageKey}-panel`
 
@@ -53,7 +55,7 @@ export function MapSplitLayout({
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  aria-label="Replier le panneau"
+                  aria-label={t('map.collapse')}
                   aria-expanded={!collapsed}
                   aria-controls={panelId}
                   onClick={() => setCollapsed(true)}
@@ -62,13 +64,13 @@ export function MapSplitLayout({
             >
               <PanelLeftClose aria-hidden />
             </TooltipTrigger>
-            <TooltipContent>Carte en plein écran</TooltipContent>
+            <TooltipContent>{t('map.fullscreen')}</TooltipContent>
           </Tooltip>
         </div>
         {panel}
       </section>
 
-      <section aria-label="Carte" className="relative min-h-0 flex-1">
+      <section aria-label={t('map.mapAria')} className="relative min-h-0 flex-1">
         {map}
         {collapsed && (
           <div className="absolute top-3 left-14 z-[400] flex items-center gap-2">

@@ -1,5 +1,6 @@
 import { TenantApprovalStatus } from '@suivi/shared'
 import { Clock, LogOut, XCircle } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { useAuth, useMe } from '@/lib/auth'
 import { cn } from '@/lib/utils'
@@ -10,6 +11,7 @@ import { LogoMark } from './logo'
  * écran d'attente avec la possibilité de se déconnecter.
  */
 export function PendingScreen() {
+  const { t } = useTranslation('shared')
   const { subscription, tenant, user } = useMe()
   const { logout } = useAuth()
   const rejected = subscription.approvalStatus === TenantApprovalStatus.Rejected
@@ -30,19 +32,17 @@ export function PendingScreen() {
         >
           {rejected ? <XCircle className="size-6" aria-hidden /> : <Clock className="size-6" aria-hidden />}
         </span>
-        <h1 className="text-lg font-semibold">
-          {rejected ? 'Inscription non retenue' : 'Compte en attente de validation'}
-        </h1>
+        <h1 className="text-lg font-semibold">{rejected ? t('pending.rejectedTitle') : t('pending.pendingTitle')}</h1>
         <p className="text-sm text-muted-foreground">
           {rejected
-            ? `Votre inscription pour « ${tenant.name} » n’a pas été retenue.${
-                tenant.rejectionReason ? ` Motif : ${tenant.rejectionReason}` : ''
+            ? `${t('pending.rejectedBody', { tenant: tenant.name })}${
+                tenant.rejectionReason ? t('pending.rejectedReason', { reason: tenant.rejectionReason }) : ''
               }`
-            : `Votre inscription pour « ${tenant.name} » a bien été reçue. Notre équipe valide votre compte sous peu — vous pourrez accéder à l’application dès qu’il est activé.`}
+            : t('pending.pendingBody', { tenant: tenant.name })}
         </p>
-        <p className="text-xs text-muted-foreground">Connecté en tant que {user.email}</p>
+        <p className="text-xs text-muted-foreground">{t('pending.loggedAs', { email: user.email })}</p>
         <Button variant="outline" className="mt-1" onClick={() => void logout()}>
-          <LogOut aria-hidden /> Se déconnecter
+          <LogOut aria-hidden /> {t('logout')}
         </Button>
       </div>
     </div>

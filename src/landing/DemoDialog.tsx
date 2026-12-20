@@ -1,5 +1,6 @@
 import { CheckCircle2, Loader2 } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import axios from 'axios'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -11,6 +12,7 @@ import { errorMessage } from '@/lib/api'
 
 /** Demande de démo : un conseiller rappelle la structure. */
 export function DemoDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t } = useTranslation('landing')
   const empty = { name: '', organization: '', email: '', phone: '', agents: '', message: '', website: '' }
   const [v, setV] = useState(empty)
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle')
@@ -35,7 +37,7 @@ export function DemoDialog({ open, onClose }: { open: boolean; onClose: () => vo
     e.preventDefault()
     if (!valid) return
     if (TURNSTILE_ENABLED && !captcha) {
-      setError('Validez la vérification anti-robot avant d’envoyer.')
+      setError(t('demo.captcha'))
       return
     }
     setState('sending')
@@ -67,39 +69,37 @@ export function DemoDialog({ open, onClose }: { open: boolean; onClose: () => vo
         {state === 'sent' ? (
           <div className="flex flex-col items-center gap-3 py-6 text-center">
             <CheckCircle2 className="size-12 text-status-active" aria-hidden />
-            <DialogTitle>Merci, c’est noté !</DialogTitle>
-            <DialogDescription>Un conseiller vous appelle très vite pour organiser votre démonstration.</DialogDescription>
+            <DialogTitle>{t('demo.sentTitle')}</DialogTitle>
+            <DialogDescription>{t('demo.sentDesc')}</DialogDescription>
             <Button className="mt-2" onClick={close}>
-              Fermer
+              {t('demo.close')}
             </Button>
           </div>
         ) : (
           <form onSubmit={(e) => void submit(e)} noValidate>
             <DialogHeader>
-              <DialogTitle>Demander une démo</DialogTitle>
-              <DialogDescription>
-                30 minutes avec un conseiller, sur vos cas concrets. Nous vous rappelons sous 24 h ouvrées.
-              </DialogDescription>
+              <DialogTitle>{t('demo.title')}</DialogTitle>
+              <DialogDescription>{t('demo.desc')}</DialogDescription>
             </DialogHeader>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="demo-name">Nom</Label>
+                <Label htmlFor="demo-name">{t('demo.name')}</Label>
                 <Input id="demo-name" autoComplete="name" value={v.name} onChange={set('name')} />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="demo-org">Structure</Label>
+                <Label htmlFor="demo-org">{t('demo.org')}</Label>
                 <Input id="demo-org" autoComplete="organization" value={v.organization} onChange={set('organization')} />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="demo-email">Email</Label>
+                <Label htmlFor="demo-email">{t('demo.email')}</Label>
                 <Input id="demo-email" type="email" autoComplete="email" value={v.email} onChange={set('email')} />
               </div>
               <div className="flex flex-col gap-1.5">
-                <Label htmlFor="demo-phone">Téléphone</Label>
+                <Label htmlFor="demo-phone">{t('demo.phone')}</Label>
                 <Input id="demo-phone" type="tel" autoComplete="tel" placeholder="07 07 07 07 07" value={v.phone} onChange={set('phone')} />
               </div>
               <div className="flex flex-col gap-1.5 sm:col-span-2">
-                <Label htmlFor="demo-agents">Nombre d’agents terrain (environ)</Label>
+                <Label htmlFor="demo-agents">{t('demo.agents')}</Label>
                 <Input
                   id="demo-agents"
                   inputMode="numeric"
@@ -108,7 +108,7 @@ export function DemoDialog({ open, onClose }: { open: boolean; onClose: () => vo
                 />
               </div>
               <div className="flex flex-col gap-1.5 sm:col-span-2">
-                <Label htmlFor="demo-message">Votre besoin (facultatif)</Label>
+                <Label htmlFor="demo-message">{t('demo.message')}</Label>
                 <Textarea id="demo-message" rows={3} maxLength={1000} value={v.message} onChange={set('message')} />
               </div>
               {/* Champ piège pour les robots : invisible et ignoré par les lecteurs d'écran. */}
@@ -138,7 +138,7 @@ export function DemoDialog({ open, onClose }: { open: boolean; onClose: () => vo
               disabled={!valid || state === 'sending' || (TURNSTILE_ENABLED && !captcha)}
             >
               {state === 'sending' && <Loader2 className="animate-spin" aria-hidden />}
-              Envoyer ma demande
+              {t('demo.submit')}
             </Button>
           </form>
         )}

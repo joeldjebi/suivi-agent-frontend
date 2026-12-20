@@ -2,6 +2,7 @@ import { FieldType, type MissionField, OutletStatus } from '@suivi/shared'
 import type { AxiosError } from 'axios'
 import { Camera, Loader2, MapPin, TriangleAlert } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -12,7 +13,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { api } from '@/lib/api'
 import { formatPhone } from '@/lib/format'
 import { useApiMutation } from '@/lib/queries'
-import { OUTLET_STATUS, STATUSES, useOutletForm, type Outlet } from './outlets'
+import { outletStatusLabel, STATUSES, useOutletForm, type Outlet } from './outlets'
 
 interface Candidate {
   id: string
@@ -42,6 +43,7 @@ export function OutletFormDialog({
   position?: { lat: number; lng: number }
   onSaved?: (outlet: Outlet) => void
 }) {
+  const { t } = useTranslation('outlets')
   const id = useId()
   const form = useOutletForm()
   const fields = form.data?.fields ?? []
@@ -92,7 +94,7 @@ export function OutletFormDialog({
       ).data
     },
     {
-      success: outlet ? 'Point de vente mis à jour' : 'Point de vente ajouté',
+      success: outlet ? t('toast.updated') : t('toast.added'),
       invalidate: [['outlets']],
       onSuccess: (saved) => {
         onOpenChange(false)
@@ -102,9 +104,9 @@ export function OutletFormDialog({
   )
 
   const submit = (force = false) => {
-    if (!name.trim()) return setError('Donnez un nom au point de vente.')
+    if (!name.trim()) return setError(t('form.errName'))
     const missing = fields.find((f) => f.required && f.type !== FieldType.Photo && (data[f.key] === undefined || data[f.key] === ''))
-    if (missing) return setError(`Le champ « ${missing.label} » est obligatoire.`)
+    if (missing) return setError(t('form.errRequired', { label: missing.label }))
     setError(null)
     save.mutate(force, {
       onError: (e) => {
@@ -118,16 +120,16 @@ export function OutletFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{outlet ? 'Modifier le point de vente' : 'Nouveau point de vente'}</DialogTitle>
+          <DialogTitle>{outlet ? t('form.editTitle') : t('form.newTitle')}</DialogTitle>
           <DialogDescription>
             {position ? (
               <span className="inline-flex items-center gap-1">
                 <MapPin className="size-3.5" aria-hidden />
-                {outlet ? 'Nouvelle position choisie sur la carte' : 'Position choisie sur la carte'} ({position.lat.toFixed(5)},{' '}
+                {outlet ? t('form.newPosition') : t('form.position')} ({position.lat.toFixed(5)},{' '}
                 {position.lng.toFixed(5)})
               </span>
             ) : (
-              'Les agents ajoutent aussi les points de vente depuis l’app, sur place.'
+              t('form.appNote')
             )}
           </DialogDescription>
         </DialogHeader>
@@ -136,21 +138,22 @@ export function OutletFormDialog({
           <div role="alert" className="flex flex-col gap-2 rounded-lg border border-status-paused/30 bg-status-paused/5 p-3 text-sm">
             <p className="flex items-center gap-2 font-medium">
               <TriangleAlert className="size-4 text-status-paused" aria-hidden />
-              Un point de vente semblable existe déjà tout près
+              {t('form.dupTitle')}
             </p>
             <ul className="flex flex-col gap-1 text-muted-foreground">
               {duplicates.map((c) => (
                 <li key={c.id}>
-                  <span className="font-medium text-foreground">{c.name}</span> · {OUTLET_STATUS[c.status].label} · à {c.distance} m
+                  <span className="font-medium text-foreground">{c.name}</span> · {outletStatusLabel(c.status, t)} ·{' '}
+                  {t('g.atMeters', { distance: c.distance })}
                 </li>
               ))}
             </ul>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="outline" onClick={() => onOpenChange(false)}>
-                C’est le même : annuler
+                {t('form.dupSame')}
               </Button>
               <Button size="sm" disabled={save.isPending} onClick={() => submit(true)}>
-                C’est un autre commerce : ajouter
+                {t('form.dupOther')}
               </Button>
             </div>
           </div>
@@ -159,15 +162,21 @@ export function OutletFormDialog({
         <FieldGroup>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field className="sm:col-span-2">
-              <FieldLabel htmlFor={`${id}-name`}>Nom</FieldLabel>
-              <Input id={`${id}-name`} autoFocus placeholder="Ex. : Boutique Awa" value={name} onChange={(e) => setName(e.target.value)} />
+              <FieldLabel htmlFor={`${id}-name`}>{t('form.name')}</FieldLabel>
+              <Input
+                id={`${id}-name`}
+                autoFocus
+                placeholder={t('form.namePlaceholder')}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
             </Field>
             <Field>
-              <FieldLabel htmlFor={`${id}-category`}>Type de commerce</FieldLabel>
+              <FieldLabel htmlFor={`${id}-category`}>{t('form.category')}</FieldLabel>
               <Input
                 id={`${id}-category`}
                 list={`${id}-categories`}
-                placeholder="Boutique, Kiosque…"
+                placeholder={t('form.categoryPlaceholder')}
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
               />
@@ -179,15 +188,15 @@ export function OutletFormDialog({
             </Field>
             {!outlet && (
               <Field>
-                <FieldLabel>Statut</FieldLabel>
+                <FieldLabel>{t('field.status')}</FieldLabel>
                 <Select value={status} onValueChange={(v) => v && setStatus(v as OutletStatus)}>
-                  <SelectTrigger className="w-full" aria-label="Statut">
-                    <SelectValue>{(v: OutletStatus) => OUTLET_STATUS[v].label}</SelectValue>
+                  <SelectTrigger className="w-full" aria-label={t('field.status')}>
+                    <SelectValue>{(v: OutletStatus) => outletStatusLabel(v, t)}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {STATUSES.map((s) => (
                       <SelectItem key={s} value={s}>
-                        {OUTLET_STATUS[s].label}
+                        {outletStatusLabel(s, t)}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -195,11 +204,11 @@ export function OutletFormDialog({
               </Field>
             )}
             <Field>
-              <FieldLabel htmlFor={`${id}-manager`}>Gérant</FieldLabel>
+              <FieldLabel htmlFor={`${id}-manager`}>{t('field.manager')}</FieldLabel>
               <Input id={`${id}-manager`} value={managerName} onChange={(e) => setManagerName(e.target.value)} />
             </Field>
             <Field>
-              <FieldLabel htmlFor={`${id}-phone`}>Téléphone</FieldLabel>
+              <FieldLabel htmlFor={`${id}-phone`}>{t('field.phone')}</FieldLabel>
               <Input
                 id={`${id}-phone`}
                 type="tel"
@@ -210,17 +219,17 @@ export function OutletFormDialog({
               />
             </Field>
             <Field className="sm:col-span-2">
-              <FieldLabel htmlFor={`${id}-landmark`}>Repère</FieldLabel>
+              <FieldLabel htmlFor={`${id}-landmark`}>{t('field.landmark')}</FieldLabel>
               <Input
                 id={`${id}-landmark`}
-                placeholder="Ex. : en face de la pharmacie du marché"
+                placeholder={t('form.landmarkPlaceholder')}
                 value={landmark}
                 onChange={(e) => setLandmark(e.target.value)}
               />
             </Field>
             {!outlet && (
               <Field className="sm:col-span-2">
-                <FieldLabel htmlFor={`${id}-comment`}>Commentaire (facultatif)</FieldLabel>
+                <FieldLabel htmlFor={`${id}-comment`}>{t('form.comment')}</FieldLabel>
                 <Input id={`${id}-comment`} value={comment} onChange={(e) => setComment(e.target.value)} />
               </Field>
             )}
@@ -228,7 +237,7 @@ export function OutletFormDialog({
 
           {fields.length > 0 && (
             <div className="flex flex-col gap-4 border-t pt-4">
-              <p className="text-sm font-medium">Fiche</p>
+              <p className="text-sm font-medium">{t('form.sheet')}</p>
               {fields.map((f) => (
                 <CustomField
                   key={f.key}
@@ -248,11 +257,11 @@ export function OutletFormDialog({
         </FieldGroup>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Annuler
+            {t('common:cancel')}
           </Button>
           <Button onClick={() => submit(false)} disabled={save.isPending}>
             {save.isPending && <Loader2 className="animate-spin" aria-hidden />}
-            Enregistrer
+            {t('common:save')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -272,6 +281,7 @@ function CustomField({
   value: unknown
   onChange: (value: unknown) => void
 }) {
+  const { t } = useTranslation('outlets')
   const label = `${field.label}${field.required ? ' *' : ''}`
   switch (field.type) {
     case FieldType.Boolean:
@@ -305,7 +315,7 @@ function CustomField({
         <Field>
           <FieldLabel>{label}</FieldLabel>
           <FieldDescription className="flex items-center gap-1.5">
-            <Camera className="size-3.5" aria-hidden /> Photo prise sur place depuis l’app mobile.
+            <Camera className="size-3.5" aria-hidden /> {t('form.photoNote')}
           </FieldDescription>
         </Field>
       )

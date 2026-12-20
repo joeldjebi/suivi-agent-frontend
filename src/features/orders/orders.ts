@@ -1,5 +1,6 @@
-import { ORDER_STATUS_LABELS, OrderStatus, type OrderKind, type Packaging, type SaleFlag } from '@suivi/shared'
+import { OrderStatus, type OrderKind, type Packaging, type SaleFlag } from '@suivi/shared'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import type { TFunction } from 'i18next'
 import { Banknote, CircleSlash, ClipboardList, Truck, type LucideIcon } from 'lucide-react'
 import { api } from '@/lib/api'
 
@@ -74,21 +75,16 @@ export interface OrdersSummary {
 
 type Tone = 'active' | 'paused' | 'alert' | 'ended' | 'info'
 
-/** Pastille de chaque statut : ton et icône. */
-export const ORDER_STATUS: Record<OrderStatus, { label: string; tone: Tone; icon: LucideIcon }> = {
-  [OrderStatus.Taken]: { label: ORDER_STATUS_LABELS.taken, tone: 'info', icon: ClipboardList },
-  [OrderStatus.Delivered]: { label: ORDER_STATUS_LABELS.delivered, tone: 'paused', icon: Truck },
-  [OrderStatus.Paid]: { label: ORDER_STATUS_LABELS.paid, tone: 'active', icon: Banknote },
-  [OrderStatus.Cancelled]: { label: ORDER_STATUS_LABELS.cancelled, tone: 'ended', icon: CircleSlash },
+/** Pastille de chaque statut : ton et icône (le libellé vient de orderStatusLabel). */
+export const ORDER_STATUS: Record<OrderStatus, { tone: Tone; icon: LucideIcon }> = {
+  [OrderStatus.Taken]: { tone: 'info', icon: ClipboardList },
+  [OrderStatus.Delivered]: { tone: 'paused', icon: Truck },
+  [OrderStatus.Paid]: { tone: 'active', icon: Banknote },
+  [OrderStatus.Cancelled]: { tone: 'ended', icon: CircleSlash },
 }
 
-/** Libellé du bouton qui fait passer une commande à ce statut. */
-export const ORDER_ACTION: Record<OrderStatus, string> = {
-  taken: 'Prise',
-  delivered: 'Marquer livrée',
-  paid: 'Marquer payée',
-  cancelled: 'Annuler…',
-}
+/** Libellé traduit d'un statut de commande. */
+export const orderStatusLabel = (status: OrderStatus, t: TFunction<string>) => t(`orders:status.${status}`)
 
 export function usePriceLists(enabled = true) {
   return useQuery({

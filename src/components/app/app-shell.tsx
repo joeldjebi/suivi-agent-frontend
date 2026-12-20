@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Feature, Role, SubscriptionStatus, TenantApprovalStatus } from '@suivi/shared'
+import { LanguageSwitcher } from './language-switcher'
 import { LogoMark } from './logo'
 import {
   ClipboardCheck,
@@ -49,6 +50,7 @@ import { SosBanner } from './sos-banner'
 import { useOnboarding } from '@/lib/onboarding'
 import { useSupportAnswers } from '@/lib/support-queries'
 import { Suspense, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import {
@@ -104,27 +106,28 @@ const STAFF = [Role.Admin, Role.TeamLead]
  * Menu court : une entrée par rubrique, ses pages en onglets en haut de l'écran. Les adresses
  * des pages ne changent pas (liens du manuel, des notifications, favoris).
  */
+// Les « label » sont des clés de traduction (namespace « nav » : groups.* et items.*).
 const NAV: NavSection[] = [
   {
-    label: 'En direct',
+    label: 'live',
     icon: MapIcon,
     tabs: [
-      { to: '/map', label: 'Carte', icon: MapIcon, roles: STAFF },
-      { to: '/alerts', label: 'Alertes', icon: Siren, roles: STAFF },
-      { to: '/approvals', label: 'Demandes de zone', icon: ClipboardCheck, roles: STAFF },
+      { to: '/map', label: 'map', icon: MapIcon, roles: STAFF },
+      { to: '/alerts', label: 'alerts', icon: Siren, roles: STAFF },
+      { to: '/approvals', label: 'approvals', icon: ClipboardCheck, roles: STAFF },
     ],
   },
   {
-    label: 'Rapports',
+    label: 'reports',
     icon: ClipboardList,
     tabs: [
-      { to: '/report', label: 'Bilan du jour', icon: ClipboardList, roles: STAFF },
-      { to: '/history', label: 'Historique des journées', icon: History, roles: STAFF },
-      { to: '/stats', label: 'Statistiques', icon: BarChart3, roles: ADMIN, feature: Feature.Stats },
+      { to: '/report', label: 'report', icon: ClipboardList, roles: STAFF },
+      { to: '/history', label: 'history', icon: History, roles: STAFF },
+      { to: '/stats', label: 'stats', icon: BarChart3, roles: ADMIN, feature: Feature.Stats },
       // Les formulaires de la structure, en chiffres (missions et visites).
       {
         to: '/form-stats',
-        label: 'Réponses aux formulaires',
+        label: 'formStats',
         icon: ClipboardList,
         roles: STAFF,
         feature: [Feature.Missions, Feature.PointsOfSale],
@@ -132,77 +135,77 @@ const NAV: NavSection[] = [
     ],
   },
   {
-    label: 'Missions',
+    label: 'missions',
     icon: Target,
     tabs: [
-      { to: '/missions', label: 'Missions', icon: Target, roles: STAFF, feature: Feature.Missions },
+      { to: '/missions', label: 'missions', icon: Target, roles: STAFF, feature: Feature.Missions },
       // Socle commun : formulaires des missions et des visites de points de vente.
-      { to: '/mission-types', label: 'Formulaires', icon: Shapes, roles: ADMIN, feature: [Feature.Missions, Feature.PointsOfSale] },
+      { to: '/mission-types', label: 'forms', icon: Shapes, roles: ADMIN, feature: [Feature.Missions, Feature.PointsOfSale] },
     ],
   },
   {
-    label: 'Équipe',
+    label: 'team',
     icon: Users,
     tabs: [
-      { to: '/users', label: 'Agents et comptes', icon: Users, roles: STAFF },
-      { to: '/team-leads', label: 'Chefs d’équipe', icon: UserCog, roles: ADMIN, feature: Feature.TeamLeads },
-      { to: '/groups', label: 'Groupes', icon: UsersRound, roles: STAFF, groupsOnly: true, feature: Feature.Groups },
+      { to: '/users', label: 'users', icon: Users, roles: STAFF },
+      { to: '/team-leads', label: 'teamLeads', icon: UserCog, roles: ADMIN, feature: Feature.TeamLeads },
+      { to: '/groups', label: 'groups', icon: UsersRound, roles: STAFF, groupsOnly: true, feature: Feature.Groups },
     ],
   },
-  { label: 'Zones', icon: MapPinned, tabs: [{ to: '/zones', label: 'Zones', icon: MapPinned, roles: STAFF }] },
+  { label: 'zones', icon: MapPinned, tabs: [{ to: '/zones', label: 'zones', icon: MapPinned, roles: STAFF }] },
   {
-    label: 'Points de vente',
+    label: 'pos',
     icon: Store,
     tabs: [
-      { to: '/outlets', label: 'Points de vente', icon: Store, roles: STAFF, feature: Feature.PointsOfSale },
+      { to: '/outlets', label: 'outlets', icon: Store, roles: STAFF, feature: Feature.PointsOfSale },
       // Les formulaires des visites (les mêmes que ceux des missions), à portée de main ici aussi.
-      { to: '/visit-forms', label: 'Formulaires', icon: Shapes, roles: ADMIN, feature: Feature.PointsOfSale },
-      { to: '/orders', label: 'Commandes', icon: ShoppingCart, roles: STAFF, feature: Feature.Orders },
-      { to: '/products', label: 'Produits', icon: Package, roles: STAFF, feature: [Feature.ProductAudits, Feature.Orders] },
-      { to: '/prices', label: 'Prix', icon: Tags, roles: ADMIN, feature: Feature.Orders },
-      { to: '/product-insights', label: 'Tableau de bord', icon: ChartColumn, roles: STAFF, feature: Feature.ProductAudits },
-      { to: '/shelves', label: 'Rayons (IA photo)', icon: ScanEye, roles: STAFF, feature: Feature.PhotoAi },
+      { to: '/visit-forms', label: 'visitForms', icon: Shapes, roles: ADMIN, feature: Feature.PointsOfSale },
+      { to: '/orders', label: 'orders', icon: ShoppingCart, roles: STAFF, feature: Feature.Orders },
+      { to: '/products', label: 'products', icon: Package, roles: STAFF, feature: [Feature.ProductAudits, Feature.Orders] },
+      { to: '/prices', label: 'prices', icon: Tags, roles: ADMIN, feature: Feature.Orders },
+      { to: '/product-insights', label: 'productInsights', icon: ChartColumn, roles: STAFF, feature: Feature.ProductAudits },
+      { to: '/shelves', label: 'shelves', icon: ScanEye, roles: STAFF, feature: Feature.PhotoAi },
     ],
   },
   {
-    label: 'Camionnettes',
+    label: 'vans',
     icon: Truck,
     tabs: [
-      { to: '/stock', label: 'Stock', icon: Warehouse, roles: STAFF, feature: Feature.VanSales },
-      { to: '/cash', label: 'Caisse', icon: Banknote, roles: STAFF, feature: Feature.VanSales },
-      { to: '/stock/transfers', label: 'Dépannages', icon: Handshake, roles: STAFF, feature: Feature.VanSales },
-      { to: '/stock/movements', label: 'Mouvements', icon: ArrowLeftRight, roles: STAFF, feature: Feature.VanSales },
-      { to: '/stock/locations', label: 'Dépôts et camions', icon: Truck, roles: ADMIN, feature: Feature.VanSales },
+      { to: '/stock', label: 'stock', icon: Warehouse, roles: STAFF, feature: Feature.VanSales },
+      { to: '/cash', label: 'cash', icon: Banknote, roles: STAFF, feature: Feature.VanSales },
+      { to: '/stock/transfers', label: 'transfers', icon: Handshake, roles: STAFF, feature: Feature.VanSales },
+      { to: '/stock/movements', label: 'movements', icon: ArrowLeftRight, roles: STAFF, feature: Feature.VanSales },
+      { to: '/stock/locations', label: 'locations', icon: Truck, roles: ADMIN, feature: Feature.VanSales },
     ],
   },
   {
-    label: 'Messages',
+    label: 'messages',
     icon: BellRing,
-    tabs: [{ to: '/broadcasts', label: 'Notifications aux équipes', icon: BellRing, roles: ADMIN, feature: Feature.PushNotifications }],
+    tabs: [{ to: '/broadcasts', label: 'broadcasts', icon: BellRing, roles: ADMIN, feature: Feature.PushNotifications }],
   },
   {
-    label: 'Rémunération',
+    label: 'pay',
     icon: Wallet,
-    tabs: [{ to: '/pay', label: 'Rémunération', icon: Wallet, roles: STAFF, feature: Feature.Payroll }],
+    tabs: [{ to: '/pay', label: 'pay', icon: Wallet, roles: STAFF, feature: Feature.Payroll }],
   },
   {
-    label: 'Paramètres',
+    label: 'settings',
     icon: Settings,
     tabs: [
-      { to: '/settings', label: 'Général', icon: Settings, roles: ADMIN },
-      { to: '/branding', label: 'Application mobile', icon: Smartphone, roles: ADMIN, feature: Feature.Branding },
-      { to: '/subscription', label: 'Abonnement', icon: CreditCard, roles: ADMIN },
-      { to: '/billing', label: 'Facturation', icon: Receipt, roles: ADMIN },
-      { to: '/audit', label: 'Journal d’accès', icon: FileClock, roles: ADMIN, feature: Feature.Audit },
+      { to: '/settings', label: 'settingsGeneral', icon: Settings, roles: ADMIN },
+      { to: '/branding', label: 'branding', icon: Smartphone, roles: ADMIN, feature: Feature.Branding },
+      { to: '/subscription', label: 'subscription', icon: CreditCard, roles: ADMIN },
+      { to: '/billing', label: 'billing', icon: Receipt, roles: ADMIN },
+      { to: '/audit', label: 'audit', icon: FileClock, roles: ADMIN, feature: Feature.Audit },
     ],
   },
   {
-    label: 'Aide',
+    label: 'help',
     icon: LifeBuoy,
     tabs: [
-      { to: '/start', label: 'Bien démarrer', icon: Rocket, roles: ADMIN },
-      { to: '/help', label: 'Documentation', icon: BookOpen, roles: STAFF },
-      { to: '/support', label: 'Support', icon: LifeBuoy, roles: STAFF },
+      { to: '/start', label: 'getStarted', icon: Rocket, roles: ADMIN },
+      { to: '/help', label: 'docs', icon: BookOpen, roles: STAFF },
+      { to: '/support', label: 'support', icon: LifeBuoy, roles: STAFF },
     ],
   },
 ]
@@ -233,13 +236,14 @@ function useNavBadges() {
 }
 
 function Navigation({ onNavigate, collapsed = false, onToggle }: { onNavigate?: () => void; collapsed?: boolean; onToggle?: () => void }) {
+  const { t: tNav } = useTranslation('nav')
   const { user, tenant, subscription } = useMe()
   const sections = useVisibleNav()
   const badges = useNavBadges()
   const { pathname } = useLocation()
   return (
     <nav
-      aria-label="Navigation principale"
+      aria-label={tNav('chrome.mainNav')}
       className={cn('flex h-full flex-col gap-1 overflow-y-auto p-3', collapsed && 'items-center px-2')}
     >
       <div className={cn('mb-3 flex items-center gap-2 px-2 pt-1', collapsed && 'px-0')}>
@@ -270,7 +274,7 @@ function Navigation({ onNavigate, collapsed = false, onToggle }: { onNavigate?: 
             to={section.tabs[0].to}
             onClick={onNavigate}
             aria-current={active ? 'page' : undefined}
-            aria-label={collapsed ? `${section.label}${total ? `, ${total} à traiter` : ''}` : undefined}
+            aria-label={collapsed ? `${tNav(`groups.${section.label}`)}${total ? `, ${total} ${tNav('chrome.toTreat')}` : ''}` : undefined}
             className={cn(
               'relative flex h-10 w-full items-center gap-3 rounded-md px-2.5 text-sm font-medium text-foreground/80 transition-colors hover:bg-muted hover:text-foreground',
               collapsed && 'justify-center px-0',
@@ -278,8 +282,8 @@ function Navigation({ onNavigate, collapsed = false, onToggle }: { onNavigate?: 
             )}
           >
             <section.icon className="size-[18px] shrink-0" aria-hidden />
-            {!collapsed && <span className="flex-1 truncate">{section.label}</span>}
-            {!collapsed && locked && <Lock className="size-3.5 text-muted-foreground" aria-label="Non inclus dans votre formule" />}
+            {!collapsed && <span className="flex-1 truncate">{tNav(`groups.${section.label}`)}</span>}
+            {!collapsed && locked && <Lock className="size-3.5 text-muted-foreground" aria-label={tNav('chrome.locked')} />}
             {badge &&
               (collapsed ? (
                 <span className={cn('absolute top-1 right-1 size-2 rounded-full', badge.color)} aria-hidden />
@@ -294,7 +298,7 @@ function Navigation({ onNavigate, collapsed = false, onToggle }: { onNavigate?: 
           return (
             <Tooltip key={section.label}>
               <TooltipTrigger render={<div />}>{link}</TooltipTrigger>
-              <TooltipContent side="right">{section.label}</TooltipContent>
+              <TooltipContent side="right">{tNav(`groups.${section.label}`)}</TooltipContent>
             </Tooltip>
           )
         // Rubrique ouverte : ses pages juste en dessous, pour voir d'un coup d'œil les options.
@@ -317,9 +321,9 @@ function Navigation({ onNavigate, collapsed = false, onToggle }: { onNavigate?: 
                           on && 'font-semibold text-primary hover:text-primary',
                         )}
                       >
-                        <span className="flex-1 truncate">{t.label}</span>
+                        <span className="flex-1 truncate">{tNav(`items.${t.label}`)}</span>
                         {t.feature && !includes(subscription.features, t.feature) && (
-                          <Lock className="size-3 text-muted-foreground" aria-label="Non inclus dans votre formule" />
+                          <Lock className="size-3 text-muted-foreground" aria-label={tNav('chrome.locked')} />
                         )}
                         {count > 0 && <span className="text-[11px] font-semibold tabular-nums">{count}</span>}
                       </Link>
@@ -336,11 +340,11 @@ function Navigation({ onNavigate, collapsed = false, onToggle }: { onNavigate?: 
           variant="ghost"
           size="sm"
           className={cn('mt-auto text-muted-foreground', collapsed ? 'w-9 px-0' : 'justify-start')}
-          aria-label={collapsed ? 'Déplier le menu' : 'Replier le menu'}
+          aria-label={collapsed ? tNav('chrome.expand') : tNav('chrome.collapse')}
           onClick={onToggle}
         >
           {collapsed ? <PanelLeftOpen aria-hidden /> : <PanelLeftClose aria-hidden />}
-          {!collapsed && 'Replier le menu'}
+          {!collapsed && tNav('chrome.collapse')}
         </Button>
       )}
     </nav>
@@ -349,6 +353,7 @@ function Navigation({ onNavigate, collapsed = false, onToggle }: { onNavigate?: 
 
 /** Onglets de la rubrique ouverte (plusieurs pages) : en haut de l'écran, au-dessus de la page. */
 function SectionTabs() {
+  const { t: tNav } = useTranslation('nav')
   const { subscription } = useMe()
   const sections = useVisibleNav()
   const badges = useNavBadges()
@@ -356,11 +361,14 @@ function SectionTabs() {
   const section = sections.find((s) => s.tabs.some((t) => inTab(pathname, t.to)))
   if (!section || section.tabs.length < 2) return null
   return (
-    <nav aria-label={`Pages de la rubrique ${section.label}`} className="shrink-0 border-b bg-card px-3 py-2 sm:px-4">
+    <nav
+      aria-label={tNav('chrome.sectionPages', { section: tNav(`groups.${section.label}`) })}
+      className="shrink-0 border-b bg-card px-3 py-2 sm:px-4"
+    >
       <div className="flex items-center gap-3 overflow-x-auto">
         <span className="hidden shrink-0 items-center gap-1.5 text-xs font-semibold tracking-wide text-muted-foreground uppercase md:flex">
           <section.icon className="size-3.5" aria-hidden />
-          {section.label}
+          {tNav(`groups.${section.label}`)}
         </span>
         <div className="flex shrink-0 gap-1 rounded-lg bg-muted p-1">
           {section.tabs.map((t) => {
@@ -377,9 +385,9 @@ function SectionTabs() {
                 )}
               >
                 <t.icon className={cn('size-4', active ? 'text-primary' : '')} aria-hidden />
-                {t.label}
+                {tNav(`items.${t.label}`)}
                 {t.feature && !includes(subscription.features, t.feature) && (
-                  <Lock className="size-3 text-muted-foreground" aria-label="Non inclus dans votre formule" />
+                  <Lock className="size-3 text-muted-foreground" aria-label={tNav('chrome.locked')} />
                 )}
                 {badge && badge.count > 0 && (
                   <span className={cn('rounded-full px-1.5 text-[11px] leading-5 font-semibold text-white tabular-nums', badge.color)}>
@@ -470,11 +478,12 @@ function ConnectionIndicator() {
 }
 
 function UserMenu() {
+  const { t: tNav } = useTranslation('nav')
   const { user } = useMe()
   const { logout } = useAuth()
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" className="h-9 gap-2 px-1.5" aria-label="Menu du compte" />}>
+      <DropdownMenuTrigger render={<Button variant="ghost" className="h-9 gap-2 px-1.5" aria-label={tNav('chrome.accountMenu')} />}>
         <span className="flex size-7 items-center justify-center rounded-full bg-secondary text-xs font-semibold">{initials(user)}</span>
         <span className="hidden text-left text-sm md:block">{fullName(user)}</span>
       </DropdownMenuTrigger>
@@ -489,7 +498,7 @@ function UserMenu() {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => void logout()}>
-          <LogOut aria-hidden /> Se déconnecter
+          <LogOut aria-hidden /> {tNav('chrome.logout')}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -531,13 +540,15 @@ function SetupRedirect() {
 }
 
 export function AppShell() {
+  const { t: tNav } = useTranslation('nav')
   const { subscription } = useMe()
-  // Structure pas encore validée (ou refusée) par l'éditeur : écran d'attente, rien d'autre.
-  if (subscription.approvalStatus !== TenantApprovalStatus.Approved) return <PendingScreen />
-  const suspended = subscription.status === SubscriptionStatus.Suspended
   const [mobileOpen, setMobileOpen] = useState(false)
   const [collapsed, setCollapsed] = usePersistentState('layout.sidebar.collapsed', false)
   const location = useLocation()
+  // Structure pas encore validée (ou refusée) par l'éditeur : écran d'attente, rien d'autre.
+  // (Tous les hooks sont appelés avant ce retour, pour respecter les règles des hooks.)
+  if (subscription.approvalStatus !== TenantApprovalStatus.Approved) return <PendingScreen />
+  const suspended = subscription.status === SubscriptionStatus.Suspended
   return (
     <SocketProvider>
       <SetupRedirect />
@@ -547,19 +558,20 @@ export function AppShell() {
         </aside>
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetContent side="left" className="w-64 p-0">
-            <SheetTitle className="sr-only">Navigation</SheetTitle>
+            <SheetTitle className="sr-only">{tNav('chrome.mainNav')}</SheetTitle>
             <Navigation onNavigate={() => setMobileOpen(false)} />
           </SheetContent>
         </Sheet>
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="flex h-14 shrink-0 items-center gap-2 border-b bg-card px-3 sm:px-4">
-            <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Ouvrir le menu" onClick={() => setMobileOpen(true)}>
+            <Button variant="ghost" size="icon" className="lg:hidden" aria-label={tNav('chrome.openMenu')} onClick={() => setMobileOpen(true)}>
               <Menu aria-hidden />
             </Button>
             <div className="flex min-w-0 flex-1 items-center">
               <PendingAlert />
             </div>
             <ConnectionIndicator />
+            <LanguageSwitcher />
             <NotificationsButton />
             <UserMenu />
           </header>

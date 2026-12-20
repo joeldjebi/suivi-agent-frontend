@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
+import i18n from 'i18next'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { api, refreshSession, session } from './api'
 import type { Me, Tokens } from './types'
@@ -30,6 +31,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const reload = useCallback(async () => {
     const { data } = await api.get<Me>('/auth/me')
     setMe(data)
+    // La langue enregistrée sur le compte l'emporte (cohérente sur tous les appareils).
+    if (data.user.locale && data.user.locale !== i18n.language) {
+      void i18n.changeLanguage(data.user.locale)
+    }
   }, [])
 
   const reset = useCallback(() => {

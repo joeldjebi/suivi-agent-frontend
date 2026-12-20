@@ -2,6 +2,7 @@ import { MissionStatus } from '@suivi/shared'
 import { keepPreviousData, useQueries, useQuery } from '@tanstack/react-query'
 import { CalendarClock, CircleSlash, Coins, Globe, MapPinned, Plus, Target, User as UserIcon, UsersRound, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { EmptyState, Page, PageHeader, QueryState } from '@/components/app/page'
 import { Pagination } from '@/components/app/pagination'
@@ -14,7 +15,6 @@ import { Button } from '@/components/ui/button'
 import { Progress } from '@/components/ui/progress'
 import { api } from '@/lib/api'
 import { formatDate, formatNumber, fullName } from '@/lib/format'
-import { missionStatusLabel, progressMethodLabel } from '@/lib/labels'
 import { useAgents, useGroups, useMissionTypes, useZones } from '@/lib/queries'
 import type { Mission, Page as PageOf } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -22,7 +22,6 @@ import { MissionFormDialog } from './MissionFormDialog'
 import { useOpenFromQuery } from '@/lib/use-open-from-query'
 
 const ALL = 'all'
-const SORT: Record<string, string> = { recent: 'Plus récentes', due: 'Échéance la plus proche', title: 'Titre (A → Z)' }
 
 const STATUS_BAR: Record<MissionStatus, string> = {
   [MissionStatus.Todo]: 'bg-status-ended',
@@ -32,6 +31,8 @@ const STATUS_BAR: Record<MissionStatus, string> = {
 }
 
 export function MissionsPage() {
+  const { t } = useTranslation('missions')
+  const SORT: Record<string, string> = { recent: t('page.sortRecent'), due: t('page.sortDue'), title: t('page.sortTitle') }
   const agents = useAgents()
   const groups = useGroups()
   const types = useMissionTypes(true)
@@ -106,21 +107,21 @@ export function MissionsPage() {
     m.assigneeAgentId
       ? { icon: UserIcon, label: fullName(agents.data?.find((a) => a.id === m.assigneeAgentId)) }
       : m.assigneeGroupId
-        ? { icon: UsersRound, label: groups.data?.find((g) => g.id === m.assigneeGroupId)?.name ?? 'Groupe' }
-        : { icon: Globe, label: 'Ouverte à tous' }
+        ? { icon: UsersRound, label: groups.data?.find((g) => g.id === m.assigneeGroupId)?.name ?? t('page.groupFallback') }
+        : { icon: Globe, label: t('page.openToAll') }
 
   return (
     <Page>
       <PageHeader
-        title="Missions"
-        description="Objectifs assignés aux agents et aux groupes, et leur avancement."
+        title={t('page.title')}
+        description={t('page.description')}
         actions={
           <Button onClick={() => setFormOpen(true)}>
-            <Plus aria-hidden /> Nouvelle mission
+            <Plus aria-hidden /> {t('page.newMission')}
           </Button>
         }
       />
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4" role="group" aria-label="Filtrer par statut">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4" role="group" aria-label={t('page.filterByStatus')}>
         {Object.values(MissionStatus).map((s, i) => (
           <button
             key={s}
@@ -137,17 +138,17 @@ export function MissionsPage() {
           >
             <span className={cn('absolute inset-y-0 left-0 w-1', STATUS_BAR[s])} aria-hidden />
             <span className="block text-2xl leading-tight font-semibold tabular-nums">{counts[i].data ?? '—'}</span>
-            <span className="text-sm text-muted-foreground">{missionStatusLabel[s]}</span>
+            <span className="text-sm text-muted-foreground">{t(`common:missionStatus.${s}`)}</span>
           </button>
         ))}
       </div>
       <div className="grid gap-3 rounded-lg border bg-card p-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="mission-search">Recherche</Label>
-          <SearchInput value={searchInput} onChange={setSearchInput} placeholder="Titre de la mission" label="Rechercher une mission" />
+          <Label htmlFor="mission-search">{t('page.search')}</Label>
+          <SearchInput value={searchInput} onChange={setSearchInput} placeholder={t('page.searchPlaceholder')} label={t('page.searchLabel')} />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label>Assignée à</Label>
+          <Label>{t('page.assignedTo')}</Label>
           <Select
             value={assignee}
             onValueChange={(v) => {
@@ -155,20 +156,20 @@ export function MissionsPage() {
               setPage(1)
             }}
           >
-            <SelectTrigger className="w-full" aria-label="Assignée à">
+            <SelectTrigger className="w-full" aria-label={t('page.assignedTo')}>
               <SelectValue>
                 {(v: string) => {
-                  if (v === ALL) return 'Tous'
+                  if (v === ALL) return t('page.all')
                   const [kind, id] = v.split(':')
                   return kind === 'group' ? groups.data?.find((g) => g.id === id)?.name : fullName(agents.data?.find((a) => a.id === id))
                 }}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>Tous</SelectItem>
+              <SelectItem value={ALL}>{t('page.all')}</SelectItem>
               {groups.data?.map((g) => (
                 <SelectItem key={g.id} value={`group:${g.id}`}>
-                  Groupe · {g.name}
+                  {t('page.groupOption', { name: g.name })}
                 </SelectItem>
               ))}
               {agents.data?.map((a) => (
@@ -180,7 +181,7 @@ export function MissionsPage() {
           </Select>
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label>Type</Label>
+          <Label>{t('page.type')}</Label>
           <Select
             value={typeId}
             onValueChange={(v) => {
@@ -188,21 +189,21 @@ export function MissionsPage() {
               setPage(1)
             }}
           >
-            <SelectTrigger className="w-full" aria-label="Type de mission">
-              <SelectValue>{(v: string) => (v === ALL ? 'Tous les types' : types.data?.find((t) => t.id === v)?.name)}</SelectValue>
+            <SelectTrigger className="w-full" aria-label={t('page.typeAria')}>
+              <SelectValue>{(v: string) => (v === ALL ? t('page.allTypes') : types.data?.find((ty) => ty.id === v)?.name)}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>Tous les types</SelectItem>
-              {types.data?.map((t) => (
-                <SelectItem key={t.id} value={t.id}>
-                  {t.name}
+              <SelectItem value={ALL}>{t('page.allTypes')}</SelectItem>
+              {types.data?.map((ty) => (
+                <SelectItem key={ty.id} value={ty.id}>
+                  {ty.name}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label>Zone</Label>
+          <Label>{t('page.zone')}</Label>
           <Select
             value={zoneId}
             onValueChange={(v) => {
@@ -210,11 +211,11 @@ export function MissionsPage() {
               setPage(1)
             }}
           >
-            <SelectTrigger className="w-full" aria-label="Zone">
-              <SelectValue>{(v: string) => (v === ALL ? 'Toutes les zones' : zones.data?.find((z) => z.id === v)?.name)}</SelectValue>
+            <SelectTrigger className="w-full" aria-label={t('page.zone')}>
+              <SelectValue>{(v: string) => (v === ALL ? t('page.allZones') : zones.data?.find((z) => z.id === v)?.name)}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>Toutes les zones</SelectItem>
+              <SelectItem value={ALL}>{t('page.allZones')}</SelectItem>
               {zones.data?.map((z) => (
                 <SelectItem key={z.id} value={z.id}>
                   {z.name}
@@ -224,7 +225,7 @@ export function MissionsPage() {
           </Select>
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label>Trier par</Label>
+          <Label>{t('page.sortBy')}</Label>
           <Select
             value={sort}
             onValueChange={(v) => {
@@ -232,7 +233,7 @@ export function MissionsPage() {
               setPage(1)
             }}
           >
-            <SelectTrigger className="w-full" aria-label="Trier par">
+            <SelectTrigger className="w-full" aria-label={t('page.sortBy')}>
               <SelectValue>{(v: string) => SORT[v]}</SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -255,13 +256,13 @@ export function MissionsPage() {
               setPage(1)
             }}
           />
-          Afficher les missions désactivées
+          {t('page.showInactive')}
         </label>
         {filtersActive && query.data && (
           <span className="flex items-center gap-2 text-sm text-muted-foreground">
-            {query.data.total} mission{query.data.total > 1 ? 's' : ''}
+            {t('page.count', { count: query.data.total })}
             <Button variant="ghost" size="sm" onClick={resetFilters}>
-              <X aria-hidden /> Effacer les filtres
+              <X aria-hidden /> {t('page.clearFilters')}
             </Button>
           </span>
         )}
@@ -269,15 +270,7 @@ export function MissionsPage() {
 
       <QueryState query={query}>
         {items.length === 0 ? (
-          <EmptyState
-            icon={Target}
-            title="Aucune mission"
-            description={
-              filtersActive
-                ? 'Aucune mission ne correspond à ces filtres.'
-                : 'Créez une mission pour fixer un objectif à un agent ou à un groupe.'
-            }
-          />
+          <EmptyState icon={Target} title={t('page.empty')} description={filtersActive ? t('page.emptyFiltered') : t('page.emptyNone')} />
         ) : (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {items.map((m) => {
@@ -293,7 +286,7 @@ export function MissionsPage() {
                     {m.isActive ? (
                       <MissionStatusPill status={m.status} />
                     ) : (
-                      <StatusPill tone="ended" icon={CircleSlash} label="Désactivée" />
+                      <StatusPill tone="ended" icon={CircleSlash} label={t('page.disabled')} />
                     )}
                   </div>
                   <div className="flex flex-col gap-1.5">
@@ -303,8 +296,8 @@ export function MissionsPage() {
                       </span>
                       <span className="text-muted-foreground tabular-nums">{m.progress.percent} %</span>
                     </div>
-                    <Progress value={m.progress.percent} aria-label={`Progression : ${m.progress.percent} %`} />
-                    <span className="text-xs text-muted-foreground">{progressMethodLabel[m.progressMethod]}</span>
+                    <Progress value={m.progress.percent} aria-label={t('page.progressAria', { percent: m.progress.percent })} />
+                    <span className="text-xs text-muted-foreground">{t(`common:progressMethod.${m.progressMethod}`)}</span>
                   </div>
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                     <span className="flex items-center gap-1">
@@ -322,7 +315,7 @@ export function MissionsPage() {
                     )}
                     {m.hasOwnPay && (
                       <span className="flex items-center gap-1">
-                        <Coins className="size-3.5" aria-hidden /> Paie propre
+                        <Coins className="size-3.5" aria-hidden /> {t('page.ownPay')}
                       </span>
                     )}
                   </div>

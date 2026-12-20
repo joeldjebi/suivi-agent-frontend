@@ -2,9 +2,8 @@ import type { PublicLanding } from '@suivi/shared'
 import { useQuery } from '@tanstack/react-query'
 import axios from 'axios'
 import { useEffect, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-
-const UPDATED = '17 octobre 2026'
 
 /** Nom et adresse de contact réglés dans la console éditeur (repli si indisponibles). */
 function useContact() {
@@ -20,6 +19,7 @@ function useContact() {
 }
 
 function LegalLayout({ title, children }: { title: string; children: ReactNode }) {
+  const { t } = useTranslation('legal')
   const { name } = useContact()
   useEffect(() => {
     const previous = document.title
@@ -39,7 +39,7 @@ function LegalLayout({ title, children }: { title: string; children: ReactNode }
       </header>
       <main className="mx-auto max-w-[760px] px-5 py-10 text-[15px] leading-relaxed text-[#424245] [&_h2]:mt-9 [&_h2]:mb-3 [&_h2]:text-[20px] [&_h2]:font-semibold [&_h2]:text-[#1d1d1f] [&_li]:mt-1.5 [&_p]:mt-3 [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:pl-5">
         <h1 className="text-[32px] leading-tight font-semibold tracking-tight text-[#1d1d1f]">{title}</h1>
-        <p className="text-[13px] text-[#6e6e73]">Dernière mise à jour : {UPDATED}</p>
+        <p className="text-[13px] text-[#6e6e73]">{t('updatedLabel', { date: t('updated') })}</p>
         {children}
       </main>
     </div>
@@ -47,13 +47,14 @@ function LegalLayout({ title, children }: { title: string; children: ReactNode }
 }
 
 function ContactLine() {
+  const { t } = useTranslation('legal')
   const { emails } = useContact()
-  if (emails.length === 0) return <span>l'adresse indiquée en bas de la page d'accueil</span>
+  if (emails.length === 0) return <span>{t('contactFallback')}</span>
   return (
     <>
       {emails.map((email, i) => (
         <span key={email}>
-          {i > 0 && (i === emails.length - 1 ? ' ou ' : ', ')}
+          {i > 0 && (i === emails.length - 1 ? t('sepOr') : t('sepComma'))}
           <a href={`mailto:${email}`} className="font-medium text-[#1d1d1f] underline">
             {email}
           </a>
@@ -65,190 +66,165 @@ function ContactLine() {
 
 /** Politique de confidentialité de l'application mobile et de l'espace web. */
 export function PrivacyPage() {
+  const { t } = useTranslation('legal')
   const { name } = useContact()
+  const sharing = t('privacy.sharing', { returnObjects: true }) as string[]
+  const permissions = t('privacy.permissions', { returnObjects: true }) as string[]
   return (
-    <LegalLayout title="Politique de confidentialité">
-      <p>
-        {name} est un outil de suivi du travail de terrain. Une entreprise (la « structure ») l'utilise pour organiser le travail de ses
-        agents et chefs d'équipe. Cette page explique quelles données l'application collecte, pourquoi, et comment exercer vos droits.
-      </p>
+    <LegalLayout title={t('privacy.title')}>
+      <p>{t('privacy.intro', { name })}</p>
 
-      <h2>Qui est responsable de vos données</h2>
-      <p>
-        La structure qui vous a créé un compte est responsable du traitement : c'est elle qui décide des missions, des zones et de la durée
-        de conservation. {name} héberge et traite les données pour son compte, uniquement pour faire fonctionner le service.
-      </p>
+      <h2>{t('privacy.responsibleTitle')}</h2>
+      <p>{t('privacy.responsibleText', { name })}</p>
 
-      <h2>Données collectées</h2>
+      <h2>{t('privacy.collectedTitle')}</h2>
       <ul>
         <li>
-          <strong>Identité et compte</strong> : nom, numéro de téléphone, rôle, groupe. Ces informations sont saisies par votre structure.
-          Le mot de passe est conservé sous forme chiffrée irréversible.
+          <strong>{t('privacy.identityLabel')}</strong> : {t('privacy.identityText')}
         </li>
         <li>
-          <strong>Position</strong> : uniquement entre le début et la fin de la journée de travail que vous lancez vous-même dans
-          l'application, y compris lorsque l'application est en arrière-plan ou l'écran éteint. Avec chaque position : précision, vitesse,
-          niveau de batterie et détection d'une position simulée. Aucune position n'est collectée en dehors d'une journée en cours.
+          <strong>{t('privacy.positionLabel')}</strong> : {t('privacy.positionText')}
         </li>
         <li>
-          <strong>Photos</strong> : celles que vous prenez dans l'application (visites, rayons, points de vente), avec l'heure et le lieu de
-          la prise de vue.
+          <strong>{t('privacy.photosLabel')}</strong> : {t('privacy.photosText')}
         </li>
         <li>
-          <strong>Données de travail</strong> : présence et pauses, missions, réponses aux formulaires, points de vente, commandes et
-          paiements enregistrés.
+          <strong>{t('privacy.workLabel')}</strong> : {t('privacy.workText')}
         </li>
         <li>
-          <strong>Appareil</strong> : jeton de notification, système (Android ou iOS) et version de l'application.
+          <strong>{t('privacy.deviceLabel')}</strong> : {t('privacy.deviceText')}
         </li>
       </ul>
 
-      <h2>Utilisation</h2>
-      <p>
-        Ces données servent uniquement à : afficher l'activité de l'équipe à vos responsables, vérifier la présence dans les zones de
-        travail, calculer les statistiques et la paie définies par votre structure, et vous envoyer des notifications liées au travail.
-      </p>
-      <p>Aucune publicité. Aucune revente ni cession de données. Aucun outil de traçage publicitaire.</p>
+      <h2>{t('privacy.useTitle')}</h2>
+      <p>{t('privacy.useText')}</p>
+      <p>{t('privacy.noAds')}</p>
 
-      <h2>Partage avec des prestataires</h2>
+      <h2>{t('privacy.sharingTitle')}</h2>
       <ul>
-        <li>Firebase Cloud Messaging (Google) et Apple Push Notification service : envoi des notifications.</li>
-        <li>OpenStreetMap : affichage des fonds de carte (votre téléphone télécharge les images de carte).</li>
-        <li>Notre hébergeur, pour le stockage sur des serveurs sécurisés.</li>
+        {sharing.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
       </ul>
-      <p>Seuls les membres de votre structure autorisés par leur rôle voient vos données.</p>
+      <p>{t('privacy.sharingNote')}</p>
 
-      <h2>Conservation</h2>
-      <p>
-        Les positions sont supprimées automatiquement après la durée fixée par votre structure (365 jours par défaut). Les autres données
-        sont conservées tant que votre compte existe, puis supprimées avec lui.
-      </p>
+      <h2>{t('privacy.retentionTitle')}</h2>
+      <p>{t('privacy.retentionText')}</p>
 
-      <h2>Sécurité</h2>
-      <p>
-        Les échanges sont chiffrés (HTTPS). Les accès sont limités selon le rôle, les tentatives de connexion répétées sont bloquées et
-        l'application peut être verrouillée par code ou biométrie.
-      </p>
+      <h2>{t('privacy.securityTitle')}</h2>
+      <p>{t('privacy.securityText')}</p>
 
-      <h2>Vos droits</h2>
+      <h2>{t('privacy.rightsTitle')}</h2>
       <p>
-        Conformément à la loi ivoirienne n° 2013-450 relative à la protection des données à caractère personnel, vous pouvez demander
-        l'accès, la rectification ou la suppression de vos données. Adressez-vous à l'administrateur de votre structure, ou écrivez-nous à{' '}
-        <ContactLine />. Vous pouvez aussi saisir l'ARTCI.
+        {t('privacy.rightsBefore')}
+        <ContactLine />
+        {t('privacy.rightsAfter')}
       </p>
       <p>
-        Pour supprimer votre compte, voir la page{' '}
+        {t('privacy.deleteBefore')}
         <Link to="/suppression-compte" className="font-medium text-[#1d1d1f] underline">
-          Suppression de compte
+          {t('privacy.deleteLink')}
         </Link>
         .
       </p>
 
-      <h2>Permissions de l'application</h2>
+      <h2>{t('privacy.permissionsTitle')}</h2>
       <ul>
-        <li>Position (y compris en arrière-plan) : suivi pendant la journée de travail.</li>
-        <li>Appareil photo : photos des visites et des rayons.</li>
-        <li>Notifications : missions, commandes, messages de la structure, alertes.</li>
-        <li>Biométrie : déverrouiller l'application, si vous l'activez.</li>
+        {permissions.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
       </ul>
-      <p>Vous pouvez retirer chaque permission dans les réglages du téléphone.</p>
+      <p>{t('privacy.permissionsNote')}</p>
     </LegalLayout>
   )
 }
 
 /** Demande de suppression du compte et des données (exigée par les stores). */
 export function AccountDeletionPage() {
+  const { t } = useTranslation('legal')
   const { name } = useContact()
+  const deleted = t('deletion.deleted', { returnObjects: true }) as string[]
   return (
-    <LegalLayout title="Suppression de compte">
-      <p>
-        Les comptes {name} sont créés par votre structure (votre employeur ou donneur d'ordre). Vous pouvez demander la suppression de votre
-        compte et de vos données à tout moment.
-      </p>
+    <LegalLayout title={t('deletion.title')}>
+      <p>{t('deletion.intro', { name })}</p>
 
-      <h2>Comment faire</h2>
+      <h2>{t('deletion.howTitle')}</h2>
       <ul>
         <li>
-          <strong>Auprès de votre structure</strong> : demandez à son administrateur de supprimer votre compte depuis l'espace web
-          (Utilisateurs, puis Supprimer). La suppression est immédiate.
+          <strong>{t('deletion.structureLabel')}</strong> : {t('deletion.structureText')}
         </li>
         <li>
-          <strong>Auprès de nous</strong> : écrivez à <ContactLine /> en indiquant votre nom, votre numéro de téléphone et le nom de votre
-          structure. Après vérification de votre identité, la demande est traitée sous 30 jours.
+          <strong>{t('deletion.usLabel')}</strong> : {t('deletion.usBefore')}
+          <ContactLine />
+          {t('deletion.usAfter')}
         </li>
       </ul>
 
-      <h2>Données supprimées</h2>
+      <h2>{t('deletion.deletedTitle')}</h2>
       <ul>
-        <li>Votre compte et vos accès (déconnexion de tous vos appareils).</li>
-        <li>Vos journées de travail, positions et pauses.</li>
-        <li>Vos réponses aux formulaires, photos et missions individuelles.</li>
-        <li>Vos appareils enregistrés pour les notifications.</li>
+        {deleted.map((line) => (
+          <li key={line}>{line}</li>
+        ))}
       </ul>
 
-      <h2>Données conservées</h2>
-      <p>
-        Les données que votre structure doit garder pour ses obligations légales ou comptables (par exemple des commandes ou des paiements)
-        peuvent être conservées par elle, sans lien avec un compte actif, pour la durée imposée par la loi.
-      </p>
+      <h2>{t('deletion.keptTitle')}</h2>
+      <p>{t('deletion.keptText')}</p>
     </LegalLayout>
   )
 }
 
 /** Assistance : contact et réponses aux questions fréquentes (URL d'assistance des stores). */
 export function SupportPage() {
+  const { t } = useTranslation('legal')
   const { name, phones } = useContact()
   return (
-    <LegalLayout title="Assistance">
-      <p>Une question sur l'application {name}, un problème de connexion ou une suggestion ? Nous vous répondons du lundi au vendredi.</p>
+    <LegalLayout title={t('support.title')}>
+      <p>{t('support.intro', { name })}</p>
 
-      <h2>Nous contacter</h2>
+      <h2>{t('support.contactTitle')}</h2>
       <ul>
         <li>
-          E-mail : <ContactLine />
+          {t('support.emailLabel')}
+          <ContactLine />
         </li>
         {phones.map((phone) => (
           <li key={phone}>
-            Téléphone :{' '}
+            {t('support.phoneLabel')}
             <a href={`tel:${phone.replace(/\s/g, '')}`} className="font-medium text-[#1d1d1f] underline">
               {phone}
             </a>
           </li>
         ))}
-        <li>Administrateurs de structure : la rubrique Assistance de votre espace web permet aussi d'ouvrir une demande.</li>
+        <li>{t('support.admins')}</li>
       </ul>
 
-      <h2>Questions fréquentes</h2>
+      <h2>{t('support.faqTitle')}</h2>
       <p>
-        <strong>Comment obtenir un compte ?</strong> Les comptes sont créés par votre entreprise. Demandez vos identifiants à votre
-        responsable ou à l'administrateur de votre structure.
+        <strong>{t('support.q1')}</strong> {t('support.a1')}
       </p>
       <p>
-        <strong>J'ai oublié mon mot de passe.</strong> Demandez à l'administrateur de votre structure de le réinitialiser depuis l'espace
-        web.
+        <strong>{t('support.q2')}</strong> {t('support.a2')}
       </p>
       <p>
-        <strong>Ma position n'est pas partagée.</strong> Autorisez la localisation « Toujours » pour {name} dans les réglages du téléphone,
-        puis démarrez votre journée. La position n'est utilisée que pendant la journée de travail.
+        <strong>{t('support.q3')}</strong> {t('support.a3', { name })}
       </p>
       <p>
-        <strong>Je ne reçois pas les notifications.</strong> Vérifiez qu'elles sont autorisées pour {name} dans les réglages du téléphone.
+        <strong>{t('support.q4')}</strong> {t('support.a4', { name })}
       </p>
       <p>
-        <strong>Je n'ai pas de réseau.</strong> Continuez à travailler : visites et commandes sont gardées sur le téléphone et envoyées dès
-        le retour de la connexion.
+        <strong>{t('support.q5')}</strong> {t('support.a5')}
       </p>
 
-      <h2>Liens utiles</h2>
+      <h2>{t('support.linksTitle')}</h2>
       <ul>
         <li>
           <Link to="/confidentialite" className="font-medium text-[#1d1d1f] underline">
-            Politique de confidentialité
+            {t('support.linkPrivacy')}
           </Link>
         </li>
         <li>
           <Link to="/suppression-compte" className="font-medium text-[#1d1d1f] underline">
-            Suppression de compte
+            {t('support.linkDeletion')}
           </Link>
         </li>
       </ul>

@@ -1,6 +1,7 @@
 import { Loader2 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Checkbox } from '@/components/ui/checkbox'
 import { FieldsEditor, fieldsError, fromDrafts, toDrafts, type DraftField } from '@/components/app/fields-editor'
@@ -13,6 +14,7 @@ import { useOutletForm } from './outlets'
 
 /** Champs de la fiche des points de vente, propres à la structure. */
 export function OutletFieldsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { t } = useTranslation('outlets')
   const form = useOutletForm()
   const [fields, setFields] = useState<DraftField[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -23,12 +25,12 @@ export function OutletFieldsDialog({ open, onOpenChange }: { open: boolean; onOp
     }
   }, [open, form.data])
   const save = useApiMutation(() => api.put('/outlets/form', { fields: fromDrafts(fields) }), {
-    success: 'Fiche enregistrée',
+    success: t('toast.sheetSaved'),
     invalidate: [['outlets']],
     onSuccess: () => onOpenChange(false),
   })
   const submit = () => {
-    const invalid = fieldsError(fields)
+    const invalid = fieldsError(fields, t)
     if (invalid) return setError(invalid)
     setError(null)
     save.mutate(undefined)
@@ -38,18 +40,15 @@ export function OutletFieldsDialog({ open, onOpenChange }: { open: boolean; onOp
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Fiche du point de vente</DialogTitle>
-          <DialogDescription>
-            Le nom, le type, le gérant, le téléphone, le repère, la photo et la position sont toujours demandés. Ajoutez ici ce que votre
-            structure veut savoir en plus : surface, possède un frigo, jour de marché…
-          </DialogDescription>
+          <DialogTitle>{t('fields.title')}</DialogTitle>
+          <DialogDescription>{t('fields.desc')}</DialogDescription>
         </DialogHeader>
         <FieldsEditor
-          title="Champs en plus"
+          title={t('fields.extraTitle')}
           fields={fields}
           onChange={setFields}
           savedKeys={form.data?.fields.map((f) => f.key)}
-          emptyText="Aucun champ en plus : la fiche se limite aux informations de base."
+          emptyText={t('fields.empty')}
         />
         {error && (
           <p role="alert" className="text-sm text-destructive">
@@ -58,11 +57,11 @@ export function OutletFieldsDialog({ open, onOpenChange }: { open: boolean; onOp
         )}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Annuler
+            {t('common:cancel')}
           </Button>
           <Button onClick={submit} disabled={save.isPending || !form.data}>
             {save.isPending && <Loader2 className="animate-spin" aria-hidden />}
-            Enregistrer
+            {t('common:save')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -72,17 +71,23 @@ export function OutletFieldsDialog({ open, onOpenChange }: { open: boolean; onOp
 
 /** Import d'une liste Excel ou CSV, à partir du modèle (champs de la fiche compris). */
 export function OutletImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { t } = useTranslation('outlets')
   return (
     <ImportDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Importer des points de vente"
-      description="Une ligne par point de vente. La position (latitude, longitude) est facultative : sans elle, le point de vente est « à localiser » et le premier agent sur place l’enregistre."
+      title={t('import.title')}
+      description={t('import.desc')}
       url="/outlets/import"
       templateFilename="modele-points-de-vente.xlsx"
       invalidate={[['outlets']]}
-      noun={{ one: 'point de vente', many: 'points de vente', added: 'ajouté', addedMany: 'ajoutés' }}
-      hint="Colonnes reconnues : Nom, Type, Gérant, Téléphone, Repère, Latitude, Longitude, Statut et les champs de la fiche."
+      noun={{
+        one: t('import.noun.one'),
+        many: t('import.noun.many'),
+        added: t('import.noun.added'),
+        addedMany: t('import.noun.addedMany'),
+      }}
+      hint={t('import.hint')}
     />
   )
 }
@@ -97,6 +102,7 @@ interface VisitForm {
  * les mêmes formulaires que les missions).
  */
 export function VisitFormsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { t } = useTranslation('outlets')
   const types = useMissionTypes()
   const current = useQuery({
     queryKey: ['outlets', 'visit-forms'],
@@ -108,43 +114,40 @@ export function VisitFormsDialog({ open, onOpenChange }: { open: boolean; onOpen
     if (open && current.data) setSelected(current.data.map((f) => f.id))
   }, [open, current.data])
   const save = useApiMutation(() => api.put('/outlets/visit-forms', { typeIds: selected }), {
-    success: 'Formulaires de visite enregistrés',
+    success: t('toast.visitFormsSaved'),
     invalidate: [['outlets', 'visit-forms']],
     onSuccess: () => onOpenChange(false),
   })
-  const active = (types.data ?? []).filter((t) => t.isActive)
+  const active = (types.data ?? []).filter((mt) => mt.isActive)
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Formulaires de visite</DialogTitle>
-          <DialogDescription>
-            Les formulaires que l’agent peut remplir en visitant un point de vente, sans mission. Ce sont les mêmes que ceux des missions :
-            créez-les ou modifiez-les dans Missions → Formulaires.
-          </DialogDescription>
+          <DialogTitle>{t('visitForms.title')}</DialogTitle>
+          <DialogDescription>{t('visitForms.desc')}</DialogDescription>
         </DialogHeader>
         {active.length === 0 ? (
           <p className="rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground">
-            Aucun formulaire.{' '}
+            {t('visitForms.none')}{' '}
             <Link to="/mission-types" className="font-medium text-primary underline-offset-2 hover:underline">
-              Créer un formulaire
+              {t('visitForms.create')}
             </Link>
           </p>
         ) : (
           <ul className="flex flex-col divide-y rounded-md border">
-            {active.map((t) => (
-              <li key={t.id}>
+            {active.map((mt) => (
+              <li key={mt.id}>
                 <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 text-sm hover:bg-muted">
                   <Checkbox
-                    checked={selected.includes(t.id)}
-                    onCheckedChange={(c) => setSelected((l) => (c ? [...l, t.id] : l.filter((id) => id !== t.id)))}
+                    checked={selected.includes(mt.id)}
+                    onCheckedChange={(c) => setSelected((l) => (c ? [...l, mt.id] : l.filter((id) => id !== mt.id)))}
                   />
                   <span className="flex-1">
-                    <span className="block font-medium">{t.name}</span>
+                    <span className="block font-medium">{mt.name}</span>
                     <span className="block text-xs text-muted-foreground">
-                      {t.fields.length} champ{t.fields.length > 1 ? 's' : ''}
-                      {t.fields.some((f) => f.type === 'products') && ' · relevé par produit'}
+                      {t('visitForms.fieldCount', { count: mt.fields.length })}
+                      {mt.fields.some((f) => f.type === 'products') && ` · ${t('visitForms.perProduct')}`}
                     </span>
                   </span>
                 </label>
@@ -152,18 +155,14 @@ export function VisitFormsDialog({ open, onOpenChange }: { open: boolean; onOpen
             ))}
           </ul>
         )}
-        {selected.length === 0 && active.length > 0 && (
-          <p className="text-xs text-status-paused">
-            Sans formulaire, les agents ne peuvent visiter un point de vente qu’à travers une mission.
-          </p>
-        )}
+        {selected.length === 0 && active.length > 0 && <p className="text-xs text-status-paused">{t('visitForms.warning')}</p>}
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Annuler
+            {t('common:cancel')}
           </Button>
           <Button onClick={() => save.mutate(undefined)} disabled={save.isPending || !current.data}>
             {save.isPending && <Loader2 className="animate-spin" aria-hidden />}
-            Enregistrer
+            {t('common:save')}
           </Button>
         </DialogFooter>
       </DialogContent>

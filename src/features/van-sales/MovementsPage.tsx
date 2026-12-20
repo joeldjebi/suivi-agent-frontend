@@ -1,6 +1,7 @@
-import { STOCK_MOVEMENT_KIND_LABELS, StockMovementKind } from '@suivi/shared'
+import { StockMovementKind } from '@suivi/shared'
 import { History } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { EmptyState, Page, PageHeader, QueryState } from '@/components/app/page'
 import { Pagination } from '@/components/app/pagination'
 import { PeriodPicker } from '@/components/app/period-picker'
@@ -16,6 +17,7 @@ const PAGE_SIZE = 25
 
 /** Historique de chaque entrée et sortie de stock, filtrable par type et par emplacement. */
 export function MovementsPage() {
+  const { t } = useTranslation('vanSales')
   const period = usePeriod()
   const locations = useLocations()
   const [kind, setKind] = useState<StockMovementKind | typeof ALL>(ALL)
@@ -37,38 +39,33 @@ export function MovementsPage() {
     }
   return (
     <Page>
-      <PageHeader
-        title="Mouvements de stock"
-        description="Chaque entrée, chargement, vente, retour, casse et inventaire : qui, quand, combien, et les écarts constatés."
-      />
+      <PageHeader title={t('page.movementsTitle')} description={t('page.movementsDesc')} />
       <div className="flex flex-wrap items-end gap-3">
         <PeriodPicker period={period} />
         <Select value={kind} onValueChange={(v) => reset(setKind)((v ?? ALL) as StockMovementKind | typeof ALL)}>
-          <SelectTrigger className="w-48" aria-label="Type de mouvement">
-            <SelectValue>
-              {(v: string) => (v === ALL ? 'Tous les mouvements' : STOCK_MOVEMENT_KIND_LABELS[v as StockMovementKind])}
-            </SelectValue>
+          <SelectTrigger className="w-48" aria-label={t('filter.kindLabel')}>
+            <SelectValue>{(v: string) => (v === ALL ? t('filter.allKinds') : t(`movementKind.${v}`))}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>Tous les mouvements</SelectItem>
+            <SelectItem value={ALL}>{t('filter.allKinds')}</SelectItem>
             {Object.values(StockMovementKind).map((k) => (
               <SelectItem key={k} value={k}>
-                {STOCK_MOVEMENT_KIND_LABELS[k]}
+                {t(`movementKind.${k}`)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
         <Select value={locationId} onValueChange={(v) => reset(setLocationId)(v ?? ALL)}>
-          <SelectTrigger className="w-56" aria-label="Dépôt ou camion">
+          <SelectTrigger className="w-56" aria-label={t('filter.locationLabel')}>
             <SelectValue>
-              {(v: string) => (v === ALL ? 'Tous les dépôts et camions' : locationLabel(locations.data?.find((l) => l.id === v)))}
+              {(v: string) => (v === ALL ? t('filter.allLocations') : locationLabel(locations.data?.find((l) => l.id === v), t))}
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>Tous les dépôts et camions</SelectItem>
+            <SelectItem value={ALL}>{t('filter.allLocations')}</SelectItem>
             {(locations.data ?? []).map((l) => (
               <SelectItem key={l.id} value={l.id}>
-                {locationLabel(l)}
+                {locationLabel(l, t)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -76,17 +73,17 @@ export function MovementsPage() {
       </div>
       <QueryState query={movements}>
         {!movements.data?.items.length ? (
-          <EmptyState icon={History} title="Aucun mouvement" description="Aucun mouvement de stock sur cette période avec ces filtres." />
+          <EmptyState icon={History} title={t('empty.noMovementsTitle')} description={t('empty.noMovementsDesc')} />
         ) : (
           <div className="flex flex-col gap-3">
             <div className="overflow-x-auto rounded-lg border bg-card">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Mouvement</TableHead>
-                    <TableHead className="min-w-64">Produits</TableHead>
-                    <TableHead>Statut</TableHead>
+                    <TableHead>{t('col.date')}</TableHead>
+                    <TableHead>{t('col.movement')}</TableHead>
+                    <TableHead className="min-w-64">{t('col.products')}</TableHead>
+                    <TableHead>{t('col.status')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -98,7 +95,7 @@ export function MovementsPage() {
                       </TableCell>
                       <TableCell className="whitespace-normal">
                         <span className="font-medium">{m.label}</span>
-                        <span className="block text-xs text-muted-foreground">{movementRoute(m)}</span>
+                        <span className="block text-xs text-muted-foreground">{movementRoute(m, t)}</span>
                         {m.note && <span className="block text-xs text-muted-foreground">« {m.note} »</span>}
                       </TableCell>
                       <TableCell className="whitespace-normal">
@@ -108,7 +105,9 @@ export function MovementsPage() {
                         <MovementStatusPill status={m.status} />
                         {m.confirmedByName && m.status !== 'pending' && (
                           <span className="mt-1 block text-xs text-muted-foreground">
-                            {m.status === 'cancelled' ? 'Annulé' : 'Confirmé'} par {m.confirmedByName}
+                            {m.status === 'cancelled'
+                              ? t('mov.cancelledBy', { name: m.confirmedByName })
+                              : t('mov.confirmedBy', { name: m.confirmedByName })}
                           </span>
                         )}
                       </TableCell>

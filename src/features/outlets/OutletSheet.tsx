@@ -15,6 +15,7 @@ import {
   UserRound,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { QueryState } from '@/components/app/page'
 import { SearchInput } from '@/components/app/search-input'
@@ -44,11 +45,12 @@ import { OutletProducts } from '../products/OutletProducts'
 import { OutletAgentSection } from './OutletAgent'
 import { OutletFormDialog } from './OutletFormDialog'
 import { VisitFrequency } from './VisitFrequency'
-import { fieldValue, OUTLET_STATUS, STATUSES, useOutlet, useOutletForm, type Outlet, type OutletPage } from './outlets'
+import { fieldValue, OUTLET_STATUS, STATUSES, outletStatusLabel, useOutlet, useOutletForm, type Outlet, type OutletPage } from './outlets'
 
 export function OutletStatusPill({ status, className }: { status: OutletStatus; className?: string }) {
+  const { t } = useTranslation('outlets')
   const meta = OUTLET_STATUS[status]
-  return <StatusPill tone={meta.tone} icon={meta.icon} label={meta.label} className={className} />
+  return <StatusPill tone={meta.tone} icon={meta.icon} label={outletStatusLabel(status, t)} className={className} />
 }
 
 /**
@@ -68,6 +70,7 @@ export function OutletSheet({
   /** Ouvrir une autre fiche (après fusion) */
   onSelect: (id: string) => void
 }) {
+  const { t } = useTranslation('outlets')
   const { user } = useMe()
   const isAdmin = user.role === Role.Admin
   const query = useOutlet(id)
@@ -84,9 +87,11 @@ export function OutletSheet({
       <Sheet open={!!id} onOpenChange={onOpenChange}>
         <SheetContent className="w-full gap-0 overflow-y-auto sm:max-w-md">
           <SheetHeader className="border-b">
-            <SheetTitle className="pr-8">{outlet?.name ?? 'Point de vente'}</SheetTitle>
+            <SheetTitle className="pr-8">{outlet?.name ?? t('sheet.titleFallback')}</SheetTitle>
             <SheetDescription>
-              {outlet ? [outlet.category, outlet.zone ? `Zone ${outlet.zone.name}` : 'Hors zone'].filter(Boolean).join(' · ') : ' '}
+              {outlet
+                ? [outlet.category, outlet.zone ? t('sheet.zone', { name: outlet.zone.name }) : t('g.outOfZone')].filter(Boolean).join(' · ')
+                : ' '}
             </SheetDescription>
           </SheetHeader>
           <QueryState query={query}>
@@ -97,35 +102,35 @@ export function OutletSheet({
                   <div className="flex min-w-0 flex-1 flex-col gap-2">
                     <div className="flex items-center gap-2">
                       <OutletStatusPill status={outlet.status} />
-                      <span className="text-xs text-muted-foreground">depuis {formatRelative(outlet.statusChangedAt)}</span>
+                      <span className="text-xs text-muted-foreground">{t('sheet.since', { time: formatRelative(outlet.statusChangedAt) })}</span>
                     </div>
                     {outlet.lat == null && (
                       <p className="flex items-center gap-1.5 text-xs text-status-paused">
-                        <MapPin className="size-3.5" aria-hidden /> À localiser : le premier agent sur place enregistre sa position.
+                        <MapPin className="size-3.5" aria-hidden /> {t('sheet.toLocateNote')}
                       </p>
                     )}
                   </div>
                   <DropdownMenu>
-                    <DropdownMenuTrigger render={<Button variant="outline" size="icon-sm" aria-label="Actions" />}>
+                    <DropdownMenuTrigger render={<Button variant="outline" size="icon-sm" aria-label={t('sheet.actions')} />}>
                       <MoreHorizontal aria-hidden />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
                       <DropdownMenuItem onClick={() => setEditing(true)}>
-                        <PenLine aria-hidden /> Modifier
+                        <PenLine aria-hidden /> {t('g.edit')}
                       </DropdownMenuItem>
                       {onMove && (
                         <DropdownMenuItem onClick={() => onMove(outlet)}>
-                          <Move aria-hidden /> {outlet.lat == null ? 'Placer sur la carte' : 'Déplacer sur la carte'}
+                          <Move aria-hidden /> {outlet.lat == null ? t('sheet.place') : t('sheet.move')}
                         </DropdownMenuItem>
                       )}
                       {isAdmin && (
                         <>
                           <DropdownMenuItem onClick={() => setMerging(true)}>
-                            <Combine aria-hidden /> Fusionner avec un doublon…
+                            <Combine aria-hidden /> {t('sheet.merge')}
                           </DropdownMenuItem>
                           <DropdownMenuSeparator />
                           <DropdownMenuItem variant="destructive" onClick={() => setRemoving(true)}>
-                            <Trash2 aria-hidden /> Supprimer…
+                            <Trash2 aria-hidden /> {t('sheet.delete')}
                           </DropdownMenuItem>
                         </>
                       )}
@@ -139,7 +144,7 @@ export function OutletSheet({
                   {outlet.managerName && (
                     <>
                       <dt className="flex items-center gap-1.5 text-muted-foreground">
-                        <UserRound className="size-3.5" aria-hidden /> Gérant
+                        <UserRound className="size-3.5" aria-hidden /> {t('field.manager')}
                       </dt>
                       <dd>{outlet.managerName}</dd>
                     </>
@@ -147,7 +152,7 @@ export function OutletSheet({
                   {outlet.phone && (
                     <>
                       <dt className="flex items-center gap-1.5 text-muted-foreground">
-                        <Phone className="size-3.5" aria-hidden /> Téléphone
+                        <Phone className="size-3.5" aria-hidden /> {t('field.phone')}
                       </dt>
                       <dd>
                         <a className="underline-offset-2 hover:underline" href={`tel:${outlet.phone}`}>
@@ -159,7 +164,7 @@ export function OutletSheet({
                   {outlet.landmark && (
                     <>
                       <dt className="flex items-center gap-1.5 text-muted-foreground">
-                        <MapPin className="size-3.5" aria-hidden /> Repère
+                        <MapPin className="size-3.5" aria-hidden /> {t('field.landmark')}
                       </dt>
                       <dd>{outlet.landmark}</dd>
                     </>
@@ -167,12 +172,12 @@ export function OutletSheet({
                   {form.data?.fields
                     .filter((f) => f.type !== 'photo')
                     .map((f) => (
-                      <FieldRow key={f.key} label={f.label} value={fieldValue(f, outlet.data[f.key])} />
+                      <FieldRow key={f.key} label={f.label} value={fieldValue(f, outlet.data[f.key], t)} />
                     ))}
-                  <dt className="text-muted-foreground">Ajouté</dt>
+                  <dt className="text-muted-foreground">{t('field.added')}</dt>
                   <dd>
                     {formatDateTime(outlet.createdAt)}
-                    {outlet.createdBy && ` par ${outlet.createdBy.name}`}
+                    {outlet.createdBy && ` ${t('sheet.addedBy', { name: outlet.createdBy.name })}`}
                   </dd>
                 </dl>
                 {form.data?.fields
@@ -196,7 +201,7 @@ export function OutletSheet({
 
                 {outlet.visits.length > 0 && (
                   <section className="flex flex-col gap-2">
-                    <h3 className="text-sm font-medium">Visites</h3>
+                    <h3 className="text-sm font-medium">{t('sheet.visits')}</h3>
                     <ul className="flex flex-col divide-y rounded-lg border">
                       {outlet.visits.map((v) => (
                         <li key={v.id} className="flex items-start gap-2 px-3 py-2 text-sm">
@@ -212,19 +217,19 @@ export function OutletSheet({
                                 className="block max-w-full truncate text-left font-medium hover:underline"
                                 onClick={() => setViewing(v.id)}
                               >
-                                Visite libre <span className="font-normal text-muted-foreground">· {v.formName}</span>
+                                {t('sheet.freeVisit')} <span className="font-normal text-muted-foreground">· {v.formName}</span>
                               </button>
                             )}
                             <span className="block text-xs text-muted-foreground">
-                              {[formatDateTime(v.submittedAt), v.agent, v.distance != null ? `à ${v.distance} m` : null]
+                              {[formatDateTime(v.submittedAt), v.agent, v.distance != null ? t('g.atMeters', { distance: v.distance }) : null]
                                 .filter(Boolean)
                                 .join(' · ')}
-                              {v.status === 'rejected' && ' · rejetée'}
+                              {v.status === 'rejected' && ` · ${t('sheet.rejectedSuffix')}`}
                             </span>
                           </span>
                           {!v.missionId && v.status === 'accepted' && (
                             <Button size="xs" variant="ghost" onClick={() => setRejecting(v.id)}>
-                              Rejeter
+                              {t('g.reject')}
                             </Button>
                           )}
                         </li>
@@ -234,7 +239,7 @@ export function OutletSheet({
                 )}
 
                 <section className="flex flex-col gap-2">
-                  <h3 className="text-sm font-medium">Historique</h3>
+                  <h3 className="text-sm font-medium">{t('sheet.history')}</h3>
                   <ol className="flex flex-col gap-3 border-l pl-4">
                     {outlet.history.map((h) => (
                       <li key={h.id} className="relative text-sm">
@@ -245,13 +250,13 @@ export function OutletSheet({
                         />
                         <p className="flex flex-wrap items-center gap-1">
                           {h.fromStatus === null ? (
-                            <>Ajouté · {OUTLET_STATUS[h.toStatus].label}</>
+                            <>{t('sheet.historyAdded', { status: outletStatusLabel(h.toStatus, t) })}</>
                           ) : h.fromStatus === h.toStatus ? (
-                            <>Note</>
+                            <>{t('sheet.note')}</>
                           ) : (
                             <>
-                              {OUTLET_STATUS[h.fromStatus].label} <ArrowRight className="size-3.5" aria-label="devient" />{' '}
-                              <span className="font-medium">{OUTLET_STATUS[h.toStatus].label}</span>
+                              {outletStatusLabel(h.fromStatus, t)} <ArrowRight className="size-3.5" aria-label={t('sheet.becomes')} />{' '}
+                              <span className="font-medium">{outletStatusLabel(h.toStatus, t)}</span>
                             </>
                           )}
                         </p>
@@ -300,6 +305,7 @@ function FieldRow({ label, value }: { label: string; value: string | null }) {
 }
 
 function Photo({ id, name }: { id: string; name: string }) {
+  const { t } = useTranslation('outlets')
   const { url, isError } = usePhotoUrl(id)
   return (
     <a
@@ -307,7 +313,7 @@ function Photo({ id, name }: { id: string; name: string }) {
       target="_blank"
       rel="noreferrer"
       className="block size-20 shrink-0 overflow-hidden rounded-md border bg-muted"
-      aria-label={`Photo : ${name}`}
+      aria-label={t('sheet.photoAria', { name })}
     >
       {isError ? (
         <ImageOff className="m-auto mt-7 size-5 text-muted-foreground" aria-hidden />
@@ -322,11 +328,12 @@ function Photo({ id, name }: { id: string; name: string }) {
 
 /** Changement de statut, avec un commentaire facultatif (un commentaire seul est aussi noté). */
 function StatusForm({ outlet }: { outlet: Outlet }) {
+  const { t } = useTranslation('outlets')
   const [status, setStatus] = useState<OutletStatus>(outlet.status)
   const [comment, setComment] = useState('')
   useEffect(() => setStatus(outlet.status), [outlet.status])
   const save = useApiMutation(() => api.post(`/outlets/${outlet.id}/status`, { status, comment: comment.trim() || undefined }), {
-    success: status === outlet.status ? 'Commentaire ajouté' : `Statut : ${OUTLET_STATUS[status].label}`,
+    success: status === outlet.status ? t('toast.commentAdded') : t('toast.statusChanged', { status: outletStatusLabel(status, t) }),
     invalidate: [['outlets']],
     onSuccess: () => setComment(''),
   })
@@ -334,8 +341,8 @@ function StatusForm({ outlet }: { outlet: Outlet }) {
 
   return (
     <section className="flex flex-col gap-2 rounded-lg border p-3">
-      <h3 className="text-sm font-medium">Changer le statut</h3>
-      <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Statut">
+      <h3 className="text-sm font-medium">{t('statusForm.title')}</h3>
+      <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={t('statusForm.statusAria')}>
         {STATUSES.map((s) => {
           const meta = OUTLET_STATUS[s]
           const selected = status === s
@@ -353,21 +360,21 @@ function StatusForm({ outlet }: { outlet: Outlet }) {
               style={selected ? { background: meta.color } : undefined}
             >
               <meta.icon className="size-3.5" aria-hidden />
-              {meta.label}
+              {outletStatusLabel(s, t)}
             </button>
           )
         })}
       </div>
       <Textarea
         rows={2}
-        placeholder="Commentaire (facultatif) : première commande passée, fermé pour travaux…"
-        aria-label="Commentaire"
+        placeholder={t('statusForm.commentPlaceholder')}
+        aria-label={t('statusForm.commentAria')}
         value={comment}
         onChange={(e) => setComment(e.target.value)}
       />
       <Button size="sm" className="self-end" disabled={!changed || save.isPending} onClick={() => save.mutate(undefined)}>
         {save.isPending && <Loader2 className="animate-spin" aria-hidden />}
-        Enregistrer
+        {t('common:save')}
       </Button>
     </section>
   )
@@ -385,6 +392,7 @@ function MergeDialog({
   outlet: Outlet
   onMerged: (intoId: string) => void
 }) {
+  const { t } = useTranslation('outlets')
   const [q, setQ] = useState('')
   const [target, setTarget] = useState<Outlet | null>(null)
   useEffect(() => {
@@ -400,7 +408,7 @@ function MergeDialog({
     queryFn: async () => (await api.get<OutletPage>('/outlets', { params: { q: q.trim() || undefined, limit: 8, ...near } })).data,
   })
   const merge = useApiMutation(() => api.post(`/outlets/${outlet.id}/merge`, { intoId: target!.id }), {
-    success: 'Fiches fusionnées',
+    success: t('toast.merged'),
     invalidate: [['outlets']],
     onSuccess: () => onMerged(target!.id),
   })
@@ -410,13 +418,10 @@ function MergeDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Fusionner « {outlet.name} »</DialogTitle>
-          <DialogDescription>
-            Choisissez la fiche à conserver : elle reprend l’historique, les photos et les informations qui lui manquent. « {outlet.name} »
-            est ensuite supprimée.
-          </DialogDescription>
+          <DialogTitle>{t('merge.title', { name: outlet.name })}</DialogTitle>
+          <DialogDescription>{t('merge.desc', { name: outlet.name })}</DialogDescription>
         </DialogHeader>
-        <SearchInput value={q} onChange={setQ} placeholder="Nom, gérant, téléphone" label="Rechercher la fiche à conserver" />
+        <SearchInput value={q} onChange={setQ} placeholder={t('merge.searchPlaceholder')} label={t('merge.searchLabel')} />
         <ul className="flex max-h-72 flex-col gap-1 overflow-y-auto">
           {candidates.map((o) => (
             <li key={o.id}>
@@ -432,7 +437,9 @@ function MergeDialog({
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{o.name}</span>
                   <span className="block truncate text-xs text-muted-foreground">
-                    {[o.category, o.zone?.name, o.distance != null ? `à ${o.distance} m` : null].filter(Boolean).join(' · ')}
+                    {[o.category, o.zone?.name, o.distance != null ? t('g.atMeters', { distance: o.distance }) : null]
+                      .filter(Boolean)
+                      .join(' · ')}
                   </span>
                 </span>
                 <OutletStatusPill status={o.status} />
@@ -440,16 +447,16 @@ function MergeDialog({
             </li>
           ))}
           {results.isSuccess && candidates.length === 0 && (
-            <li className="p-4 text-center text-sm text-muted-foreground">Aucune autre fiche ne correspond.</li>
+            <li className="p-4 text-center text-sm text-muted-foreground">{t('merge.noMatch')}</li>
           )}
         </ul>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Annuler
+            {t('common:cancel')}
           </Button>
           <Button disabled={!target || merge.isPending} onClick={() => merge.mutate(undefined)}>
             {merge.isPending && <Loader2 className="animate-spin" aria-hidden />}
-            Fusionner dans « {target?.name ?? '…'} »
+            {t('merge.confirm', { name: target?.name ?? t('merge.confirmPlaceholder') })}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -468,8 +475,9 @@ function RemoveOutletDialog({
   outlet: Outlet
   onRemoved: () => void
 }) {
+  const { t } = useTranslation('outlets')
   const remove = useApiMutation(() => api.delete(`/outlets/${outlet.id}`), {
-    success: 'Point de vente supprimé',
+    success: t('toast.removed'),
     invalidate: [['outlets']],
     onSuccess: () => {
       onOpenChange(false)
@@ -480,19 +488,16 @@ function RemoveOutletDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Supprimer « {outlet.name} » ?</DialogTitle>
-          <DialogDescription>
-            La fiche, son historique et ses photos sont supprimés définitivement. Pour un commerce qui a cessé son activité, préférez le
-            statut « Fermé ».
-          </DialogDescription>
+          <DialogTitle>{t('remove.title', { name: outlet.name })}</DialogTitle>
+          <DialogDescription>{t('remove.desc')}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Annuler
+            {t('common:cancel')}
           </Button>
           <Button variant="destructive" disabled={remove.isPending} onClick={() => remove.mutate(undefined)}>
             {remove.isPending && <Loader2 className="animate-spin" aria-hidden />}
-            Supprimer définitivement
+            {t('remove.confirm')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -502,10 +507,11 @@ function RemoveOutletDialog({
 
 /** Rejet d'une visite libre : elle ne compte plus (dernière visite, retards, relevés). */
 function RejectVisitDialog({ visitId, onOpenChange }: { visitId: string | null; onOpenChange: (open: boolean) => void }) {
+  const { t } = useTranslation('outlets')
   const [reason, setReason] = useState('')
   useEffect(() => setReason(''), [visitId])
   const reject = useApiMutation(() => api.post(`/outlets/visits/${visitId}/reject`, { reason: reason.trim() }), {
-    success: 'Visite rejetée',
+    success: t('toast.visitRejected'),
     invalidate: [['outlets'], ['insights']],
     onSuccess: () => onOpenChange(false),
   })
@@ -513,25 +519,23 @@ function RejectVisitDialog({ visitId, onOpenChange }: { visitId: string | null; 
     <Dialog open={!!visitId} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Rejeter la visite ?</DialogTitle>
-          <DialogDescription>
-            Elle ne comptera plus : dernière visite, retards, relevés et tableau de bord. L’agent est prévenu du motif.
-          </DialogDescription>
+          <DialogTitle>{t('rejectVisit.title')}</DialogTitle>
+          <DialogDescription>{t('rejectVisit.desc')}</DialogDescription>
         </DialogHeader>
         <Textarea
           rows={3}
-          placeholder="Motif (ex. : photo floue)"
-          aria-label="Motif du rejet"
+          placeholder={t('rejectVisit.reasonPlaceholder')}
+          aria-label={t('rejectVisit.reasonAria')}
           value={reason}
           onChange={(e) => setReason(e.target.value)}
         />
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Annuler
+            {t('common:cancel')}
           </Button>
           <Button variant="destructive" disabled={!reason.trim() || reject.isPending} onClick={() => reject.mutate(undefined)}>
             {reject.isPending && <Loader2 className="animate-spin" aria-hidden />}
-            Rejeter
+            {t('g.reject')}
           </Button>
         </DialogFooter>
       </DialogContent>

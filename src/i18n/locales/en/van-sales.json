@@ -1,0 +1,290 @@
+{
+  "g": {
+    "back": "Back",
+    "validate": "Approve",
+    "reject": "Reject",
+    "create": "Create",
+    "addProduct": "Add a product"
+  },
+  "locationKind": {
+    "depot": "Depot",
+    "van": "Van"
+  },
+  "movementKind": {
+    "receipt": "Depot intake",
+    "load": "Loading",
+    "unload": "Return to depot",
+    "sale": "Sale",
+    "sale_cancel": "Cancelled sale",
+    "loss": "Breakage or loss",
+    "adjustment": "Inventory",
+    "transfer": "Relief transfer"
+  },
+  "line": {
+    "productLabel": "Product, row {{n}}",
+    "productPlaceholder": "Product",
+    "qtyLabel": "Quantity, row {{n}}",
+    "qtyPlaceholder": "Qty",
+    "unitLabel": "Unit, row {{n}}",
+    "removeLabel": "Remove row {{n}}",
+    "defaultUnit": "Unit",
+    "available": "Available: {{qty}}"
+  },
+  "loc": {
+    "ellipsis": "…",
+    "noAgentInline": "no agent",
+    "newVan": "New van",
+    "newDepot": "New depot",
+    "emptyTitle": "No depot or van",
+    "emptyDesc": "Start with the depot the goods leave from, then create one van per selling agent.",
+    "emptyAction": "Create a depot",
+    "removed": "Removed",
+    "vanLabel": "Van",
+    "agentLabel": "Agent: {{name}}",
+    "noAgentAssigned": "No agent assigned",
+    "depotLabel": "Depot",
+    "editAria": "Edit {{name}}",
+    "vanDesc": "The assigned agent sells from this van’s stock and confirms loadings on their phone.",
+    "depotDesc": "Vans are loaded from this depot and bring their unsold goods back to it.",
+    "namePlaceholderVan": "E.g. Van 1",
+    "namePlaceholderDepot": "E.g. Yopougon Depot",
+    "platePlaceholder": "E.g. AB 1234 CI",
+    "noAgentYet": "None for now",
+    "alreadyOn": "(already on {{name}})",
+    "inService": "In service (removed: it no longer appears, its history is kept)"
+  },
+  "movementStatus": {
+    "pending": "To confirm",
+    "done": "Done",
+    "cancelled": "Cancelled"
+  },
+  "route": {
+    "toClient": "{{from}} → client",
+    "fromClient": "client → {{to}}",
+    "loss": "{{from}} (out)",
+    "receipt": "→ {{to}}",
+    "adjustment": "{{to}}",
+    "transfer": "{{from}} → {{to}}"
+  },
+  "lines": {
+    "receivedGap": "received {{qty}} (gap {{gap}})"
+  },
+  "page": {
+    "stockTitle": "Stock",
+    "stockDesc": "What is in each depot and each van, in real time: every sale, loading or breakage updates it.",
+    "movementsTitle": "Stock movements",
+    "movementsDesc": "Every intake, loading, sale, return, breakage and inventory: who, when, how much, and the gaps found.",
+    "locationsTitle": "Depots and vans",
+    "locationsDesc": "Stock lives in these locations. Each van is entrusted to an agent: they sell from their van’s stock.",
+    "cashTitle": "Cash",
+    "cashDesc": "Sales and takings of the day per agent, and the cash to be remitted. Record each remittance when you receive the money.",
+    "transfersTitle": "Relief transfers",
+    "transfersDesc": "An agent out of stock requests products; their nearby colleagues each take a share and deliver it on site, scanning their code."
+  },
+  "action": {
+    "load": "Load a van",
+    "receipt": "Depot intake",
+    "inventory": "Inventory",
+    "loss": "Breakage or loss"
+  },
+  "col": {
+    "product": "Product",
+    "total": "Total",
+    "date": "Date",
+    "movement": "Movement",
+    "products": "Products",
+    "status": "Status",
+    "agent": "Agent",
+    "sales": "Sales",
+    "cash": "Cash",
+    "mobile": "Mobile money",
+    "credit": "On credit",
+    "remitted": "Remitted today",
+    "toRemit": "To remit"
+  },
+  "pending": {
+    "aria": "To confirm",
+    "title": "To confirm ({{count}})",
+    "by": "by {{name}}",
+    "waitingAgent": "waiting for the agent",
+    "confirmReceipt": "Confirm receipt"
+  },
+  "empty": {
+    "noLocationsTitle": "No depot or van",
+    "noLocationsDesc": "Create at least one depot and one van, and assign each van to its selling agent.",
+    "noLocationsAction": "Create depots and vans",
+    "emptyStockTitle": "Stock is empty",
+    "emptyStockDesc": "Record the goods received at the depot, then load the vans.",
+    "noMovementsTitle": "No movements",
+    "noMovementsDesc": "No stock movements in this period with these filters."
+  },
+  "stock": {
+    "noAgent": "No agent",
+    "unitFallback": "units",
+    "footer": "Quantities in {{unit}}s; in parentheses, in packagings. In red: negative stock (sale recorded offline), to check."
+  },
+  "dlg": {
+    "receipt": {
+      "title": "Depot intake",
+      "desc": "Goods received at the depot (supplier delivery, production). The depot stock increases immediately.",
+      "submit": "Record the intake",
+      "success": "Intake recorded"
+    },
+    "load": {
+      "title": "Load a van",
+      "desc": "Stock moves when the agent confirms receipt on their phone (they can report a gap).",
+      "submit": "Prepare the loading",
+      "success": "Loading prepared: the agent is notified"
+    },
+    "loss": {
+      "title": "Breakage or loss",
+      "desc": "Broken, lost, stolen or expired products: they leave the stock. The reason is required.",
+      "submit": "Record the removal",
+      "success": "Removal recorded"
+    },
+    "inventory": {
+      "title": "Inventory",
+      "desc": "Enter what you counted: the stock takes these quantities, and the gap is recorded.",
+      "submit": "Confirm the inventory",
+      "success": "Inventory recorded"
+    }
+  },
+  "field": {
+    "fromDepot": "From the depot",
+    "depot": "Depot",
+    "chooseDepot": "Choose a depot",
+    "van": "Van",
+    "chooseVan": "Choose a van",
+    "place": "Depot or van",
+    "choose": "Choose",
+    "reason": "Reason",
+    "noteOptional": "Note (optional)",
+    "name": "Name",
+    "plate": "License plate (optional)",
+    "sellingAgent": "Selling agent"
+  },
+  "inv": {
+    "known": "Known: {{qty}}",
+    "countedLabel": "Counted: {{name}}"
+  },
+  "lossDialog": {
+    "notePlaceholder": "E.g. crate fell off the van"
+  },
+  "confirm": {
+    "title": "Confirm: {{label}}",
+    "desc": "{{route}}. Correct a quantity if not everything arrived: the gap stays visible in the history.",
+    "sent": "Sent: {{qty}}",
+    "receivedLabel": "Received: {{name}}",
+    "notePlaceholder": "E.g. 2 bottles broken",
+    "success": "Receipt confirmed: stock is up to date",
+    "submit": "Confirm receipt"
+  },
+  "cancelMove": {
+    "title": "Cancel: {{label}}?",
+    "desc": "Stock does not move. The agent sees the reason.",
+    "reasonPlaceholder": "E.g. van broken down",
+    "success": "Movement cancelled",
+    "submit": "Cancel the movement"
+  },
+  "filter": {
+    "kindLabel": "Movement type",
+    "allKinds": "All movements",
+    "locationLabel": "Depot or van",
+    "allLocations": "All depots and vans"
+  },
+  "mov": {
+    "cancelledBy": "Cancelled by {{name}}",
+    "confirmedBy": "Confirmed by {{name}}"
+  },
+  "toast": {
+    "saved": "Saved",
+    "vanCreated": "Van created",
+    "depotCreated": "Depot created",
+    "approve": "Relief transfer approved: the colleague is notified",
+    "rejectLeg": "Share rejected: the request stays open to other colleagues"
+  },
+  "cash": {
+    "day": "Day",
+    "emptyTitle": "No sales or takings",
+    "emptyDesc": "Agents’ sales from their van and payments received appear here.",
+    "kpiSales": "Sales of the day",
+    "salesCount_one": "{{count}} sale",
+    "salesCount_other": "{{count}} sales",
+    "kpiCash": "Cash collected",
+    "kpiMobile": "Mobile money and transfers",
+    "kpiToRemit": "Cash to remit",
+    "creditOnSales": "{{amount}} on credit on the day’s sales",
+    "noVan": "No van",
+    "footer": "“To remit”: all the cash collected by the agent and not yet remitted, including previous days.",
+    "remittances": "Remittances of the day",
+    "at": "at {{time}}",
+    "receivedBy": ", received by {{name}}",
+    "receive": "Receive"
+  },
+  "remit": {
+    "title": "Receive {{name}}’s money",
+    "desc": "Count the money remitted. If any is missing, the gap stays to be remitted.",
+    "amountLabel": "Amount received (FCFA)",
+    "expected": "Expected: {{amount}}",
+    "remaining": "{{amount}} left to remit",
+    "success": "Remittance recorded",
+    "submit": "Record the remittance"
+  },
+  "credit": {
+    "aria": "Credit and payments",
+    "title": "Credit and payments",
+    "collect": "Record a payment",
+    "owes": "Owes",
+    "limit": "Limit",
+    "possible": "Available credit",
+    "noCredit": "No credit",
+    "advance": "Advance paid, not yet used: {{amount}}",
+    "allowCredit": "Allow credit…",
+    "editLimit": "Edit the limit…",
+    "limitLabel": "Credit limit (FCFA)",
+    "limitPlaceholder": "E.g. 50000",
+    "removeCredit": "Remove credit",
+    "remaining": "{{amount}} left",
+    "total": "total {{amount}}"
+  },
+  "pay": {
+    "title": "{{name}}’s payment",
+    "desc": "They pay their due sales, oldest first. Owes: {{amount}}.",
+    "amountLabel": "Amount received (FCFA)",
+    "method": "Payment method",
+    "success": "Payment recorded",
+    "submit": "Record the payment"
+  },
+  "toastCredit": {
+    "limitSaved": "Credit limit saved"
+  },
+  "tr": {
+    "kpiSearching": "Searching",
+    "kpiReserved": "All reserved, en route",
+    "kpiToApprove": "Shares to approve",
+    "kpiDone": "Completed (30 days)",
+    "approveCard": "Shares to approve (colleague from another team)",
+    "proposesVerb": " offers to help ",
+    "proposesColon": ": ",
+    "tabsOpen": "Ongoing",
+    "tabsAll": "Last 30 days",
+    "mostHelped": "Most helped: {{list}}",
+    "emptyOpenTitle": "No ongoing relief transfer",
+    "emptyAllTitle": "No relief transfer in the last 30 days",
+    "emptyDesc": "From the app, an agent out of stock lists what they need: their nearby colleagues who have these products are notified.",
+    "requestedOn": "Requested on {{date}}",
+    "widened": "widened to other teams",
+    "colRequested": "Requested",
+    "colReserved": "Reserved",
+    "colGiven": "Given",
+    "colRemaining": "Remaining",
+    "noLegs": "No colleague has taken a share yet.",
+    "otherTeam": "(other team)",
+    "gave": "gave {{lines}}",
+    "reservedUntil": "reserved until {{time}}",
+    "rejectTitle": "Reject {{name}}’s share?",
+    "rejectDesc": "The colleague and the requester are notified; the request stays open to other colleagues.",
+    "reasonOptional": "Reason (optional)",
+    "rejectPlaceholder": "E.g. they have their round to finish"
+  }
+}

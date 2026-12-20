@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { AlarmClock, AlertTriangle, CalendarDays, ChevronRight, ClipboardCheck, Clock, FileText, Footprints, Users, X } from 'lucide-react'
 import { useMemo, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Page, PageHeader, QueryState } from '@/components/app/page'
 import { Pagination } from '@/components/app/pagination'
@@ -23,12 +24,17 @@ import { Card, Chart, Kpi, clock, dayLabel, hours, percent } from './components'
 import { StatsDetailSheet, type StatsTarget } from './StatsDetailSheet'
 
 const ALL = 'all'
-const WEEKDAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim']
+const WEEKDAY_KEYS = ['weekday.mon', 'weekday.tue', 'weekday.wed', 'weekday.thu', 'weekday.fri', 'weekday.sat', 'weekday.sun']
 
 type Metric = 'activeAgents' | 'hours' | 'forms'
-const METRICS: Record<Metric, string> = { activeAgents: 'Agents actifs', hours: 'Heures travaillées', forms: 'Formulaires' }
+const METRIC_KEYS: Record<Metric, string> = {
+  activeAgents: 'metricActiveAgents',
+  hours: 'metricHours',
+  forms: 'metricForms',
+}
 
 export function StatsPage() {
+  const { t } = useTranslation('stats')
   const { settings } = useMe()
   const groups = useGroups()
   const zoneList = useZones()
@@ -73,8 +79,12 @@ export function StatsPage() {
     [d],
   )
   const weekdays = useMemo(
-    () => WEEKDAYS.map((label, i) => ({ label, hours: hours(d?.weekdays.find((w) => w.weekday === i + 1)?.workedSeconds ?? 0) })),
-    [d],
+    () =>
+      WEEKDAY_KEYS.map((key, i) => ({
+        label: t(key),
+        hours: hours(d?.weekdays.find((w) => w.weekday === i + 1)?.workedSeconds ?? 0),
+      })),
+    [d, t],
   )
   const startHours = useMemo(() => {
     const list = d?.startHours ?? []
@@ -114,41 +124,38 @@ export function StatsPage() {
 
   return (
     <Page>
-      <PageHeader
-        title="Statistiques"
-        description="Vue d’ensemble de l’activité de vos agents, comparée à la période précédente. Cliquez sur un groupe, une zone, un agent ou un jour pour en voir le détail."
-      />
+      <PageHeader title={t('title')} description={t('desc')} />
 
       <div className="flex flex-wrap items-end gap-3 rounded-lg border bg-card p-3">
         <PeriodPicker period={period} />
         {settings.useGroups && (
           <FilterSelect
-            label="Groupe"
+            label={t('filterGroup')}
             value={groupId}
             onChange={setGroupId}
-            options={{ [ALL]: 'Tous les groupes', ...Object.fromEntries((groups.data ?? []).map((g) => [g.id, g.name])) }}
+            options={{ [ALL]: t('allGroups'), ...Object.fromEntries((groups.data ?? []).map((g) => [g.id, g.name])) }}
           />
         )}
         <FilterSelect
-          label="Zone"
+          label={t('filterZone')}
           value={zoneId}
           onChange={setZoneId}
-          options={{ [ALL]: 'Toutes les zones', ...Object.fromEntries((zoneList.data ?? []).map((z) => [z.id, z.name])) }}
+          options={{ [ALL]: t('allZones'), ...Object.fromEntries((zoneList.data ?? []).map((z) => [z.id, z.name])) }}
         />
         <FilterSelect
-          label="Agent"
+          label={t('filterAgent')}
           value={agentId}
           onChange={setAgentId}
-          options={{ [ALL]: 'Tous les agents', ...Object.fromEntries((agentList.data ?? []).map((a) => [a.id, fullName(a)])) }}
+          options={{ [ALL]: t('allAgents'), ...Object.fromEntries((agentList.data ?? []).map((a) => [a.id, fullName(a)])) }}
         />
         {filtersActive && (
           <Button variant="ghost" size="sm" onClick={resetFilters}>
-            <X aria-hidden /> Effacer les filtres
+            <X aria-hidden /> {t('clearFilters')}
           </Button>
         )}
         {d && (
           <p className="ml-auto text-xs text-muted-foreground">
-            Comparé au {formatDate(d.previous.from)} – {formatDate(d.previous.to)}
+            {t('comparedTo', { from: formatDate(d.previous.from), to: formatDate(d.previous.to) })}
           </p>
         )}
       </div>
@@ -159,66 +166,77 @@ export function StatsPage() {
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <Kpi
                 icon={Users}
-                label="Agents actifs"
+                label={t('kpiActiveAgents')}
                 value={`${k.activeAgents}`}
                 suffix={`/ ${k.totalAgents}`}
                 delta={[k.activeAgents, p.activeAgents]}
-                hint={`${formatNumber(percent(k.activeAgents, k.totalAgents))} % des agents ont travaillé`}
+                hint={t('kpiActiveAgentsHint', { percent: formatNumber(percent(k.activeAgents, k.totalAgents)) })}
               />
               <Kpi
                 icon={CalendarDays}
-                label="Journées travaillées"
+                label={t('kpiDaysWorked')}
                 value={formatNumber(k.days)}
                 delta={[k.days, p.days]}
-                hint={`${k.activeAgents ? formatNumber(k.days / k.activeAgents) : 0} par agent actif`}
+                hint={t('kpiDaysWorkedHint', { value: k.activeAgents ? formatNumber(k.days / k.activeAgents) : 0 })}
               />
               <Kpi
                 icon={Clock}
-                label="Temps travaillé"
+                label={t('kpiWorked')}
                 value={formatDuration(k.workedSeconds)}
                 delta={[k.workedSeconds, p.workedSeconds]}
-                hint={`${k.days ? formatDuration(k.workedSeconds / k.days) : '—'} par journée`}
+                hint={t('kpiWorkedHint', { value: k.days ? formatDuration(k.workedSeconds / k.days) : '—' })}
               />
               <Kpi
                 icon={AlarmClock}
-                label="Heure moyenne de début"
+                label={t('kpiAvgStart')}
                 value={clock(k.avgStartMinutes)}
-                hint={`${k.autoClosedDays} journée${k.autoClosedDays > 1 ? 's' : ''} non clôturée${k.autoClosedDays > 1 ? 's' : ''} par l’agent`}
+                hint={t('autoClosedByAgent', { count: k.autoClosedDays })}
               />
               <Kpi
                 icon={FileText}
-                label="Formulaires envoyés"
+                label={t('kpiForms')}
                 value={formatNumber(k.forms)}
                 delta={[k.forms, p.forms]}
-                hint={`${k.formsRejected} rejeté${k.formsRejected > 1 ? 's' : ''} (${formatNumber(percent(k.formsRejected, k.forms + k.formsRejected))} %) · ${k.days ? formatNumber(k.forms / k.days) : 0} par journée`}
+                hint={t('kpiFormsHint', {
+                  rejected: t('formsRejectedCount', { count: k.formsRejected }),
+                  pct: formatNumber(percent(k.formsRejected, k.forms + k.formsRejected)),
+                  perDay: k.days ? formatNumber(k.forms / k.days) : 0,
+                })}
               />
               <Kpi
                 icon={Footprints}
-                label="Distance parcourue"
+                label={t('kpiDistance')}
                 value={`${formatNumber(k.distanceKm)} km`}
                 delta={[k.distanceKm, p.distanceKm]}
-                hint={`${k.days ? formatNumber(Math.round((k.distanceKm / k.days) * 10) / 10) : 0} km par journée`}
+                hint={t('kpiDistanceHint', { value: k.days ? formatNumber(Math.round((k.distanceKm / k.days) * 10) / 10) : 0 })}
               />
               <Kpi
                 icon={AlertTriangle}
-                label="Positions hors zone"
+                label={t('kpiOutside')}
                 value={`${formatNumber(percent(k.outsidePositions, k.positions))} %`}
                 tone={percent(k.outsidePositions, k.positions) > 5 ? 'text-status-alert' : undefined}
-                hint={`${formatNumber(k.mockedPositions)} position${k.mockedPositions > 1 ? 's' : ''} simulée${k.mockedPositions > 1 ? 's' : ''} sur ${formatNumber(k.positions)}`}
+                hint={t('kpiOutsideHint', {
+                  mocked: t('mockedPositionsCount', { count: k.mockedPositions }),
+                  total: formatNumber(k.positions),
+                })}
               />
               <Kpi
                 icon={ClipboardCheck}
-                label="Demandes de zone"
+                label={t('kpiRequests')}
                 value={formatNumber(k.requests.total)}
-                hint={`${k.requests.needingApproval} à valider · délai moyen ${k.requests.avgResponseSeconds === null ? '—' : formatDuration(Math.max(60, k.requests.avgResponseSeconds))} · ${k.requests.unanswered} sans réponse`}
+                hint={t('kpiRequestsHint', {
+                  needing: k.requests.needingApproval,
+                  delay: k.requests.avgResponseSeconds === null ? '—' : formatDuration(Math.max(60, k.requests.avgResponseSeconds)),
+                  unanswered: k.requests.unanswered,
+                })}
               />
             </div>
 
             <Card
-              title="Activité jour par jour"
+              title={t('cardDaily')}
               actions={
-                <div className="flex gap-1" role="group" aria-label="Indicateur affiché">
-                  {(Object.keys(METRICS) as Metric[]).map((m) => (
+                <div className="flex gap-1" role="group" aria-label={t('metricAria')}>
+                  {(Object.keys(METRIC_KEYS) as Metric[]).map((m) => (
                     <Button
                       key={m}
                       size="sm"
@@ -226,7 +244,7 @@ export function StatsPage() {
                       aria-pressed={metric === m}
                       onClick={() => setMetric(m)}
                     >
-                      {METRICS[m]}
+                      {t(METRIC_KEYS[m])}
                     </Button>
                   ))}
                 </div>
@@ -235,36 +253,41 @@ export function StatsPage() {
               <Chart
                 data={daily}
                 dataKey={metric}
-                name={METRICS[metric]}
+                name={t(METRIC_KEYS[metric])}
                 onSelect={(i) => {
                   const day = daily[i]
                   if (day)
-                    open({ title: `Journée du ${formatDate(day.date)}`, subtitle: 'Activité de ce jour', from: day.date, to: day.date })
+                    open({
+                      title: t('detailDayTitle', { date: formatDate(day.date) }),
+                      subtitle: t('detailDaySubtitle'),
+                      from: day.date,
+                      to: day.date,
+                    })
                 }}
               />
-              <p className="mt-2 text-xs text-muted-foreground">Cliquez sur une barre pour voir le détail de la journée.</p>
+              <p className="mt-2 text-xs text-muted-foreground">{t('dailyHint')}</p>
             </Card>
 
             <div className="grid gap-5 lg:grid-cols-2">
-              <Card title="Heures par jour de la semaine">
-                <Chart data={weekdays} dataKey="hours" name="Heures travaillées" height={220} />
+              <Card title={t('cardWeekday')}>
+                <Chart data={weekdays} dataKey="hours" name={t('metricHours')} height={220} />
               </Card>
-              <Card title="Heure de début des journées">
-                <Chart data={startHours} dataKey="days" name="Journées" height={220} color="var(--status-active)" />
+              <Card title={t('cardStartHour')}>
+                <Chart data={startHours} dataKey="days" name={t('seriesDays')} height={220} color="var(--status-active)" />
               </Card>
             </div>
 
             {settings.useGroups && d.groups.length > 0 && (
-              <Card title="Par groupe" flush>
+              <Card title={t('cardByGroup')} flush>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Groupe</TableHead>
-                      <TableHead className="text-right">Agents actifs</TableHead>
-                      <TableHead className="text-right">Journées</TableHead>
-                      <TableHead className="text-right">Temps travaillé</TableHead>
-                      <TableHead className="text-right">Formulaires</TableHead>
-                      <TableHead className="text-right">Délai de validation</TableHead>
+                      <TableHead>{t('colGroup')}</TableHead>
+                      <TableHead className="text-right">{t('colActiveAgents')}</TableHead>
+                      <TableHead className="text-right">{t('colDays')}</TableHead>
+                      <TableHead className="text-right">{t('colWorked')}</TableHead>
+                      <TableHead className="text-right">{t('colForms')}</TableHead>
+                      <TableHead className="text-right">{t('colApprovalDelay')}</TableHead>
                       <TableHead className="w-8" />
                     </TableRow>
                   </TableHeader>
@@ -272,7 +295,7 @@ export function StatsPage() {
                     {groupsPaged.items.map((g) => (
                       <TableRow key={g.id} className="relative cursor-pointer">
                         <TableCell className="font-medium">
-                          <DetailButton onClick={() => open({ title: g.name, subtitle: 'Statistiques du groupe', groupId: g.id })}>
+                          <DetailButton onClick={() => open({ title: g.name, subtitle: t('detailGroupSubtitle'), groupId: g.id })}>
                             {g.name}
                           </DetailButton>
                         </TableCell>
@@ -283,15 +306,13 @@ export function StatsPage() {
                         <TableCell className="text-right tabular-nums">
                           {formatDuration(g.workedSeconds)}
                           <div className="text-xs text-muted-foreground">
-                            {g.days ? formatDuration(g.workedSeconds / g.days) : '—'} / journée
+                            {t('perDay', { value: g.days ? formatDuration(g.workedSeconds / g.days) : '—' })}
                           </div>
                         </TableCell>
                         <TableCell className="text-right tabular-nums">
                           {g.forms}
                           {g.formsRejected > 0 && (
-                            <div className="text-xs text-status-alert">
-                              {g.formsRejected} rejeté{g.formsRejected > 1 ? 's' : ''}
-                            </div>
+                            <div className="text-xs text-status-alert">{t('formsRejectedCount', { count: g.formsRejected })}</div>
                           )}
                         </TableCell>
                         <TableCell className="text-right tabular-nums">
@@ -309,15 +330,15 @@ export function StatsPage() {
             )}
 
             <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_24rem]">
-              <Card title="Par zone" flush>
+              <Card title={t('cardByZone')} flush>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Zone</TableHead>
-                      <TableHead className="text-right">Journées</TableHead>
-                      <TableHead className="text-right">Agents</TableHead>
-                      <TableHead className="text-right">Temps</TableHead>
-                      <TableHead className="w-40">Remplissage</TableHead>
+                      <TableHead>{t('colZone')}</TableHead>
+                      <TableHead className="text-right">{t('colDays')}</TableHead>
+                      <TableHead className="text-right">{t('colAgents')}</TableHead>
+                      <TableHead className="text-right">{t('colTime')}</TableHead>
+                      <TableHead className="w-40">{t('colOccupancy')}</TableHead>
                       <TableHead className="w-8" />
                     </TableRow>
                   </TableHeader>
@@ -325,7 +346,7 @@ export function StatsPage() {
                     {zonesPaged.items.map((z) => (
                       <TableRow key={z.id} className="relative cursor-pointer">
                         <TableCell className="font-medium">
-                          <DetailButton onClick={() => open({ title: z.name, subtitle: 'Statistiques de la zone', zoneId: z.id })}>
+                          <DetailButton onClick={() => open({ title: z.name, subtitle: t('detailZoneSubtitle'), zoneId: z.id })}>
                             {z.name}
                           </DetailButton>
                         </TableCell>
@@ -334,13 +355,13 @@ export function StatsPage() {
                         <TableCell className="text-right tabular-nums">{formatDuration(z.workedSeconds)}</TableCell>
                         <TableCell>
                           {z.occupancy === null ? (
-                            <span className="text-xs text-muted-foreground">Sans limite de places</span>
+                            <span className="text-xs text-muted-foreground">{t('noLimit')}</span>
                           ) : (
                             <div className="flex items-center gap-2">
                               <Progress
                                 value={Math.min(100, z.occupancy * 100)}
                                 className="h-1.5 flex-1"
-                                aria-label={`Remplissage de ${z.name}`}
+                                aria-label={t('occupancyAria', { zone: z.name })}
                               />
                               <span className="w-10 text-right text-xs tabular-nums">{Math.round(z.occupancy * 100)} %</span>
                             </div>
@@ -357,15 +378,15 @@ export function StatsPage() {
               </Card>
 
               <Card
-                title="Missions en cours"
+                title={t('cardOpenMissions')}
                 actions={
                   <span className="text-xs text-muted-foreground">
-                    {k.missions.achieved} atteintes · {k.missions.failed} échouées sur la période
+                    {t('missionsSummary', { achieved: k.missions.achieved, failed: k.missions.failed })}
                   </span>
                 }
               >
                 {d.openMissions.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">Aucune mission en cours.</p>
+                  <p className="text-sm text-muted-foreground">{t('noOpenMissions')}</p>
                 ) : (
                   <ul className="flex flex-col gap-4">
                     {d.openMissions.map((m) => (
@@ -376,10 +397,10 @@ export function StatsPage() {
                           </Link>
                           <span className="shrink-0 text-xs tabular-nums">{m.progress.percent} %</span>
                         </div>
-                        <Progress value={m.progress.percent} className="mt-1.5 h-1.5" aria-label={`Progression de ${m.title}`} />
+                        <Progress value={m.progress.percent} className="mt-1.5 h-1.5" aria-label={t('missionProgressAria', { title: m.title })} />
                         <p className="mt-1 text-xs text-muted-foreground">
                           {formatNumber(m.progress.current)} / {formatNumber(m.progress.target)}
-                          {m.dueDate && ` · avant le ${formatDate(m.dueDate)}`}
+                          {m.dueDate && t('missionDue', { date: formatDate(m.dueDate) })}
                         </p>
                       </li>
                     ))}
@@ -389,14 +410,14 @@ export function StatsPage() {
             </div>
 
             <Card
-              title={`Agents (${d.agents.length})`}
+              title={t('cardAgents', { count: d.agents.length })}
               flush
               actions={
                 <SearchInput
                   value={agentSearch}
                   onChange={setAgentSearch}
-                  placeholder="Rechercher un agent"
-                  label="Rechercher un agent"
+                  placeholder={t('searchAgent')}
+                  label={t('searchAgent')}
                   className="w-56"
                 />
               }
@@ -404,13 +425,13 @@ export function StatsPage() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-10">#</TableHead>
-                    <TableHead>Agent</TableHead>
-                    <TableHead className="text-right">Journées</TableHead>
-                    <TableHead className="text-right">Temps travaillé</TableHead>
-                    <TableHead className="text-right">Formulaires</TableHead>
-                    <TableHead className="text-right">Distance</TableHead>
-                    <TableHead className="text-right">Fins auto</TableHead>
+                    <TableHead className="w-10">{t('colRank')}</TableHead>
+                    <TableHead>{t('colAgent')}</TableHead>
+                    <TableHead className="text-right">{t('colDays')}</TableHead>
+                    <TableHead className="text-right">{t('colWorked')}</TableHead>
+                    <TableHead className="text-right">{t('colForms')}</TableHead>
+                    <TableHead className="text-right">{t('colDistance')}</TableHead>
+                    <TableHead className="text-right">{t('colAutoClosed')}</TableHead>
                     <TableHead className="w-8" />
                   </TableRow>
                 </TableHeader>
@@ -418,7 +439,7 @@ export function StatsPage() {
                   {agentsPaged.items.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={8} className="py-8 text-center text-sm text-muted-foreground">
-                        Aucun agent ne correspond.
+                        {t('agentsEmpty')}
                       </TableCell>
                     </TableRow>
                   )}
@@ -428,7 +449,11 @@ export function StatsPage() {
                       <TableCell>
                         <DetailButton
                           onClick={() =>
-                            open({ title: fullName(a), subtitle: a.groupName ? `Agent · ${a.groupName}` : 'Agent', agentId: a.id })
+                            open({
+                              title: fullName(a),
+                              subtitle: a.groupName ? t('agentSubtitleGroup', { group: a.groupName }) : t('agentSubtitle'),
+                              agentId: a.id,
+                            })
                           }
                         >
                           {fullName(a)}
@@ -438,14 +463,12 @@ export function StatsPage() {
                       <TableCell className="text-right tabular-nums">{a.days}</TableCell>
                       <TableCell className="text-right tabular-nums">
                         {formatDuration(a.workedSeconds)}
-                        <div className="text-xs text-muted-foreground">{formatDuration(a.workedSeconds / a.days)} / journée</div>
+                        <div className="text-xs text-muted-foreground">{t('perDay', { value: formatDuration(a.workedSeconds / a.days) })}</div>
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
                         {a.forms}
                         {a.formsRejected > 0 && (
-                          <div className="text-xs text-status-alert">
-                            {a.formsRejected} rejeté{a.formsRejected > 1 ? 's' : ''}
-                          </div>
+                          <div className="text-xs text-status-alert">{t('formsRejectedCount', { count: a.formsRejected })}</div>
                         )}
                       </TableCell>
                       <TableCell className="text-right tabular-nums">{formatNumber(a.distanceKm)} km</TableCell>

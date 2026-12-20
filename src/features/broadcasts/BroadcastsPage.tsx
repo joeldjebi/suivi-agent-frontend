@@ -1,5 +1,6 @@
 import { Role } from '@suivi/shared'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import type { TFunction } from 'i18next'
 import {
   BellRing,
   Check,
@@ -15,6 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Page, PageHeader } from '@/components/app/page'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -28,7 +30,6 @@ import { Textarea } from '@/components/ui/textarea'
 import { api, errorCode, errorMessage } from '@/lib/api'
 import { useMe } from '@/lib/auth'
 import { fullName } from '@/lib/format'
-import { roleLabel } from '@/lib/labels'
 import { useAllUsers, useApiMutation, useZones } from '@/lib/queries'
 import type { Mission, Page as PageOf } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -55,33 +56,27 @@ interface Preview {
 const TITLE_MAX = 65
 const BODY_MAX = 500
 
-const TARGETS: { value: Target; label: string; hint: string; icon: LucideIcon }[] = [
-  { value: 'all', label: 'Tout le monde', hint: 'Agents et chefs d’équipe', icon: BellRing },
-  { value: 'agents', label: 'Les agents', hint: 'Tous les agents actifs', icon: Users },
-  { value: 'leads', label: 'Les chefs d’équipe', hint: 'Tous les chefs actifs', icon: UserCog },
-  { value: 'users', label: 'Personnes choisies', hint: 'Un ou plusieurs agents ou chefs', icon: UsersRound },
-  { value: 'zones', label: 'Par zone', hint: 'Les agents de ces zones', icon: MapPinned },
-  { value: 'missions', label: 'Par mission', hint: 'Les agents de ces missions', icon: Target },
+const TARGETS: { value: Target; icon: LucideIcon }[] = [
+  { value: 'all', icon: BellRing },
+  { value: 'agents', icon: Users },
+  { value: 'leads', icon: UserCog },
+  { value: 'users', icon: UsersRound },
+  { value: 'zones', icon: MapPinned },
+  { value: 'missions', icon: Target },
 ]
 
-const targetLabel = Object.fromEntries(TARGETS.map((t) => [t.value, t.label])) as Record<Target, string>
-
 /** Résumé d'une audience pour l'historique. */
-function audienceSummary(a: Audience): string {
-  const n = (ids: string[] | undefined, one: string, many: string) => {
-    const c = ids?.length ?? 0
-    return `${c} ${c > 1 ? many : one}`
-  }
-  const leads = a.includeLeads ? ', chefs compris' : ''
+function audienceSummary(a: Audience, t: TFunction<'broadcasts'>): string {
+  const leads = a.includeLeads ? t('summary.leadsSuffix') : ''
   switch (a.target) {
     case 'users':
-      return n(a.userIds, 'personne choisie', 'personnes choisies')
+      return t('summary.people', { count: a.userIds?.length ?? 0 })
     case 'zones':
-      return `${n(a.zoneIds, 'zone', 'zones')}${leads}`
+      return `${t('summary.zones', { count: a.zoneIds?.length ?? 0 })}${leads}`
     case 'missions':
-      return `${n(a.missionIds, 'mission', 'missions')}${leads}`
+      return `${t('summary.missions', { count: a.missionIds?.length ?? 0 })}${leads}`
     default:
-      return targetLabel[a.target] ?? a.target
+      return t(`target.${a.target}.label`)
   }
 }
 
@@ -106,10 +101,13 @@ export function BroadcastsPage() {
   const [missionIds, setMissionIds] = useState<string[]>([])
   const [includeLeads, setIncludeLeads] = useState(false)
   const [title, setTitle] = useState('')
+  const [titleEn, setTitleEn] = useState('')
   const [body, setBody] = useState('')
+  const [bodyEn, setBodyEn] = useState('')
   const [confirming, setConfirming] = useState(false)
   const [tried, setTried] = useState(false)
   const { tenant } = useMe()
+  const { t } = useTranslation('broadcasts')
 
   const audience = useMemo<Audience>(
     () => ({
@@ -132,58 +130,64 @@ export function BroadcastsPage() {
   const count = preview.isError ? 0 : (preview.data?.total ?? 0)
 
   const send = useApiMutation(
-    () => api.post<{ recipients: number; reachable: number }>('/broadcasts', { title: title.trim(), body: body.trim(), audience }),
+    () =>
+      api.post<{ recipients: number; reachable: number }>('/broadcasts', {
+        title: title.trim(),
+        title_en: titleEn.trim() || undefined,
+        body: body.trim(),
+        body_en: bodyEn.trim() || undefined,
+        audience,
+      }),
     {
       invalidate: [['broadcasts']],
       onSuccess: () => {
         setConfirming(false)
         setTitle('')
+        setTitleEn('')
         setBody('')
+        setBodyEn('')
         setTried(false)
       },
-      success: 'Notification envoyée',
+      success: t('toast.sent'),
     },
   )
 
-  const titleError = tried && title.trim().length < 2 ? 'Titre requis' : null
-  const bodyError = tried && body.trim().length < 2 ? 'Message requis' : null
+  const titleError = tried && title.trim().length < 2 ? t('compose.titleRequired') : null
+  const bodyError = tried && body.trim().length < 2 ? t('compose.bodyRequired') : null
   const ready = title.trim().length >= 2 && body.trim().length >= 2 && count > 0 && !preview.isFetching
 
   return (
     <Page>
-      <PageHeader
-        title="Notifications aux équipes"
-        description="Prévenez vos agents et chefs d’équipe sur leur téléphone, même application fermée."
-      />
+      <PageHeader title={t('page.title')} description={t('page.description')} />
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Card>
           <CardHeader>
-            <CardTitle>Nouvelle notification</CardTitle>
-            <CardDescription>Choisissez les destinataires, puis rédigez un message court et clair.</CardDescription>
+            <CardTitle>{t('compose.title')}</CardTitle>
+            <CardDescription>{t('compose.description')}</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-6">
             <fieldset className="flex flex-col gap-3">
-              <legend className="mb-3 text-sm font-medium">Destinataires</legend>
-              <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3" role="radiogroup" aria-label="Destinataires">
-                {TARGETS.map((t) => {
-                  const on = target === t.value
+              <legend className="mb-3 text-sm font-medium">{t('compose.recipients')}</legend>
+              <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3" role="radiogroup" aria-label={t('compose.recipients')}>
+                {TARGETS.map((tg) => {
+                  const on = target === tg.value
                   return (
                     <button
-                      key={t.value}
+                      key={tg.value}
                       type="button"
                       role="radio"
                       aria-checked={on}
-                      onClick={() => setTarget(t.value)}
+                      onClick={() => setTarget(tg.value)}
                       className={cn(
                         'flex min-h-14 items-start gap-3 rounded-lg border p-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
                         on ? 'border-primary bg-primary/5' : 'hover:bg-muted/50',
                       )}
                     >
-                      <t.icon className={cn('mt-0.5 size-4 shrink-0', on ? 'text-primary' : 'text-muted-foreground')} aria-hidden />
+                      <tg.icon className={cn('mt-0.5 size-4 shrink-0', on ? 'text-primary' : 'text-muted-foreground')} aria-hidden />
                       <span className="min-w-0">
-                        <span className="block text-sm font-medium">{t.label}</span>
-                        <span className="block text-xs text-muted-foreground">{t.hint}</span>
+                        <span className="block text-sm font-medium">{t(`target.${tg.value}.label`)}</span>
+                        <span className="block text-xs text-muted-foreground">{t(`target.${tg.value}.hint`)}</span>
                       </span>
                     </button>
                   )
@@ -196,43 +200,45 @@ export function BroadcastsPage() {
               {(target === 'zones' || target === 'missions') && (
                 <Field orientation="horizontal">
                   <FieldContent>
-                    <FieldLabel htmlFor="broadcast-leads">Inclure les chefs d’équipe</FieldLabel>
-                    <FieldDescription>Les chefs des groupes concernés reçoivent aussi la notification.</FieldDescription>
+                    <FieldLabel htmlFor="broadcast-leads">{t('compose.includeLeads')}</FieldLabel>
+                    <FieldDescription>{t('compose.includeLeadsHint')}</FieldDescription>
                   </FieldContent>
                   <Switch id="broadcast-leads" checked={includeLeads} onCheckedChange={setIncludeLeads} />
                 </Field>
               )}
-              {target === 'zones' && (
-                <p className="text-xs text-muted-foreground">
-                  Agents des groupes rattachés à ces zones, et agents qui y ont travaillé ces 30 derniers jours.
-                </p>
-              )}
-              {target === 'missions' && (
-                <p className="text-xs text-muted-foreground">
-                  Agent ou groupe assigné ; pour une mission ouverte, les agents de ses zones.
-                </p>
-              )}
+              {target === 'zones' && <p className="text-xs text-muted-foreground">{t('compose.zonesNote')}</p>}
+              {target === 'missions' && <p className="text-xs text-muted-foreground">{t('compose.missionsNote')}</p>}
             </fieldset>
 
             <div className="flex flex-col gap-4">
               <Field data-invalid={!!titleError}>
                 <div className="flex items-baseline justify-between gap-2">
-                  <FieldLabel htmlFor="broadcast-title">Titre</FieldLabel>
+                  <FieldLabel htmlFor="broadcast-title">{t('compose.titleLabel')}</FieldLabel>
                   <Counter value={title.length} max={TITLE_MAX} />
                 </div>
                 <Input
                   id="broadcast-title"
                   value={title}
                   maxLength={TITLE_MAX}
-                  placeholder="Ex. Réunion d’équipe demain"
+                  placeholder={t('compose.titlePlaceholder')}
                   aria-invalid={!!titleError}
                   onChange={(e) => setTitle(e.target.value)}
                 />
                 {titleError && <p className="text-sm text-destructive">{titleError}</p>}
               </Field>
+              <Field>
+                <FieldLabel htmlFor="broadcast-title-en">{t('compose.titleEnLabel')}</FieldLabel>
+                <Input
+                  id="broadcast-title-en"
+                  value={titleEn}
+                  maxLength={TITLE_MAX}
+                  placeholder={t('compose.enPlaceholder')}
+                  onChange={(e) => setTitleEn(e.target.value)}
+                />
+              </Field>
               <Field data-invalid={!!bodyError}>
                 <div className="flex items-baseline justify-between gap-2">
-                  <FieldLabel htmlFor="broadcast-body">Message</FieldLabel>
+                  <FieldLabel htmlFor="broadcast-body">{t('compose.bodyLabel')}</FieldLabel>
                   <Counter value={body.length} max={BODY_MAX} />
                 </div>
                 <Textarea
@@ -240,27 +246,39 @@ export function BroadcastsPage() {
                   value={body}
                   rows={4}
                   maxLength={BODY_MAX}
-                  placeholder="Ex. Rendez-vous à 8 h au siège avec vos tenues."
+                  placeholder={t('compose.bodyPlaceholder')}
                   aria-invalid={!!bodyError}
                   onChange={(e) => setBody(e.target.value)}
                 />
                 {bodyError ? (
                   <p className="text-sm text-destructive">{bodyError}</p>
                 ) : (
-                  <FieldDescription>Le téléphone affiche les premières lignes ; le message complet est dans l’app.</FieldDescription>
+                  <FieldDescription>{t('compose.bodyHint')}</FieldDescription>
                 )}
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="broadcast-body-en">{t('compose.bodyEnLabel')}</FieldLabel>
+                <Textarea
+                  id="broadcast-body-en"
+                  value={bodyEn}
+                  rows={4}
+                  maxLength={BODY_MAX}
+                  placeholder={t('compose.enPlaceholder')}
+                  onChange={(e) => setBodyEn(e.target.value)}
+                />
+                <FieldDescription>{t('compose.enHint')}</FieldDescription>
               </Field>
             </div>
 
             <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-sm text-muted-foreground" aria-live="polite">
                 {emptySelection
-                  ? 'Sélectionnez au moins un élément.'
+                  ? t('compose.selectAtLeastOne')
                   : preview.isError
                     ? errorMessage(preview.error)
                     : count === 0 && preview.isSuccess
-                      ? 'Personne ne correspond à ces destinataires.'
-                      : `${count} destinataire${count > 1 ? 's' : ''}`}
+                      ? t('compose.noMatch')
+                      : t('compose.recipientCount', { count })}
               </p>
               <Button
                 onClick={() => {
@@ -269,7 +287,7 @@ export function BroadcastsPage() {
                 }}
                 disabled={count === 0}
               >
-                <Send aria-hidden /> Envoyer
+                <Send aria-hidden /> {t('compose.send')}
               </Button>
             </div>
           </CardContent>
@@ -281,15 +299,13 @@ export function BroadcastsPage() {
         </div>
       </div>
 
-      <BroadcastHistory audienceSummary={audienceSummary} />
+      <BroadcastHistory audienceSummary={(a) => audienceSummary(a, t)} />
 
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>
-              Envoyer à {count} personne{count > 1 ? 's' : ''} ?
-            </DialogTitle>
-            <DialogDescription>{audienceSummary(audience)}. La notification ne pourra pas être retirée une fois envoyée.</DialogDescription>
+            <DialogTitle>{t('confirm.title', { count })}</DialogTitle>
+            <DialogDescription>{t('confirm.description', { summary: audienceSummary(audience, t) })}</DialogDescription>
           </DialogHeader>
           <div className="rounded-lg border bg-muted/40 p-3 text-sm">
             <div className="font-medium">{title.trim()}</div>
@@ -297,11 +313,11 @@ export function BroadcastsPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setConfirming(false)}>
-              Annuler
+              {t('common:cancel')}
             </Button>
             <Button onClick={() => send.mutate(undefined)} disabled={send.isPending}>
               {send.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />}
-              Envoyer
+              {t('compose.send')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -320,10 +336,11 @@ function Counter({ value, max }: { value: number; max: number }) {
 
 /** Aperçu de la notification telle qu'elle s'affiche sur un téléphone verrouillé. */
 function PhonePreview({ structure, title, body }: { structure: string; title: string; body: string }) {
+  const { t } = useTranslation('broadcasts')
   return (
     <Card className="overflow-hidden p-0">
       <div className="bg-gradient-to-b from-slate-800 to-slate-900 px-4 pt-6 pb-8 text-white">
-        <p className="text-center text-xs text-white/60">Aperçu sur le téléphone</p>
+        <p className="text-center text-xs text-white/60">{t('phone.preview')}</p>
         <p className="mt-1 text-center text-4xl font-light tabular-nums">09:41</p>
         <div className="mt-5 rounded-2xl bg-white/15 p-3 backdrop-blur-sm">
           <div className="flex items-center gap-2 text-[11px] text-white/70">
@@ -331,10 +348,10 @@ function PhonePreview({ structure, title, body }: { structure: string; title: st
               <Smartphone className="size-3" aria-hidden />
             </span>
             <span className="flex-1 truncate uppercase">{structure}</span>
-            <span>maintenant</span>
+            <span>{t('phone.now')}</span>
           </div>
-          <p className={cn('mt-2 truncate text-sm font-semibold', !title && 'text-white/50')}>{title || 'Titre de la notification'}</p>
-          <p className={cn('line-clamp-3 text-sm', body ? 'text-white/90' : 'text-white/50')}>{body || 'Votre message apparaîtra ici.'}</p>
+          <p className={cn('mt-2 truncate text-sm font-semibold', !title && 'text-white/50')}>{title || t('phone.titlePlaceholder')}</p>
+          <p className={cn('line-clamp-3 text-sm', body ? 'text-white/90' : 'text-white/50')}>{body || t('phone.bodyPlaceholder')}</p>
         </div>
       </div>
     </Card>
@@ -342,37 +359,34 @@ function PhonePreview({ structure, title, body }: { structure: string; title: st
 }
 
 function ReachCard({ preview, loading }: { preview: Preview | undefined; loading: boolean }) {
+  const { t } = useTranslation('broadcasts')
   const share = preview?.total ? Math.round((preview.reachable / preview.total) * 100) : 0
   return (
     <Card className={cn(loading && 'opacity-70')}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          Destinataires {loading && <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden />}
+          {t('reach.title')} {loading && <Loader2 className="size-4 animate-spin text-muted-foreground" aria-hidden />}
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         <div className="flex items-baseline gap-2">
           <span className="text-3xl font-semibold tabular-nums">{preview?.total ?? 0}</span>
           <span className="text-sm text-muted-foreground">
-            {preview
-              ? `${preview.agents} agent${preview.agents > 1 ? 's' : ''} · ${preview.leads} chef${preview.leads > 1 ? 's' : ''}`
-              : ''}
+            {preview ? `${t('reach.agents', { count: preview.agents })} · ${t('reach.leads', { count: preview.leads })}` : ''}
           </span>
         </div>
         {preview && preview.total > 0 && (
           <>
             <div className="flex flex-col gap-1.5">
               <div className="flex justify-between text-sm">
-                <span>Notifications activées</span>
+                <span>{t('reach.enabled')}</span>
                 <span className="font-medium tabular-nums">
                   {preview.reachable} / {preview.total}
                 </span>
               </div>
-              <Progress value={share} aria-label="Part des destinataires joignables sur leur téléphone" />
+              <Progress value={share} aria-label={t('reach.progressAria')} />
               <p className="text-xs text-muted-foreground">
-                {preview.reachable < preview.total
-                  ? 'Les autres la verront dans la liste des notifications de l’app.'
-                  : 'Tous la recevront sur leur téléphone.'}
+                {preview.reachable < preview.total ? t('reach.someUnreachable') : t('reach.allReachable')}
               </p>
             </div>
             <ul className="flex flex-col gap-1 text-sm">
@@ -382,7 +396,7 @@ function ReachCard({ preview, loading }: { preview: Preview | undefined; loading
                 </li>
               ))}
               {preview.total > preview.sample.length && (
-                <li className="text-xs text-muted-foreground">et {preview.total - preview.sample.length} autre(s)</li>
+                <li className="text-xs text-muted-foreground">{t('reach.more', { count: preview.total - preview.sample.length })}</li>
               )}
             </ul>
           </>
@@ -414,6 +428,7 @@ function Checklist({
   empty: string
   loading?: boolean
 }) {
+  const { t } = useTranslation('broadcasts')
   const [search, setSearch] = useState('')
   const q = search.trim().toLocaleLowerCase('fr')
   const shown = q ? options.filter((o) => `${o.label} ${o.hint ?? ''}`.toLocaleLowerCase('fr').includes(q)) : options
@@ -432,7 +447,7 @@ function Checklist({
           />
         </div>
         <div className="flex items-center gap-2 text-sm">
-          <span className="text-muted-foreground tabular-nums">{value.length} sélectionné(s)</span>
+          <span className="text-muted-foreground tabular-nums">{t('picker.selected', { count: value.length })}</span>
           <Button
             variant="ghost"
             size="sm"
@@ -443,17 +458,17 @@ function Checklist({
               )
             }
           >
-            {allShown ? 'Tout retirer' : 'Tout cocher'}
+            {allShown ? t('picker.clearAll') : t('picker.selectAll')}
           </Button>
         </div>
       </div>
       <div className="grid max-h-64 gap-0.5 overflow-y-auto sm:grid-cols-2">
         {loading ? (
           <p className="flex items-center gap-2 p-2 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" aria-hidden /> Chargement…
+            <Loader2 className="size-4 animate-spin" aria-hidden /> {t('common:loading')}
           </p>
         ) : shown.length === 0 ? (
-          <p className="p-2 text-sm text-muted-foreground">{q ? 'Aucun résultat.' : empty}</p>
+          <p className="p-2 text-sm text-muted-foreground">{q ? t('picker.noResults') : empty}</p>
         ) : (
           shown.map((o) => {
             const checked = value.includes(o.id)
@@ -474,24 +489,26 @@ function Checklist({
 }
 
 function PeoplePicker({ value, onChange }: { value: string[]; onChange: (ids: string[]) => void }) {
+  const { t } = useTranslation('broadcasts')
   const users = useAllUsers()
   const options = (users.data ?? [])
     .filter((u) => u.isActive && u.role !== Role.Admin)
     .sort((a, b) => a.lastName.localeCompare(b.lastName, 'fr'))
-    .map((u) => ({ id: u.id, label: fullName(u), hint: roleLabel[u.role] }))
+    .map((u) => ({ id: u.id, label: fullName(u), hint: t(`common:roles.${u.role}`) }))
   return (
     <Checklist
       options={options}
       value={value}
       onChange={onChange}
-      placeholder="Rechercher un agent ou un chef"
-      empty="Aucun agent ni chef actif."
+      placeholder={t('picker.peoplePlaceholder')}
+      empty={t('picker.peopleEmpty')}
       loading={users.isPending}
     />
   )
 }
 
 function ZonesPicker({ value, onChange }: { value: string[]; onChange: (ids: string[]) => void }) {
+  const { t } = useTranslation('broadcasts')
   const zones = useZones()
   const options = (zones.data ?? []).map((z) => ({ id: z.id, label: z.name }))
   return (
@@ -499,14 +516,15 @@ function ZonesPicker({ value, onChange }: { value: string[]; onChange: (ids: str
       options={options}
       value={value}
       onChange={onChange}
-      placeholder="Rechercher une zone"
-      empty="Aucune zone active."
+      placeholder={t('picker.zonesPlaceholder')}
+      empty={t('picker.zonesEmpty')}
       loading={zones.isPending}
     />
   )
 }
 
 function MissionsPicker({ value, onChange }: { value: string[]; onChange: (ids: string[]) => void }) {
+  const { t } = useTranslation('broadcasts')
   const missions = useQuery({
     queryKey: ['missions', 'broadcast-options'],
     queryFn: async () => (await api.get<PageOf<Mission>>('/missions', { params: { limit: 200 } })).data.items,
@@ -514,15 +532,19 @@ function MissionsPicker({ value, onChange }: { value: string[]; onChange: (ids: 
   const options = (missions.data ?? []).map((m) => ({
     id: m.id,
     label: m.title,
-    hint: m.assigneeAgentId ? 'Assignée à un agent' : m.assigneeGroupId ? 'Assignée à un groupe' : 'Ouverte',
+    hint: m.assigneeAgentId
+      ? t('picker.missionHint.agent')
+      : m.assigneeGroupId
+        ? t('picker.missionHint.group')
+        : t('picker.missionHint.open'),
   }))
   return (
     <Checklist
       options={options}
       value={value}
       onChange={onChange}
-      placeholder="Rechercher une mission"
-      empty="Aucune mission en cours."
+      placeholder={t('picker.missionsPlaceholder')}
+      empty={t('picker.missionsEmpty')}
       loading={missions.isPending}
     />
   )

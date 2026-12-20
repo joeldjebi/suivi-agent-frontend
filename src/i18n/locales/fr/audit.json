@@ -1,0 +1,66 @@
+{
+  "title": "Journal d'accès",
+  "desc": "Connexions et modifications effectuées dans votre espace.",
+  "empty": "Journal vide",
+  "col": {
+    "date": "Date",
+    "user": "Utilisateur",
+    "action": "Action",
+    "result": "Résultat",
+    "ip": "Adresse IP"
+  },
+  "outcome": {
+    "granted": "Réussi",
+    "denied": "Refusé"
+  },
+  "verb": {
+    "add": "Ajout",
+    "remove": "Suppression",
+    "decision": "Décision",
+    "refusal": "Refus",
+    "modification": "Modification"
+  },
+  "entry": "{{subject}} · {{verb}}",
+  "action": {
+    "register": "Création de l’espace",
+    "login": "Connexion",
+    "loginFailed": "Échec de connexion"
+  },
+  "subjectFallback": "Espace",
+  "subject": {
+    "Alerts": "Alertes",
+    "Auth": "Compte",
+    "Billing": "Facturation",
+    "Branding": "Personnalisation",
+    "Broadcasts": "Notifications aux équipes",
+    "Days": "Journées",
+    "Devices": "Téléphones",
+    "Exports": "Exports",
+    "Groups": "Groupes",
+    "Me": "Profil",
+    "MissionTypes": "Formulaires",
+    "Missions": "Missions",
+    "Notifications": "Notifications",
+    "Onboarding": "Démarrage",
+    "Orders": "Commandes",
+    "Outlets": "Points de vente",
+    "Payroll": "Rémunération",
+    "Photos": "Photos",
+    "Positions": "Positions",
+    "Products": "Produits",
+    "Reports": "Rapports",
+    "Safety": "Sécurité",
+    "Settings": "Paramètres",
+    "Setup": "Démarrage",
+    "Subscriptions": "Abonnement",
+    "Suggestions": "Produits signalés",
+    "Support": "Assistance",
+    "TeamLeads": "Chefs d’équipe",
+    "Users": "Utilisateurs",
+    "ZoneRequests": "Demandes de zone",
+    "Zones": "Zones"
+  },
+  "prev": "Précédent",
+  "next": "Suivant",
+  "pageOf": "Page {{page}} / {{pages}}"
+}

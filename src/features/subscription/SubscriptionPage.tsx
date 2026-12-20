@@ -24,6 +24,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { InvoiceLines } from '@/components/app/invoice-lines'
 import { EmptyState, Page, PageHeader, QueryState } from '@/components/app/page'
@@ -36,14 +37,28 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { api, errorCode, errorMessage } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { formatDate } from '@/lib/format'
-import { BASE_FEATURES, featureLabel, formatMoney, planName, subscriptionStatusLabel } from '@/lib/subscription'
+import { formatMoney, planName } from '@/lib/subscription'
 import type { Invoice, Plan, SubscriptionDetails } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
-const monthLabel = (month: string) =>
-  new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
-    new Date(`${month.slice(0, 7)}-15T12:00:00Z`),
-  )
+/** Fonctionnalités par formule, dans l'ordre d'affichage (libellés dans common:feature.*). */
+const FEATURE_KEYS = [
+  'groups',
+  'manual_approval',
+  'missions',
+  'branding',
+  'exports',
+  'stats',
+  'team_leads',
+  'audit',
+  'payroll',
+  'push_notifications',
+  'points_of_sale',
+  'product_audits',
+  'orders',
+  'van_sales',
+  'photo_ai',
+] as const
 
 const STATUS_TONE: Record<SubscriptionStatus, 'active' | 'info' | 'paused' | 'alert' | 'ended'> = {
   trialing: 'info',
@@ -54,6 +69,12 @@ const STATUS_TONE: Record<SubscriptionStatus, 'active' | 'info' | 'paused' | 'al
 }
 
 export function SubscriptionPage() {
+  const { t, i18n } = useTranslation('subscription')
+  const monthLabel = (month: string) =>
+    new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+      new Date(`${month.slice(0, 7)}-15T12:00:00Z`),
+    )
+  const planLabel = (code: string) => t(`common:plan.${code}`, { defaultValue: planName(code) })
   const { reload } = useAuth()
   const queryClient = useQueryClient()
   const details = useQuery({
@@ -79,7 +100,7 @@ export function SubscriptionPage() {
     onSuccess: async (data) => {
       queryClient.setQueryData(['subscription'], data)
       setChoice(null)
-      toast.success('Abonnement mis à jour')
+      toast.success(t('toast.updated'))
       // Les fonctionnalités ouvertes changent : le menu et les pages s'adaptent.
       await reload()
     },
@@ -107,10 +128,7 @@ export function SubscriptionPage() {
 
   return (
     <Page>
-      <PageHeader
-        title="Abonnement"
-        description="Votre formule, son coût et vos factures. Chaque formule est un forfait mensuel qui inclut un nombre de chefs d’équipe et d’agents."
-      />
+      <PageHeader title={t('page.title')} description={t('page.desc')} />
 
       <QueryState query={details}>
         {d && sub && (
@@ -122,10 +140,8 @@ export function SubscriptionPage() {
               >
                 <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
                 <div>
-                  <p className="font-medium">Abonnement suspendu</p>
-                  <p>
-                    Vos agents et chefs d’équipe n’ont plus accès à l’application. Réglez les factures en attente pour rétablir l’accès.
-                  </p>
+                  <p className="font-medium">{t('suspended.title')}</p>
+                  <p>{t('suspended.body')}</p>
                 </div>
               </div>
             )}
@@ -134,11 +150,13 @@ export function SubscriptionPage() {
               <div className="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm">
                 <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
                 <div>
-                  <p className="font-medium">Votre tarif est garanti jusqu’au {formatDate(d.legacy.until)}</p>
+                  <p className="font-medium">{t('legacy.title', { date: formatDate(d.legacy.until) })}</p>
                   <p className="text-muted-foreground">
-                    Vous gardez vos conditions actuelles : {formatMoney(d.legacy.current, d.currency)} par mois pour la formule{' '}
-                    {d.plan.name}. Ensuite, elle passera à {formatMoney(d.legacy.after, d.currency)} par mois (hors options). Changer
-                    de formule met fin à cette garantie.
+                    {t('legacy.body', {
+                      current: formatMoney(d.legacy.current, d.currency),
+                      plan: d.plan.name,
+                      after: formatMoney(d.legacy.after, d.currency),
+                    })}
                   </p>
                 </div>
               </div>
@@ -147,75 +165,69 @@ export function SubscriptionPage() {
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               <div className="rounded-lg border bg-card p-4">
                 <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <CreditCard className="size-4" aria-hidden /> Formule actuelle
+                  <CreditCard className="size-4" aria-hidden /> {t('card.currentPlan')}
                 </p>
                 <p className="mt-1 flex flex-wrap items-center gap-2 text-2xl font-semibold">
                   {d.plan.name}
                   <StatusPill
                     tone={STATUS_TONE[sub.status]}
                     icon={sub.status === SubscriptionStatus.Trialing ? Sparkles : CheckCircle2}
-                    label={subscriptionStatusLabel[sub.status]}
+                    label={t(`common:subscriptionStatus.${sub.status}`)}
                   />
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   {sub.billingCycle === BillingCycle.Annual
-                    ? `Engagement annuel (−${d.annualDiscountPercent} %)`
-                    : 'Sans engagement, mensuel'}
-                  {committed && ` jusqu’au ${formatDate(sub.commitmentEndsAt)}`}
+                    ? t('cycle.annualEngaged', { percent: d.annualDiscountPercent })
+                    : t('cycle.monthlyNoCommit')}
+                  {committed && ` ${t('cycle.until', { date: formatDate(sub.commitmentEndsAt) })}`}
                 </p>
                 {d.trialDaysLeft !== null && (
-                  <p className="mt-2 text-sm text-primary">
-                    Essai gratuit : {d.trialDaysLeft} jour{d.trialDaysLeft > 1 ? 's' : ''} restant{d.trialDaysLeft > 1 ? 's' : ''}, toutes
-                    les fonctionnalités incluses.
-                  </p>
+                  <p className="mt-2 text-sm text-primary">{t('trial.left', { count: d.trialDaysLeft })}</p>
                 )}
               </div>
               <div className="rounded-lg border bg-card p-4">
                 <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Clock className="size-4" aria-hidden /> Estimation de {monthLabel(d.estimate.month)}
+                  <Clock className="size-4" aria-hidden /> {t('card.estimateOf', { month: monthLabel(d.estimate.month) })}
                 </p>
                 <p className="mt-1 text-2xl font-semibold tabular-nums">{formatMoney(d.estimate.amount, d.currency)}</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Forfait {formatMoney(d.estimate.basePrice, d.currency)}
+                  {t('est.base', { amount: formatMoney(d.estimate.basePrice, d.currency) })}
                   {d.estimate.extraAgents > 0 &&
-                    ` + ${d.estimate.extraAgents} agent${d.estimate.extraAgents > 1 ? 's' : ''} × ${formatMoney(d.estimate.extraAgentPrice, d.currency)}`}
-                  {d.estimate.discountPercent > 0 && ` − ${d.estimate.discountPercent} %`}
-                  {d.estimate.prorataPercent < 100 && ` · ${d.estimate.prorataPercent} % du mois (après l’essai)`}
-                  {d.estimate.vanCount > 0 &&
-                    ` + ${d.estimate.vanCount} camion${d.estimate.vanCount > 1 ? 's' : ''} actif${d.estimate.vanCount > 1 ? 's' : ''}`}
-                  {d.estimate.photoAiLots > 0 && ` + ${d.estimate.photoAiLots} lot${d.estimate.photoAiLots > 1 ? 's' : ''} de photos`}
-                  {d.estimate.oneTimeAmount > 0 && ' + mise en place'}
+                    ` ${t('est.extraAgents', { count: d.estimate.extraAgents, price: formatMoney(d.estimate.extraAgentPrice, d.currency) })}`}
+                  {d.estimate.discountPercent > 0 && ` ${t('est.discount', { percent: d.estimate.discountPercent })}`}
+                  {d.estimate.prorataPercent < 100 && ` · ${t('est.prorata', { percent: d.estimate.prorataPercent })}`}
+                  {d.estimate.vanCount > 0 && ` ${t('est.vans', { count: d.estimate.vanCount })}`}
+                  {d.estimate.photoAiLots > 0 && ` ${t('est.photoLots', { count: d.estimate.photoAiLots })}`}
+                  {d.estimate.oneTimeAmount > 0 && ` ${t('est.setup')}`}
                 </p>
                 <Button size="sm" variant="link" className="mt-1 h-auto px-0" onClick={() => setDetail('estimate')}>
-                  Voir le détail
+                  {t('est.seeDetail')}
                 </Button>
               </div>
               <div className="rounded-lg border bg-card p-4">
                 <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Users className="size-4" aria-hidden /> Comptes utilisés
+                  <Users className="size-4" aria-hidden /> {t('card.accountsUsed')}
                 </p>
-                <Quota label="Agents" used={d.usage.agents.used} limit={d.usage.agents.limit} />
-                <Quota label="Chefs d’équipe" used={d.usage.leads.used} limit={d.usage.leads.limit} />
+                <Quota label={t('quota.agents')} used={d.usage.agents.used} limit={d.usage.agents.limit} />
+                <Quota label={t('quota.leads')} used={d.usage.leads.used} limit={d.usage.leads.limit} />
                 <p className="mt-2 text-xs text-muted-foreground">
-                  {d.usage.agents.included} agents inclus
-                  {d.usage.agents.extra > 0 && ` + ${d.usage.agents.extra} supplémentaire${d.usage.agents.extra > 1 ? 's' : ''}`}
-                  {d.trialDaysLeft !== null && ' · quotas Entreprise pendant l’essai'}
+                  {t('accounts.included', { count: d.usage.agents.included })}
+                  {d.usage.agents.extra > 0 && ` ${t('accounts.extra', { count: d.usage.agents.extra })}`}
+                  {d.trialDaysLeft !== null && ` · ${t('accounts.trialQuota')}`}
                 </p>
                 <Button size="sm" variant="outline" className="mt-2" onClick={() => setExtra(d.usage.agents.extra)}>
-                  <UserPlus aria-hidden /> Agents supplémentaires
+                  <UserPlus aria-hidden /> {t('accounts.addAgents')}
                 </Button>
               </div>
               <div className="rounded-lg border bg-card p-4">
                 <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Receipt className="size-4" aria-hidden /> À régler
+                  <Receipt className="size-4" aria-hidden /> {t('card.toPay')}
                 </p>
                 <p className={cn('mt-1 text-2xl font-semibold tabular-nums', d.unpaid.count > 0 && 'text-status-paused')}>
                   {formatMoney(d.unpaid.amount, d.currency)}
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {d.unpaid.count === 0
-                    ? 'Aucune facture en attente'
-                    : `${d.unpaid.count} facture${d.unpaid.count > 1 ? 's' : ''} en attente`}
+                  {d.unpaid.count === 0 ? t('unpaid.none') : t('unpaid.count', { count: d.unpaid.count })}
                 </p>
               </div>
             </div>
@@ -223,9 +235,9 @@ export function SubscriptionPage() {
             <section aria-labelledby="plans-title" className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 id="plans-title" className="font-semibold">
-                  Formules
+                  {t('plans.title')}
                 </h2>
-                <div className="inline-flex rounded-lg border bg-card p-0.5" role="group" aria-label="Facturation">
+                <div className="inline-flex rounded-lg border bg-card p-0.5" role="group" aria-label={t('cycle.aria')}>
                   {[BillingCycle.Monthly, BillingCycle.Annual].map((c) => (
                     <button
                       key={c}
@@ -237,7 +249,7 @@ export function SubscriptionPage() {
                         cycle === c ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
                       )}
                     >
-                      {c === BillingCycle.Monthly ? 'Mensuel' : `Annuel −${d.annualDiscountPercent} %`}
+                      {c === BillingCycle.Monthly ? t('cycle.monthly') : t('cycle.annualPercent', { percent: d.annualDiscountPercent })}
                     </button>
                   ))}
                 </div>
@@ -256,38 +268,41 @@ export function SubscriptionPage() {
                     >
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-lg font-semibold">{p.name}</h3>
-                        {p.code === sub.planCode && <span className="text-xs font-medium text-primary">Votre formule</span>}
+                        {p.code === sub.planCode && <span className="text-xs font-medium text-primary">{t('plan.yourPlan')}</span>}
                       </div>
                       <p className="mt-1 min-h-10 text-sm text-muted-foreground">{p.description}</p>
                       <p className="mt-3">
                         <span className="text-3xl font-semibold tabular-nums">{formatMoney(priceFor(p), d.currency)}</span>
-                        <span className="text-sm text-muted-foreground"> / mois</span>
+                        <span className="text-sm text-muted-foreground"> {t('plan.perMonth')}</span>
                       </p>
                       {cycle === BillingCycle.Annual && (
                         <p className="text-xs text-muted-foreground line-through">{formatMoney(p.monthlyPrice, d.currency)}</p>
                       )}
                       <p className="mt-2 rounded-md bg-muted px-2.5 py-1.5 text-sm">
                         <strong>
-                          {p.includedLeads} chef{p.includedLeads > 1 ? 's' : ''} d’équipe · {p.includedAgents} agents
+                          {t('plan.includedLeads', { count: p.includedLeads })} · {t('plan.includedAgents', { count: p.includedAgents })}
                         </strong>{' '}
-                        inclus
+                        {t('plan.includedSuffix')}
                         <span className="block text-xs text-muted-foreground">
-                          + {formatMoney(discounted(p.extraAgentPrice), d.currency)} par agent supplémentaire et par mois
+                          {t('plan.extraAgentLine', { price: formatMoney(discounted(p.extraAgentPrice), d.currency) })}
                         </span>
                       </p>
                       <PlanOptions plan={p} currency={d.currency} />
                       {p.code === sub.planCode && d.legacy && (
                         <p className="mt-2 text-xs text-primary">
-                          Vous payez {formatMoney(d.legacy.current, d.currency)} jusqu’au {formatDate(d.legacy.until)} (tarif garanti).
+                          {t('plan.legacyNote', {
+                            current: formatMoney(d.legacy.current, d.currency),
+                            date: formatDate(d.legacy.until),
+                          })}
                         </p>
                       )}
                       <ul className="mt-4 flex flex-1 flex-col gap-1.5 text-sm">
-                        {BASE_FEATURES.map((f) => (
+                        {(t('common:baseFeatures', { returnObjects: true }) as string[]).map((f) => (
                           <li key={f} className="flex items-start gap-2">
                             <Check className="mt-0.5 size-4 shrink-0 text-status-active" aria-hidden /> {f}
                           </li>
                         ))}
-                        {Object.entries(featureLabel).map(([key, label]) => {
+                        {FEATURE_KEYS.map((key) => {
                           const included = p.features.includes(key as never)
                           return (
                             <li key={key} className={cn('flex items-start gap-2', !included && 'text-muted-foreground')}>
@@ -296,8 +311,10 @@ export function SubscriptionPage() {
                               ) : (
                                 <CircleDashed className="mt-0.5 size-4 shrink-0" aria-hidden />
                               )}
-                              <span className={cn(!included && 'line-through decoration-muted-foreground/40')}>{label}</span>
-                              <span className="sr-only">{included ? '(inclus)' : '(non inclus)'}</span>
+                              <span className={cn(!included && 'line-through decoration-muted-foreground/40')}>
+                                {t(`common:feature.${key}`)}
+                              </span>
+                              <span className="sr-only">{included ? t('plan.included') : t('plan.notIncluded')}</span>
                             </li>
                           )
                         })}
@@ -308,7 +325,11 @@ export function SubscriptionPage() {
                         disabled={current || blockedByCommitment || change.isPending}
                         onClick={() => setChoice({ plan: p, cycle })}
                       >
-                        {current ? 'Formule actuelle' : blockedByCommitment ? 'Engagement annuel en cours' : `Choisir ${p.name}`}
+                        {current
+                          ? t('plan.current')
+                          : blockedByCommitment
+                            ? t('plan.commitmentOngoing')
+                            : t('plan.choose', { name: p.name })}
                       </Button>
                     </div>
                   )
@@ -321,29 +342,25 @@ export function SubscriptionPage() {
 
       <section aria-labelledby="invoices-title" className="flex flex-col gap-3">
         <h2 id="invoices-title" className="font-semibold">
-          Factures
+          {t('invoices.title')}
         </h2>
         <QueryState query={invoices}>
           {invoices.data && invoices.data.length === 0 ? (
-            <EmptyState
-              icon={FileText}
-              title="Aucune facture pour le moment"
-              description="Une facture est émise au début de chaque mois pour le mois écoulé."
-            />
+            <EmptyState icon={FileText} title={t('invoices.emptyTitle')} description={t('invoices.emptyDesc')} />
           ) : (
             <div className="overflow-x-auto rounded-lg border bg-card">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Facture</TableHead>
-                    <TableHead>Mois</TableHead>
-                    <TableHead>Formule</TableHead>
-                    <TableHead>Détail</TableHead>
-                    <TableHead className="text-right">Montant</TableHead>
-                    <TableHead>Statut</TableHead>
-                    <TableHead>Échéance</TableHead>
+                    <TableHead>{t('invCol.invoice')}</TableHead>
+                    <TableHead>{t('invCol.month')}</TableHead>
+                    <TableHead>{t('invCol.plan')}</TableHead>
+                    <TableHead>{t('invCol.detail')}</TableHead>
+                    <TableHead className="text-right">{t('invCol.amount')}</TableHead>
+                    <TableHead>{t('invCol.status')}</TableHead>
+                    <TableHead>{t('invCol.due')}</TableHead>
                     <TableHead>
-                      <span className="sr-only">Détail</span>
+                      <span className="sr-only">{t('invCol.detail')}</span>
                     </TableHead>
                   </TableRow>
                 </TableHeader>
@@ -353,20 +370,23 @@ export function SubscriptionPage() {
                       <TableCell className="font-mono text-xs">{i.number}</TableCell>
                       <TableCell className="first-letter:uppercase">{monthLabel(i.month)}</TableCell>
                       <TableCell>
-                        {plans.get(i.planCode) ?? planName(i.planCode)}
-                        {i.billingCycle === BillingCycle.Annual && <span className="text-xs text-muted-foreground"> · annuel</span>}
+                        {plans.get(i.planCode) ?? planLabel(i.planCode)}
+                        {i.billingCycle === BillingCycle.Annual && (
+                          <span className="text-xs text-muted-foreground"> · {t('inv.annual')}</span>
+                        )}
                       </TableCell>
                       <TableCell className="text-sm tabular-nums">
-                        Forfait {formatMoney(i.basePrice, i.currency)}
-                        {i.extraAgents > 0 && ` + ${i.extraAgents} × ${formatMoney(i.extraAgentPrice, i.currency)}`}
+                        {t('inv.base', { amount: formatMoney(i.basePrice, i.currency) })}
+                        {i.extraAgents > 0 &&
+                          ` ${t('inv.extraInline', { count: i.extraAgents, price: formatMoney(i.extraAgentPrice, i.currency) })}`}
                         <div className="text-xs text-muted-foreground">
                           {[
-                            `${i.agents} agent${i.agents > 1 ? 's' : ''} actif${i.agents > 1 ? 's' : ''}`,
-                            i.discountPercent > 0 && `−${i.discountPercent} %`,
-                            i.prorataPercent < 100 && `${i.prorataPercent} % du mois`,
-                            i.vanCount > 0 && `${i.vanCount} camion${i.vanCount > 1 ? 's' : ''}`,
-                            i.photoAiLots > 0 && `${i.photoAiLots} lot${i.photoAiLots > 1 ? 's' : ''} de photos`,
-                            i.oneTimeAmount > 0 && 'mise en place',
+                            t('inv.agents', { count: i.agents }),
+                            i.discountPercent > 0 && t('inv.discount', { percent: i.discountPercent }),
+                            i.prorataPercent < 100 && t('inv.prorata', { percent: i.prorataPercent }),
+                            i.vanCount > 0 && t('inv.vans', { count: i.vanCount }),
+                            i.photoAiLots > 0 && t('inv.photoLots', { count: i.photoAiLots }),
+                            i.oneTimeAmount > 0 && t('inv.setup'),
                           ]
                             .filter(Boolean)
                             .join(' · ')}
@@ -375,22 +395,24 @@ export function SubscriptionPage() {
                       <TableCell className="text-right font-medium tabular-nums">{formatMoney(i.amount, i.currency)}</TableCell>
                       <TableCell>
                         {i.status === InvoiceStatus.Paid ? (
-                          <StatusPill tone="active" icon={CheckCircle2} label="Payée" />
+                          <StatusPill tone="active" icon={CheckCircle2} label={t('invStatus.paid')} />
                         ) : i.status === InvoiceStatus.Void ? (
-                          <StatusPill tone="ended" icon={XCircle} label="Annulée" />
+                          <StatusPill tone="ended" icon={XCircle} label={t('invStatus.void')} />
                         ) : new Date(i.dueAt).getTime() < now ? (
-                          <StatusPill tone="alert" icon={AlertTriangle} label="En retard" />
+                          <StatusPill tone="alert" icon={AlertTriangle} label={t('invStatus.overdue')} />
                         ) : (
-                          <StatusPill tone="paused" icon={Clock} label="À régler" />
+                          <StatusPill tone="paused" icon={Clock} label={t('invStatus.toPay')} />
                         )}
                       </TableCell>
                       <TableCell className="text-sm whitespace-nowrap text-muted-foreground">
-                        {i.paidAt ? `Payée le ${formatDate(i.paidAt)}` : `Avant le ${formatDate(i.dueAt)}`}
+                        {i.paidAt
+                          ? t('inv.paidOn', { date: formatDate(i.paidAt) })
+                          : t('inv.before', { date: formatDate(i.dueAt) })}
                         {i.paymentReference && <div className="text-xs">{i.paymentReference}</div>}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button size="sm" variant="ghost" onClick={() => setDetail(i)} aria-label={`Détail de la facture ${i.number}`}>
-                          Détail
+                        <Button size="sm" variant="ghost" onClick={() => setDetail(i)} aria-label={t('inv.detailAria', { number: i.number })}>
+                          {t('inv.detail')}
                         </Button>
                       </TableCell>
                     </TableRow>
@@ -400,9 +422,7 @@ export function SubscriptionPage() {
             </div>
           )}
         </QueryState>
-        <p className="text-xs text-muted-foreground">
-          Pour régler une facture (Mobile Money ou virement), contactez l’éditeur de la plateforme ; le paiement est enregistré sous 24 h.
-        </p>
+        <p className="text-xs text-muted-foreground">{t('invoices.payNote')}</p>
       </section>
 
       <Dialog open={!!choice} onOpenChange={(o) => !o && setChoice(null)}>
@@ -411,32 +431,35 @@ export function SubscriptionPage() {
             <>
               <DialogHeader>
                 <DialogTitle>
-                  Passer à la formule {choice.plan.name}
-                  {choice.cycle === BillingCycle.Annual ? ' (annuel)' : ''} ?
+                  {choice.cycle === BillingCycle.Annual
+                    ? t('change.titleAnnual', { name: choice.plan.name })
+                    : t('change.title', { name: choice.plan.name })}
                 </DialogTitle>
                 <DialogDescription>
-                  {formatMoney(priceFor(choice.plan), d.currency)} par mois pour {choice.plan.includedLeads} chef
-                  {choice.plan.includedLeads > 1 ? 's' : ''} d’équipe et {choice.plan.includedAgents} agents, appliqué dès la prochaine
-                  facture.
+                  {t('change.desc', {
+                    price: formatMoney(priceFor(choice.plan), d.currency),
+                    leads: t('plan.includedLeads', { count: choice.plan.includedLeads }),
+                    agentCount: choice.plan.includedAgents,
+                  })}
                   {choice.cycle === BillingCycle.Annual &&
                     sub?.billingCycle !== BillingCycle.Annual &&
-                    ` L’engagement annuel vous lie pour 12 mois, avec ${d.annualDiscountPercent} % de remise sur chaque facture.`}
+                    t('change.annualNote', { percent: d.annualDiscountPercent })}
                 </DialogDescription>
                 {d.legacy && choice.plan.code !== sub?.planCode && (
                   <p role="alert" className="rounded-md border border-status-paused/30 bg-status-paused/5 p-3 text-sm">
-                    Votre tarif garanti jusqu’au {formatDate(d.legacy.until)} prend fin : la nouvelle formule est au tarif actuel.
+                    {t('change.legacyWarn', { date: formatDate(d.legacy.until) })}
                   </p>
                 )}
               </DialogHeader>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setChoice(null)}>
-                  Annuler
+                  {t('common:cancel')}
                 </Button>
                 <Button
                   disabled={change.isPending}
                   onClick={() => change.mutate({ planCode: choice.plan.code, billingCycle: choice.cycle })}
                 >
-                  Confirmer
+                  {t('change.confirm')}
                 </Button>
               </DialogFooter>
             </>
@@ -449,17 +472,16 @@ export function SubscriptionPage() {
           {d && extra !== null && (
             <>
               <DialogHeader>
-                <DialogTitle>Agents supplémentaires</DialogTitle>
+                <DialogTitle>{t('extra.title')}</DialogTitle>
                 <DialogDescription>
-                  Votre formule inclut {d.usage.agents.included} agents. Chaque agent en plus coûte{' '}
-                  {formatMoney(extraPrice, d.currency)} par mois.
+                  {t('extra.desc', { count: d.usage.agents.included, price: formatMoney(extraPrice, d.currency) })}
                 </DialogDescription>
               </DialogHeader>
               <div className="flex items-center justify-center gap-3 py-2">
                 <Button
                   variant="outline"
                   size="icon"
-                  aria-label="Retirer un agent"
+                  aria-label={t('extra.removeAria')}
                   disabled={extra <= 0}
                   onClick={() => setExtra(extra - 1)}
                 >
@@ -469,27 +491,30 @@ export function SubscriptionPage() {
                   type="number"
                   min={0}
                   max={1000}
-                  aria-label="Nombre d’agents supplémentaires"
+                  aria-label={t('extra.countAria')}
                   className="w-24 text-center text-lg tabular-nums"
                   value={extra}
                   onChange={(e) => setExtra(Math.max(0, Math.min(1000, Number(e.target.value) || 0)))}
                 />
-                <Button variant="outline" size="icon" aria-label="Ajouter un agent" onClick={() => setExtra(extra + 1)}>
+                <Button variant="outline" size="icon" aria-label={t('extra.addAria')} onClick={() => setExtra(extra + 1)}>
                   <Plus aria-hidden />
                 </Button>
               </div>
               <p className="text-center text-sm text-muted-foreground">
-                Soit {d.usage.agents.included + extra} agents actifs autorisés, pour {formatMoney(extraTotal, d.currency)} de plus par mois.
+                {t('extra.summary', {
+                  total: d.usage.agents.included + extra,
+                  amount: formatMoney(extraTotal, d.currency),
+                })}
               </p>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setExtra(null)}>
-                  Annuler
+                  {t('common:cancel')}
                 </Button>
                 <Button
                   disabled={change.isPending || extra === d.usage.agents.extra}
                   onClick={() => change.mutate({ extraAgents: extra }, { onSuccess: () => setExtra(null) })}
                 >
-                  Enregistrer
+                  {t('common:save')}
                 </Button>
               </DialogFooter>
             </>
@@ -503,18 +528,21 @@ export function SubscriptionPage() {
             <>
               <DialogHeader>
                 <DialogTitle className="first-letter:uppercase">
-                  {detail === 'estimate' ? `Estimation de ${monthLabel(d.estimate.month)}` : `Facture ${monthLabel(detail.month)}`}
+                  {detail === 'estimate'
+                    ? t('detail.estimateTitle', { month: monthLabel(d.estimate.month) })
+                    : t('detail.invoiceTitle', { month: monthLabel(detail.month) })}
                 </DialogTitle>
                 <DialogDescription>
                   {detail === 'estimate'
-                    ? 'Camions et photos comptés jusqu’à aujourd’hui : le montant final est connu à la fin du mois.'
-                    : `${detail.number} · émise le ${formatDate(detail.issuedAt)}`}
+                    ? t('detail.estimateDesc')
+                    : t('detail.invoiceDesc', { number: detail.number, date: formatDate(detail.issuedAt) })}
                 </DialogDescription>
               </DialogHeader>
               <InvoiceLines
                 bill={detail === 'estimate' ? { ...d.estimate, planCode: sub?.planCode } : detail}
                 currency={d.currency}
-                totalLabel={detail === 'estimate' ? 'Estimation' : 'Total'}
+                totalLabel={detail === 'estimate' ? t('detail.estimateTotal') : t('detail.total')}
+                t={t}
               />
             </>
           )}
@@ -525,8 +553,8 @@ export function SubscriptionPage() {
       <Dialog open={!!blocking} onOpenChange={(o) => !o && setBlocking(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Changement impossible pour l’instant</DialogTitle>
-            <DialogDescription>Cette formule ne couvre pas des fonctionnalités que vous utilisez. Avant de changer :</DialogDescription>
+            <DialogTitle>{t('blocking.title')}</DialogTitle>
+            <DialogDescription>{t('blocking.desc')}</DialogDescription>
           </DialogHeader>
           <ul className="list-disc pl-5 text-sm">
             {blocking?.map((b) => (
@@ -534,7 +562,7 @@ export function SubscriptionPage() {
             ))}
           </ul>
           <DialogFooter>
-            <Button onClick={() => setBlocking(null)}>Compris</Button>
+            <Button onClick={() => setBlocking(null)}>{t('blocking.ok')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -544,6 +572,7 @@ export function SubscriptionPage() {
 
 /** Options d'une formule : vente en camion et IA photo, facturées à l'usage. */
 function PlanOptions({ plan: p, currency }: { plan: Plan; currency: string }) {
+  const { t } = useTranslation('subscription')
   const van = p.features.includes(Feature.VanSales) && p.vanPrice > 0
   const photo = p.features.includes(Feature.PhotoAi) && p.photoAiMonthlyQuota > 0
   if (!van && !photo) return null
@@ -551,14 +580,15 @@ function PlanOptions({ plan: p, currency }: { plan: Plan; currency: string }) {
     <ul className="mt-2 flex flex-col gap-1 rounded-md border border-dashed px-2.5 py-1.5 text-xs text-muted-foreground">
       {van && (
         <li>
-          Vente en camion : <strong className="text-foreground">{formatMoney(p.vanPrice, currency)}</strong> par camion actif
-          dans le mois
+          {t('options.vanPrefix')} <strong className="text-foreground">{formatMoney(p.vanPrice, currency)}</strong>{' '}
+          {t('options.vanSuffix')}
         </li>
       )}
       {photo && (
         <li>
-          IA photo : <strong className="text-foreground">{p.photoAiMonthlyQuota} photos</strong> comprises par mois
-          {p.photoAiExtraPrice > 0 && `, puis ${formatMoney(p.photoAiExtraPrice, currency)} les 100`}
+          {t('options.photoPrefix')} <strong className="text-foreground">{t('options.photoBold', { count: p.photoAiMonthlyQuota })}</strong>{' '}
+          {t('options.photoSuffix')}
+          {p.photoAiExtraPrice > 0 && t('options.photoExtra', { price: formatMoney(p.photoAiExtraPrice, currency) })}
         </li>
       )}
     </ul>
@@ -566,6 +596,7 @@ function PlanOptions({ plan: p, currency }: { plan: Plan; currency: string }) {
 }
 
 function Quota({ label, used, limit }: { label: string; used: number; limit: number }) {
+  const { t } = useTranslation('subscription')
   const full = used >= limit
   return (
     <div className="mt-2">
@@ -578,7 +609,7 @@ function Quota({ label, used, limit }: { label: string; used: number; limit: num
       <Progress
         value={limit ? Math.min(100, (used / limit) * 100) : 0}
         className="mt-1 h-1.5"
-        aria-label={`${label} : ${used} sur ${limit}`}
+        aria-label={t('plan.quotaAria', { label, used, limit })}
       />
     </div>
   )

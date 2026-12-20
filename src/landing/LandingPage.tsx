@@ -4,6 +4,7 @@ import axios from 'axios'
 import Lenis from 'lenis'
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { useAuth } from '@/lib/auth'
 import { DemoDialog } from './DemoDialog'
@@ -65,9 +66,13 @@ export function LandingPage() {
   const { me } = useAuth()
   const reduced = useReducedMotion()
   const [demo, setDemo] = useState(false)
+  const { t, i18n } = useTranslation('landing')
+  // La langue de l'interface pilote le contenu servi (?lang=) ; l'anglais retombe sur le français.
+  const lang = i18n.language === 'en' ? 'en' : 'fr'
   const query = useQuery({
-    queryKey: ['public', 'landing'],
-    queryFn: async () => (await axios.get<PublicLanding>('/api/public/landing')).data,
+    queryKey: ['public', 'landing', lang],
+    queryFn: async () =>
+      (await axios.get<PublicLanding>('/api/public/landing', { params: { lang } })).data,
     staleTime: 60_000,
   })
   useSeo(query.data)
@@ -86,9 +91,9 @@ export function LandingPage() {
 
   if (!query.data)
     return (
-      <div className="flex h-dvh items-center justify-center bg-white" role="status" aria-label="Chargement">
+      <div className="flex h-dvh items-center justify-center bg-white" role="status" aria-label={t('loading')}>
         {query.isError ? (
-          <p className="text-sm text-neutral-500">Le site est momentanément indisponible. Réessayez dans un instant.</p>
+          <p className="text-sm text-neutral-500">{t('unavailable')}</p>
         ) : (
           <Loader2 className="size-6 animate-spin text-neutral-400" aria-hidden />
         )}

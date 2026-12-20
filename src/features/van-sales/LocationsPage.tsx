@@ -1,6 +1,7 @@
 import { StockLocationKind } from '@suivi/shared'
 import { Loader2, Pencil, Plus, Truck, Warehouse } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { EmptyState, Page, PageHeader, QueryState } from '@/components/app/page'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -18,21 +19,22 @@ const NONE = 'aucun'
 
 /** Dépôts et camions de la structure ; chaque camion est confié à un agent vendeur. */
 export function LocationsPage() {
+  const { t } = useTranslation('vanSales')
   const locations = useLocations()
   const [editing, setEditing] = useState<StockLocation | 'depot' | 'van' | null>(null)
   const list = locations.data ?? []
   return (
     <Page>
       <PageHeader
-        title="Dépôts et camions"
-        description="Le stock vit dans ces emplacements. Chaque camion est confié à un agent : il vend avec le stock de son camion."
+        title={t('page.locationsTitle')}
+        description={t('page.locationsDesc')}
         actions={
           <div className="flex flex-wrap gap-2">
             <Button onClick={() => setEditing('van')}>
-              <Plus aria-hidden /> Nouveau camion
+              <Plus aria-hidden /> {t('loc.newVan')}
             </Button>
             <Button variant="outline" onClick={() => setEditing('depot')}>
-              <Plus aria-hidden /> Nouveau dépôt
+              <Plus aria-hidden /> {t('loc.newDepot')}
             </Button>
           </div>
         }
@@ -41,9 +43,9 @@ export function LocationsPage() {
         {list.length === 0 ? (
           <EmptyState
             icon={Warehouse}
-            title="Aucun dépôt ni camion"
-            description="Commencez par le dépôt d’où partent les marchandises, puis créez un camion par agent vendeur."
-            action={<Button onClick={() => setEditing('depot')}>Créer un dépôt</Button>}
+            title={t('loc.emptyTitle')}
+            description={t('loc.emptyDesc')}
+            action={<Button onClick={() => setEditing('depot')}>{t('loc.emptyAction')}</Button>}
           />
         ) : (
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -57,22 +59,23 @@ export function LocationsPage() {
                     {l.name}
                     {!l.isActive && (
                       <Badge variant="outline" className="ml-2">
-                        Retiré
+                        {t('loc.removed')}
                       </Badge>
                     )}
                   </p>
                   <p className="text-sm text-muted-foreground">
                     {l.kind === StockLocationKind.Van ? (
                       <>
-                        Camion{l.plate && ` · ${l.plate}`}
-                        <span className="block">{l.agentName ? `Agent : ${l.agentName}` : 'Aucun agent affecté'}</span>
+                        {t('loc.vanLabel')}
+                        {l.plate && ` · ${l.plate}`}
+                        <span className="block">{l.agentName ? t('loc.agentLabel', { name: l.agentName }) : t('loc.noAgentAssigned')}</span>
                       </>
                     ) : (
-                      'Dépôt'
+                      t('loc.depotLabel')
                     )}
                   </p>
                 </div>
-                <Button variant="ghost" size="icon" aria-label={`Modifier ${l.name}`} onClick={() => setEditing(l)}>
+                <Button variant="ghost" size="icon" aria-label={t('loc.editAria', { name: l.name })} onClick={() => setEditing(l)}>
                   <Pencil aria-hidden />
                 </Button>
               </li>
@@ -104,6 +107,7 @@ function LocationDialog({
   taken: { agentId: string; id: string; name: string }[]
   onClose: () => void
 }) {
+  const { t } = useTranslation('vanSales')
   const agents = useAgents()
   const [name, setName] = useState(location?.name ?? '')
   const [plate, setPlate] = useState(location?.plate ?? '')
@@ -121,7 +125,7 @@ function LocationDialog({
         : api.post<StockLocation>('/stock/locations', { ...body, kind }).then((r) => r.data)
     },
     {
-      success: location ? 'Enregistré' : isVan ? 'Camion créé' : 'Dépôt créé',
+      success: location ? t('toast.saved') : isVan ? t('toast.vanCreated') : t('toast.depotCreated'),
       invalidate: [['stock']],
       onSuccess: onClose,
     },
@@ -133,58 +137,54 @@ function LocationDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Icon className="size-5" aria-hidden />
-            {location ? location.name : isVan ? 'Nouveau camion' : 'Nouveau dépôt'}
+            {location ? location.name : isVan ? t('loc.newVan') : t('loc.newDepot')}
           </DialogTitle>
-          <DialogDescription>
-            {isVan
-              ? 'L’agent affecté vend avec le stock de ce camion et confirme ses chargements sur son téléphone.'
-              : 'Les camions se chargent depuis ce dépôt et y rapportent leurs invendus.'}
-          </DialogDescription>
+          <DialogDescription>{isVan ? t('loc.vanDesc') : t('loc.depotDesc')}</DialogDescription>
         </DialogHeader>
         <Field>
-          <FieldLabel htmlFor="location-name">Nom</FieldLabel>
+          <FieldLabel htmlFor="location-name">{t('field.name')}</FieldLabel>
           <Input
             id="location-name"
             value={name}
             maxLength={60}
             onChange={(e) => setName(e.target.value)}
-            placeholder={isVan ? 'Ex. : Camion 1' : 'Ex. : Dépôt Yopougon'}
+            placeholder={isVan ? t('loc.namePlaceholderVan') : t('loc.namePlaceholderDepot')}
           />
         </Field>
         {isVan && (
           <>
             <Field>
-              <FieldLabel htmlFor="location-plate">Immatriculation (facultatif)</FieldLabel>
+              <FieldLabel htmlFor="location-plate">{t('field.plate')}</FieldLabel>
               <Input
                 id="location-plate"
                 value={plate}
                 maxLength={20}
                 onChange={(e) => setPlate(e.target.value.toUpperCase())}
-                placeholder="Ex. : AB 1234 CI"
+                placeholder={t('loc.platePlaceholder')}
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor="location-agent">Agent vendeur</FieldLabel>
+              <FieldLabel htmlFor="location-agent">{t('field.sellingAgent')}</FieldLabel>
               <Select value={agentId} onValueChange={(v) => setAgentId(v ?? NONE)}>
                 <SelectTrigger id="location-agent" className="w-full">
                   <SelectValue>
                     {(v: string) => {
-                      if (v === NONE) return 'Aucun pour l’instant'
+                      if (v === NONE) return t('loc.noAgentYet')
                       const a = agents.data?.find((x) => x.id === v)
-                      return a ? `${a.firstName} ${a.lastName}` : (location?.agentName ?? '…')
+                      return a ? `${a.firstName} ${a.lastName}` : (location?.agentName ?? t('loc.ellipsis'))
                     }}
                   </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={NONE}>Aucun pour l’instant</SelectItem>
+                  <SelectItem value={NONE}>{t('loc.noAgentYet')}</SelectItem>
                   {(agents.data ?? [])
                     .filter((a) => a.isActive)
                     .map((a) => {
-                      const other = taken.find((t) => t.agentId === a.id && t.id !== location?.id)
+                      const other = taken.find((tk) => tk.agentId === a.id && tk.id !== location?.id)
                       return (
                         <SelectItem key={a.id} value={a.id} disabled={!!other}>
                           {a.firstName} {a.lastName}
-                          {other && ` (déjà sur ${other.name})`}
+                          {other && ` ${t('loc.alreadyOn', { name: other.name })}`}
                         </SelectItem>
                       )
                     })}
@@ -196,16 +196,16 @@ function LocationDialog({
         {location && (
           <label className="flex items-center gap-2 text-sm">
             <Switch checked={isActive} onCheckedChange={setIsActive} />
-            En service (retiré : il n’apparaît plus, son historique est conservé)
+            {t('loc.inService')}
           </label>
         )}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Annuler
+            {t('common:cancel')}
           </Button>
           <Button disabled={!name.trim() || save.isPending} onClick={() => save.mutate(undefined)}>
             {save.isPending && <Loader2 className="animate-spin" aria-hidden />}
-            {location ? 'Enregistrer' : 'Créer'}
+            {location ? t('common:save') : t('g.create')}
           </Button>
         </DialogFooter>
       </DialogContent>

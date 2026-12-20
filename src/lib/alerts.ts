@@ -1,10 +1,14 @@
 import { AlertType, type AgentAlertInfo } from '@suivi/shared'
 import { useQuery } from '@tanstack/react-query'
+import type { TFunction } from 'i18next'
 import { BatteryWarning, Footprints, LifeBuoy, MapPinOff, ShieldAlert, Sunrise, WifiOff, type LucideIcon } from 'lucide-react'
 import { api } from './api'
 import { formatTime } from './format'
 
-/** Libellé, icône et explication de chaque alerte. */
+/**
+ * Icône et libellés français de secours de chaque alerte. Les écrans traduits lisent les libellés
+ * via `t('live:type.<type>.label')` ; ce libellé statique sert d'appoint aux écrans non encore migrés.
+ */
 export const ALERT_META: Record<AlertType, { label: string; icon: LucideIcon; hint: string }> = {
   [AlertType.SignalLost]: { label: 'Signal perdu', icon: WifiOff, hint: 'GPS coupé, application fermée ou réseau absent.' },
   [AlertType.Immobile]: { label: 'Immobile', icon: Footprints, hint: 'Aucun déplacement notable depuis un moment.' },
@@ -15,39 +19,52 @@ export const ALERT_META: Record<AlertType, { label: string; icon: LucideIcon; hi
   [AlertType.Sos]: { label: 'Alerte sécurité', icon: LifeBuoy, hint: 'L’agent demande de l’aide. Elle reste ouverte jusqu’à sa clôture.' },
 }
 
+/** Libellé traduit d'un type d'alerte (namespace « live »). */
+export const alertLabel = (type: AlertType, t: TFunction<'live'>): string => t(`type.${type}.label`)
+
 function meters(m: number) {
   return m >= 1000 ? `${(m / 1000).toFixed(1).replace('.', ',')} km` : `${Math.max(10, Math.round(m / 10) * 10)} m`
 }
 
 /** Détail lisible d'une alerte, selon son type. */
-export function alertDetail(a: AgentAlertInfo, timeZone?: string): string {
+export function alertDetail(a: AgentAlertInfo, t: TFunction<'live'>, timeZone?: string): string {
   const d = a.data
   switch (a.type) {
     case AlertType.SignalLost:
       return (
-        (d.lastPositionAt ? `Dernière position à ${formatTime(String(d.lastPositionAt), timeZone)}` : 'Aucune position reçue') +
-        (d.web ? ' · version web quittée ou écran éteint' : '')
+        (d.lastPositionAt
+          ? t('detail.signalLostLast', { time: formatTime(String(d.lastPositionAt), timeZone) })
+          : t('detail.signalLostNone')) + (d.web ? t('detail.signalLostWeb') : '')
       )
     case AlertType.Immobile:
-      return `Dans un rayon de ${String(d.radiusM)} m depuis ${formatTime(String(d.since), timeZone)}`
+      return t('detail.immobile', { radius: String(d.radiusM), time: formatTime(String(d.since), timeZone) })
     case AlertType.LowBattery:
-      return `Batterie à ${String(d.percent)} %`
+      return t('detail.lowBattery', { percent: String(d.percent) })
     case AlertType.Mocked:
       return d.reason === 'teleport'
-        ? `Déplacement impossible : ${(Number(d.distanceM) / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} km en ${String(d.seconds)} s`
-        : ALERT_META[a.type].hint
+        ? t('detail.mockedTeleport', {
+            km: (Number(d.distanceM) / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 1 }),
+            seconds: String(d.seconds),
+          })
+        : t('type.mocked.hint')
     case AlertType.OutOfZone:
-      return `Hors de ${String(d.zoneName ?? 'sa zone')}, jusqu’à ${meters(Number(d.maxDistanceM))}`
+      return t('detail.outOfZone', {
+        zone: String(d.zoneName ?? t('detail.outOfZoneFallback')),
+        distance: meters(Number(d.maxDistanceM)),
+      })
     case AlertType.LateStart:
-      return `Début attendu à ${String(d.expectedAt)}`
+      return t('detail.lateStart', { time: String(d.expectedAt) })
     case AlertType.Sos: {
-      const parts = [typeof d.message === 'string' && d.message ? `« ${d.message} »` : 'Demande d’aide']
-      if (typeof d.lat !== 'number') parts.push('position indisponible')
-      if (typeof d.battery === 'number') parts.push(`batterie ${Math.round(d.battery * 100)} %`)
-      if (d.cancelled) parts.push('annulée par l’agent (fausse alerte)')
+      const parts = [typeof d.message === 'string' && d.message ? t('detail.sosMessage', { message: d.message }) : t('detail.sosHelp')]
+      if (typeof d.lat !== 'number') parts.push(t('detail.sosNoPosition'))
+      if (typeof d.battery === 'number') parts.push(t('detail.sosBattery', { percent: Math.round(d.battery * 100) }))
+      if (d.cancelled) parts.push(t('detail.sosCancelled'))
       const closedBy = d.closedBy as { firstName: string; lastName: string } | undefined
       if (closedBy)
-        parts.push(`close par ${closedBy.firstName} ${closedBy.lastName}${d.closingNote ? ` : « ${String(d.closingNote)} »` : ''}`)
+        parts.push(
+          t('detail.sosClosedBy', { name: `${closedBy.firstName} ${closedBy.lastName}` }) +
+            (d.closingNote ? t('detail.sosClosedNote', { note: String(d.closingNote) }) : ''),
+        )
       return parts.join(' · ')
     }
   }

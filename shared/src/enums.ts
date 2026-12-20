@@ -7,6 +7,13 @@ export const Role = {
 } as const;
 export type Role = (typeof Role)[keyof typeof Role];
 
+/** Langues de l'interface (web, mobile). Le français est la langue par défaut. */
+export const Locale = {
+  Fr: 'fr',
+  En: 'en',
+} as const;
+export type Locale = (typeof Locale)[keyof typeof Locale];
+
 export const DayStatus = {
   Active: 'active',
   Paused: 'paused',

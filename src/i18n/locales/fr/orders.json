@@ -1,0 +1,173 @@
+{
+  "status": {
+    "taken": "Prise",
+    "delivered": "Livrée",
+    "paid": "Payée",
+    "cancelled": "Annulée"
+  },
+  "action": {
+    "taken": "Prise",
+    "delivered": "Marquer livrée",
+    "paid": "Marquer payée",
+    "cancelled": "Annuler…",
+    "cancelSale": "Annuler la vente…"
+  },
+  "saleFlag": {
+    "negative_stock": "Stock du camion insuffisant",
+    "over_credit_limit": "Plafond de crédit dépassé",
+    "out_of_zone": "Vente hors zone"
+  },
+  "g": {
+    "back": "Retour"
+  },
+  "col": {
+    "product": "Produit",
+    "quantity": "Quantité",
+    "amount": "Montant",
+    "order": "Commande",
+    "outlet": "Point de vente",
+    "agent": "Agent",
+    "status": "Statut",
+    "total": "Total"
+  },
+  "sheet": {
+    "saleRef": "Vente {{ref}}",
+    "orderRef": "Commande {{ref}}",
+    "orderFallback": "Commande"
+  },
+  "detail": {
+    "tariff": "tarif {{name}}",
+    "directSale": "Vente directe depuis {{location}} : livrée sur place.",
+    "vanFallback": "un camion",
+    "outOfZoneTitle": "Vente hors zone",
+    "outOfZoneBody": "client hors du secteur de l’agent, vendu sur place en urgence",
+    "toCheck": "À vérifier : {{flags}}.",
+    "toCheckRest": "Vente enregistrée sans réseau : le téléphone ne pouvait pas le savoir. Vérifiez avec l’agent.",
+    "distanceWarn": "Prise à {{distance}} m du point de vente (par téléphone ?).",
+    "total": "Total",
+    "alreadyPaid": "Déjà payé",
+    "remainingToPay": "Reste à payer",
+    "downloadReceipt": "Télécharger le reçu (PDF)",
+    "collectedIn": "Encaissé en",
+    "history": "Historique"
+  },
+  "toast": {
+    "updated": "Commande mise à jour",
+    "cancelled": "Commande annulée",
+    "saleCancelled": "Vente annulée : la marchandise est revenue dans le camion",
+    "pricesSaved": "Prix enregistrés",
+    "defaultChanged": "Type de client par défaut changé",
+    "listRenamed": "Type de client renommé",
+    "listCreated": "Type de client créé",
+    "listRemoved": "Type de client supprimé",
+    "clientTypeSaved": "Type de client enregistré"
+  },
+  "cancelOrder": {
+    "title": "Annuler la commande {{ref}} ?",
+    "desc": "Elle ne comptera plus dans le chiffre d’affaires. L’agent voit le motif.",
+    "reasonLabel": "Motif",
+    "reasonPlaceholder": "Ex. : client absent à la livraison",
+    "submit": "Annuler la commande"
+  },
+  "cancelSale": {
+    "title": "Annuler la vente {{ref}} ?",
+    "descBase": "La marchandise revient dans le stock de {{location}}",
+    "descRefund": ", et les {{amount}} reçus sont rendus au client (ils sortent de la caisse de l’agent)",
+    "vanFallback": "son camion",
+    "reasonLabel": "Motif",
+    "reasonPlaceholder": "Ex. : vente saisie en double",
+    "submit": "Annuler la vente"
+  },
+  "page": {
+    "title": "Commandes",
+    "desc": "Les commandes prises par vos agents chez les points de vente, aux prix de leur type de client : à livrer, à encaisser.",
+    "clientTypes": "Types de client et prix"
+  },
+  "kpi": {
+    "orders": "Commandes",
+    "ordersHint": "Hors annulées",
+    "amount": "Montant",
+    "amountHint": "Dont {{amount}} encaissés",
+    "toCollect": "À encaisser",
+    "toCollectHint_one": "{{count}} livrée non payée",
+    "toCollectHint_other": "{{count}} livrées non payées",
+    "cancelled": "Annulées"
+  },
+  "kindFilter": {
+    "aria": "Commandes ou ventes directes",
+    "sales": "Ventes directes (camions)",
+    "orders": "Commandes à livrer",
+    "all": "Commandes et ventes"
+  },
+  "tabs": {
+    "all": "Toutes"
+  },
+  "badge": {
+    "sale": "Vente",
+    "outOfZone": "Hors zone",
+    "toCheckAria": "Vente à vérifier"
+  },
+  "row": {
+    "remaining": "reste {{amount}}",
+    "products_one": "{{count}} produit",
+    "products_other": "{{count}} produits"
+  },
+  "empty": {
+    "title": "Aucune commande",
+    "desc": "Les commandes prises par les agents depuis l’app (fiche d’un point de vente → « Prendre une commande ») apparaissent ici."
+  },
+  "oo": {
+    "aria": "Commandes",
+    "title": "Commandes",
+    "totalCount": "{{count}} au total",
+    "clientType": "Type de client",
+    "default": "Par défaut",
+    "defaultNamed": "Par défaut ({{name}})",
+    "none": "Aucun",
+    "namedDefault": "{{name}} (par défaut)",
+    "createTypes": "Créer les types de client",
+    "noOrders": "Pas encore de commande.",
+    "ellipsis": "…"
+  },
+  "pp": {
+    "title": "Types de client et prix",
+    "desc": "Créez vos types de client (Grossiste, Détaillant…) et fixez le prix de chaque produit pour chacun. Un point de vente sans type de client a les prix du type par défaut.",
+    "newType": "Nouveau type de client",
+    "emptyTitle": "Aucun type de client",
+    "emptyDesc": "Commencez par « Détaillant » par exemple : il s’appliquera par défaut à tous vos points de vente.",
+    "default": "Par défaut",
+    "defaultOutlets": "tous les points de vente sans type",
+    "outletCount_one": "{{count}} point de vente",
+    "outletCount_other": "{{count}} points de vente",
+    "actionsAria": "Actions sur {{name}}",
+    "rename": "Renommer",
+    "useDefault": "Utiliser par défaut",
+    "delete": "Supprimer…",
+    "noProductsTitle": "Aucun produit à vendre",
+    "noProductsDesc": "Ajoutez vos produits au catalogue (Points de vente → Produits) pour leur fixer un prix.",
+    "openCatalog": "Ouvrir le catalogue",
+    "pricePerUnit": "Prix par {{unit}}",
+    "packItem": "{{name}} de {{units}}",
+    "priceAria": "Prix de {{product}} pour {{list}}",
+    "notSold": "Non vendu",
+    "invalid": "Un prix est illisible : un nombre, sans lettres.",
+    "changedCount_one": "{{count}} prix modifié",
+    "changedCount_other": "{{count}} prix modifiés",
+    "hint": "Laissez une case vide si le produit n’est pas vendu à ce type de client.",
+    "savePrices": "Enregistrer les prix"
+  },
+  "dialog": {
+    "renameTitle": "Renommer le type de client",
+    "newTitle": "Nouveau type de client",
+    "desc": "Ex. : Grossiste, Demi-grossiste, Détaillant, Supermarché.",
+    "name": "Nom"
+  },
+  "remove": {
+    "title": "Supprimer « {{name}} » ?",
+    "descWithOutlets_one": "Son {{count}} point de vente passera au type de client par défaut et à ses prix.",
+    "descWithOutlets_other": "Ses {{count}} points de vente passeront au type de client par défaut et à ses prix.",
+    "descNoOutlets": "Ses prix seront supprimés.",
+    "descRest": "Les commandes déjà prises gardent leurs prix.",
+    "confirm": "Supprimer"
+  }
+}

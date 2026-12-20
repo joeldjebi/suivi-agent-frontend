@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslation } from 'react-i18next'
 import { buildPresentation, frenchSpaces, type PresentationModel, type Slide } from './model'
 import type { PresentationContent } from './types'
 import './presentation.css'
 
 const PARTS = [
-  { id: 'slides', label: 'Diaporama' },
-  { id: 'sheets', label: 'Fiches' },
-  { id: 'run', label: 'Déroulé' },
-  { id: 'start', label: 'Démarrage' },
+  { id: 'slides', key: 'partSlides' },
+  { id: 'sheets', key: 'partSheets' },
+  { id: 'run', key: 'partRun' },
+  { id: 'start', key: 'partStart' },
 ] as const
 type Part = (typeof PARTS)[number]['id']
 
@@ -24,6 +25,7 @@ function Mark() {
 }
 
 function SlideCard({ slide, index, total, name }: { slide: Slide; index: number; total: number; name: string }) {
+  const { t } = useTranslation('presentation')
   const visual = slide.phone ? (
     <div className="pxp-phone">
       <img src={slide.phone} alt="" loading="lazy" />
@@ -34,7 +36,7 @@ function SlideCard({ slide, index, total, name }: { slide: Slide; index: number;
     </div>
   ) : null
   return (
-    <section className={`pxp-slide ${slide.cover ? 'pxp-cover' : ''}`} aria-label={`Diapositive ${index + 1} sur ${total}`}>
+    <section className={`pxp-slide ${slide.cover ? 'pxp-cover' : ''}`} aria-label={t('slideAria', { index: index + 1, total })}>
       <div className="pxp-inner">
         {slide.cover && (
           <div className="pxp-pair">
@@ -63,6 +65,7 @@ function SlideCard({ slide, index, total, name }: { slide: Slide; index: number;
 
 /** Fiches par rôle (A4), affichées dans la page et seules à l'impression. */
 function Sheets({ sheets }: { sheets: PresentationModel['sheets'] }) {
+  const { t } = useTranslation('presentation')
   return (
     <>
       {sheets.map((sheet) => (
@@ -91,7 +94,7 @@ function Sheets({ sheets }: { sheets: PresentationModel['sheets'] }) {
             ))}
           </div>
           <div className="pxp-help">
-            <h4>En cas de souci</h4>
+            <h4>{t('sheetHelpTitle')}</h4>
             <ul>
               {sheet.help.map((h) => (
                 <li key={h}>{h}</li>
@@ -106,6 +109,7 @@ function Sheets({ sheets }: { sheets: PresentationModel['sheets'] }) {
 
 /** Plein écran : flèches, espace ou clic pour avancer ; N pour les notes ; Échap pour sortir. */
 function Stage({ slides, name, withNotes, onClose }: { slides: Slide[]; name: string; withNotes: boolean; onClose: () => void }) {
+  const { t } = useTranslation('presentation')
   const [current, setCurrent] = useState(0)
   const [notes, setNotes] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -131,7 +135,7 @@ function Stage({ slides, name, withNotes, onClose }: { slides: Slide[]; name: st
       className="pxp-stage"
       tabIndex={-1}
       role="dialog"
-      aria-label="Présentation en plein écran"
+      aria-label={t('stageAria')}
       onKeyDown={(e) => {
         if (['ArrowRight', 'ArrowDown', ' ', 'PageDown'].includes(e.key)) go(1)
         else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) go(-1)
@@ -148,13 +152,17 @@ function Stage({ slides, name, withNotes, onClose }: { slides: Slide[]; name: st
       }}
     >
       <button type="button" className="pxp-stage-close" onClick={onClose}>
-        Quitter
+        {t('stageQuit')}
       </button>
-      <div className="pxp-stage-hint">← → pour naviguer{withNotes ? ' · N : notes' : ''} · Échap : quitter</div>
+      <div className="pxp-stage-hint">
+        {t('stageHintNav')}
+        {withNotes ? t('stageHintNotes') : ''}
+        {t('stageHintQuit')}
+      </div>
       <SlideCard slide={slides[current]} index={current} total={slides.length} name={name} />
       {notes && (
         <div className="pxp-notes">
-          <b>À dire :</b> {slides[current].notes}
+          <b>{t('stageSay')}</b> {slides[current].notes}
         </div>
       )}
     </div>
@@ -167,8 +175,11 @@ function Stage({ slides, name, withNotes, onClose }: { slides: Slide[]; name: st
  * `forPresenter` ajoute ce qui ne regarde que le présentateur (déroulé, notes « À dire »).
  */
 export function PresentationView({ content, forPresenter = true }: { content: PresentationContent; forPresenter?: boolean }) {
+  const { t, i18n } = useTranslation('presentation')
+  const en = i18n.language.startsWith('en')
+  const sp = (s: string) => (en ? s : frenchSpaces(s))
   const showRun = forPresenter
-  const model = useMemo(() => buildPresentation(content), [content])
+  const model = useMemo(() => buildPresentation(content, i18n.language), [content, i18n.language])
   const [presenting, setPresenting] = useState(false)
   const [active, setActive] = useState<Part>('slides')
   const parts = useRef<Partial<Record<Part, HTMLElement | null>>>({})
@@ -215,7 +226,7 @@ export function PresentationView({ content, forPresenter = true }: { content: Pr
     <div className="pxp" style={brand}>
       <div className="pxp-toolbar" ref={toolbar}>
         <strong>PerformX × {model.name}</strong>
-        <div className="pxp-tabs" role="navigation" aria-label="Parties de la présentation">
+        <div className="pxp-tabs" role="navigation" aria-label={t('tabsAria')}>
           {visible.map((p) => (
             <button
               key={p.id}
@@ -227,29 +238,24 @@ export function PresentationView({ content, forPresenter = true }: { content: Pr
                 parts.current[p.id]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
               }}
             >
-              {p.label}
+              {t(p.key)}
             </button>
           ))}
         </div>
         <div className="pxp-actions">
           <button type="button" className="pxp-primary" onClick={() => setPresenting(true)}>
-            ▶ Présenter
+            ▶ {t('present')}
           </button>
           <button type="button" onClick={() => setPrinting(true)}>
-            Imprimer les fiches
+            {t('printSheets')}
           </button>
         </div>
       </div>
 
       <div className="pxp-main">
         <section className="pxp-part" ref={(el) => void (parts.current.slides = el)}>
-          <h2>1. Le diaporama</h2>
-          <p className="pxp-hint">
-            {frenchSpaces(
-              `« Présenter » ouvre le plein écran : flèches ou espace pour avancer${forPresenter ? ', N pour afficher les notes' : ''}, Échap`,
-            )}
-            pour sortir.
-          </p>
+          <h2>{t('sec1Title')}</h2>
+          <p className="pxp-hint">{sp(t('sec1Hint', { notes: forPresenter ? t('sec1HintNotes') : '' }))}</p>
           <div className="pxp-slides">
             {model.slides.map((slide, i) => (
               <SlideCard key={i} slide={slide} index={i} total={model.slides.length} name={model.name} />
@@ -258,28 +264,24 @@ export function PresentationView({ content, forPresenter = true }: { content: Pr
         </section>
 
         <section className="pxp-part" ref={(el) => void (parts.current.sheets = el)}>
-          <h2>{frenchSpaces('2. Les fiches « pas à pas »')}</h2>
-          <p className="pxp-hint">
-            {frenchSpaces('Une fiche par rôle, à imprimer et à garder près de soi. « Imprimer les fiches » les sort une par page.')}
-          </p>
+          <h2>{sp(t('sec2Title'))}</h2>
+          <p className="pxp-hint">{sp(t('sec2Hint'))}</p>
           <Sheets sheets={model.sheets} />
         </section>
 
         {showRun && (
           <section className="pxp-part" ref={(el) => void (parts.current.run = el)}>
-            <h2>3. Le déroulé de la démonstration</h2>
-            <p className="pxp-hint">
-              {frenchSpaces('Pour le présentateur : quoi montrer, sur quel écran, et quoi dire. Environ 45 minutes, questions comprises.')}
-            </p>
+            <h2>{t('sec3Title')}</h2>
+            <p className="pxp-hint">{sp(t('sec3Hint'))}</p>
             <div className="pxp-table-scroll">
               <table className="pxp-run">
                 <thead>
                   <tr>
-                    <th>Quand</th>
-                    <th>Durée</th>
-                    <th>Quoi</th>
-                    <th>Écran</th>
-                    <th>Conseil</th>
+                    <th>{t('runWhen')}</th>
+                    <th>{t('runDuration')}</th>
+                    <th>{t('runWhat')}</th>
+                    <th>{t('runScreen')}</th>
+                    <th>{t('runTip')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -299,8 +301,8 @@ export function PresentationView({ content, forPresenter = true }: { content: Pr
         )}
 
         <section className="pxp-part" ref={(el) => void (parts.current.start = el)}>
-          <h2>{showRun ? '4' : '3'}. La liste de démarrage</h2>
-          <p className="pxp-hint">Ce que vous nous donnez, et ce que nous configurons ensemble, avant la formation des équipes.</p>
+          <h2>{t('sec4Title', { n: showRun ? 4 : 3 })}</h2>
+          <p className="pxp-hint">{t('sec4Hint')}</p>
           <ul className="pxp-check">
             {model.start.map((s) => (
               <li key={s.title}>

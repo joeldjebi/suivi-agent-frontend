@@ -1,7 +1,14 @@
 import { type MissionField, OUTLET_STATUS_LABELS, OutletStatus } from '@suivi/shared'
 import { useQuery } from '@tanstack/react-query'
+import type { TFunction } from 'i18next'
 import { CheckCircle2, CircleSlash, PauseCircle, Sparkles, Target, type LucideIcon } from 'lucide-react'
 import { api } from '@/lib/api'
+
+/** `t` lié à n'importe quel namespace : les clés sont préfixées « outlets: ». */
+type T = TFunction<string>
+
+/** Libellé traduit d'un statut (les libellés français de @suivi/shared servent de secours). */
+export const outletStatusLabel = (status: OutletStatus, t: T): string => t(`outlets:status.${status}`)
 
 export interface Outlet {
   id: string
@@ -132,9 +139,9 @@ export function useOutlet(id: string | null) {
 }
 
 /** Réponse d'un champ de la fiche, lisible. */
-export function fieldValue(field: MissionField, value: unknown): string | null {
+export function fieldValue(field: MissionField, value: unknown, t: T): string | null {
   if (value === undefined || value === null || value === '') return null
-  if (field.type === 'boolean') return value ? 'Oui' : 'Non'
+  if (field.type === 'boolean') return value ? t('outlets:field.yes') : t('outlets:field.no')
   if (field.type === 'date' && typeof value === 'string') {
     const [y, m, d] = value.split('-')
     return `${d}/${m}/${y}`
@@ -146,8 +153,8 @@ export function fieldValue(field: MissionField, value: unknown): string | null {
 }
 
 /** « Visité il y a 12 j », « Visité aujourd'hui », « Jamais visité ». */
-export function visitLabel(o: Pick<Outlet, 'daysSinceVisit' | 'lastVisitAt'>): string {
-  if (!o.lastVisitAt || o.daysSinceVisit === null) return 'Jamais visité'
-  if (o.daysSinceVisit === 0) return 'Visité aujourd’hui'
-  return `Visité il y a ${o.daysSinceVisit} j`
+export function visitLabel(o: Pick<Outlet, 'daysSinceVisit' | 'lastVisitAt'>, t: T): string {
+  if (!o.lastVisitAt || o.daysSinceVisit === null) return t('outlets:visit.never')
+  if (o.daysSinceVisit === 0) return t('outlets:visit.today')
+  return t('outlets:visit.daysAgo', { days: o.daysSinceVisit })
 }

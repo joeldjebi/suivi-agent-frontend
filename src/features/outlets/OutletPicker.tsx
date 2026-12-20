@@ -2,19 +2,21 @@ import { OutletStatus } from '@suivi/shared'
 import { useQueries } from '@tanstack/react-query'
 import { Loader2 } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { SearchInput } from '@/components/app/search-input'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { api } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { categoryIcon } from './outlet-icons'
-import { OUTLET_STATUS, STATUSES, type Outlet, type OutletPage } from './outlets'
+import { OUTLET_STATUS, STATUSES, outletStatusLabel, type Outlet, type OutletPage } from './outlets'
 
 /**
  * Choix des points de vente d'une mission de visites : ceux des zones de la mission, avec
  * recherche, filtre par statut et sélection de tout ce qui est affiché.
  */
 export function OutletPicker({ zoneIds, value, onChange }: { zoneIds: string[]; value: string[]; onChange: (ids: string[]) => void }) {
+  const { t } = useTranslation('outlets')
   const [q, setQ] = useState('')
   const [status, setStatus] = useState<OutletStatus | null>(null)
   const queries = useQueries({
@@ -33,7 +35,7 @@ export function OutletPicker({ zoneIds, value, onChange }: { zoneIds: string[]; 
   const needle = q.trim().toLowerCase()
   const shown = all.filter(
     (o) =>
-      (!status || o.status === status) && (!needle || [o.name, o.managerName, o.landmark].some((t) => t?.toLowerCase().includes(needle))),
+      (!status || o.status === status) && (!needle || [o.name, o.managerName, o.landmark].some((s) => s?.toLowerCase().includes(needle))),
   )
   const selected = new Set(value)
   const allShownSelected = shown.length > 0 && shown.every((o) => selected.has(o.id))
@@ -44,38 +46,36 @@ export function OutletPicker({ zoneIds, value, onChange }: { zoneIds: string[]; 
     onChange(allShownSelected ? value.filter((id) => !shown.some((o) => o.id === id)) : [...new Set([...value, ...shown.map((o) => o.id)])])
 
   if (!zoneIds.length) {
-    return <p className="rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground">Choisissez d’abord les zones.</p>
+    return <p className="rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground">{t('picker.chooseZonesFirst')}</p>
   }
 
   return (
     <div className="flex flex-col gap-2 rounded-lg border p-3">
-      <SearchInput value={q} onChange={setQ} placeholder="Nom, gérant, repère" label="Rechercher un point de vente" />
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrer par statut">
+      <SearchInput value={q} onChange={setQ} placeholder={t('picker.searchPlaceholder')} label={t('g.searchLabel')} />
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('g.filterByStatus')}>
         <Chip active={status === null} onClick={() => setStatus(null)}>
-          Tous
+          {t('g.all')}
         </Chip>
         {STATUSES.map((s) => (
           <Chip key={s} active={status === s} onClick={() => setStatus(status === s ? null : s)} color={OUTLET_STATUS[s].color}>
-            {OUTLET_STATUS[s].label}
+            {outletStatusLabel(s, t)}
           </Chip>
         ))}
       </div>
       <div className="flex items-center justify-between gap-2 text-sm">
-        <span className="font-medium tabular-nums">
-          {value.length} sélectionné{value.length > 1 ? 's' : ''}
-        </span>
+        <span className="font-medium tabular-nums">{t('picker.selectedCount', { count: value.length })}</span>
         <Button size="sm" variant="ghost" disabled={!shown.length} onClick={toggleShown}>
-          {allShownSelected ? 'Désélectionner l’affichage' : `Tout sélectionner (${shown.length})`}
+          {allShownSelected ? t('picker.deselectShown') : t('picker.selectAllShown', { count: shown.length })}
         </Button>
       </div>
       <ul className="flex max-h-64 flex-col divide-y overflow-y-auto rounded-md border">
         {loading ? (
           <li className="flex items-center justify-center gap-2 p-4 text-sm text-muted-foreground">
-            <Loader2 className="size-4 animate-spin" aria-hidden /> Chargement…
+            <Loader2 className="size-4 animate-spin" aria-hidden /> {t('common:loading')}
           </li>
         ) : shown.length === 0 ? (
           <li className="p-4 text-center text-sm text-muted-foreground">
-            {all.length ? 'Aucun point de vente ne correspond.' : 'Aucun point de vente dans ces zones.'}
+            {all.length ? t('g.noneMatch') : t('picker.noneInZones')}
           </li>
         ) : (
           shown.map((o) => {
@@ -94,7 +94,7 @@ export function OutletPicker({ zoneIds, value, onChange }: { zoneIds: string[]; 
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{o.name}</span>
                     <span className="block truncate text-xs text-muted-foreground">
-                      {[o.category, o.zone?.name, OUTLET_STATUS[o.status].label].filter(Boolean).join(' · ')}
+                      {[o.category, o.zone?.name, outletStatusLabel(o.status, t)].filter(Boolean).join(' · ')}
                     </span>
                   </span>
                 </label>
@@ -103,16 +103,8 @@ export function OutletPicker({ zoneIds, value, onChange }: { zoneIds: string[]; 
           })
         )}
       </ul>
-      {truncated && (
-        <p className="text-xs text-muted-foreground">
-          Seuls les 200 premiers points de vente de chaque zone sont proposés : utilisez la recherche.
-        </p>
-      )}
-      {outsideZones > 0 && (
-        <p className="text-xs text-status-paused">
-          {outsideZones} point{outsideZones > 1 ? 's' : ''} de vente choisi{outsideZones > 1 ? 's' : ''} hors des zones affichées.
-        </p>
-      )}
+      {truncated && <p className="text-xs text-muted-foreground">{t('picker.truncated')}</p>}
+      {outsideZones > 0 && <p className="text-xs text-status-paused">{t('picker.outsideZones', { count: outsideZones })}</p>}
     </div>
   )
 }

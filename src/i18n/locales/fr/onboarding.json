@@ -1,0 +1,85 @@
+{
+  "page": {
+    "title": "Bien démarrer",
+    "desc": "Les étapes pour mettre en route votre structure. Elles se cochent toutes seules au fil de votre installation."
+  },
+  "showInMenu": "Réafficher dans le menu",
+  "hideFromMenu": "Masquer du menu",
+  "wizard": {
+    "title": "Gagnez du temps : l’assistant prépare tout en 3 questions",
+    "desc": "Votre métier, vos communes et vos agents : zones, formulaires et première mission sont créés pour vous.",
+    "launch": "Lancer l’assistant →"
+  },
+  "progress": {
+    "aria": "Avancement",
+    "ready": "Votre structure est prête",
+    "count_one": "{{done}} étape sur {{total}}",
+    "count_other": "{{done}} étapes sur {{total}}",
+    "stepsDone": "Étapes terminées",
+    "allDone": "Toutes les étapes sont faites. Vous pouvez masquer ce guide du menu ; il reste accessible depuis la documentation."
+  },
+  "help": {
+    "needHand": "Besoin d’un coup de main pour démarrer ?",
+    "writeUs": "Écrivez-nous depuis le support"
+  },
+  "card": {
+    "done": "Fait",
+    "cancel": "Annuler",
+    "markDone": "C’est fait",
+    "help": "Aide"
+  },
+  "step": {
+    "prerequisites": {
+      "title": "Préparer les prérequis",
+      "description": "Rassemblez le matériel et les informations nécessaires avant de lancer vos équipes.",
+      "checklist": [
+        "Un smartphone par agent (Android 7 ou iOS 13 minimum), avec GPS, puce et forfait data",
+        "La liste des agents avec leur numéro de téléphone (il sert d’identifiant)",
+        "Vos secteurs de travail et, si besoin, vos chefs d’équipe",
+        "Vos horaires : heure de début, jours travaillés, fin de journée"
+      ],
+      "action": "Lire les prérequis"
+    },
+    "settings": {
+      "title": "Vérifier les réglages",
+      "description": "Fuseau horaire, heure de début attendue, jours travaillés et alertes de votre structure.",
+      "action": "Ouvrir les paramètres"
+    },
+    "zones": {
+      "title": "Dessiner vos zones",
+      "description": "Tracez sur la carte les secteurs où travaillent vos agents.",
+      "action": "Créer une zone"
+    },
+    "teams": {
+      "title": "Organiser vos équipes",
+      "description": "Nommez vos chefs d’équipe et rattachez-leur des agents et des zones.",
+      "actionLead": "Ajouter un chef d’équipe",
+      "actionGroup": "Créer un groupe"
+    },
+    "agents": {
+      "title": "Ajouter vos agents",
+      "description": "Créez un compte par agent avec son numéro de téléphone.",
+      "action": "Ajouter un agent"
+    },
+    "missions": {
+      "title": "Préparer vos formulaires",
+      "description": "Créez un type de mission avec les informations que l’agent remplit sur le terrain.",
+      "action": "Créer un type de mission"
+    },
+    "payroll": {
+      "title": "Régler la rémunération",
+      "description": "Définissez une grille : fixe, montant par journée ou par formulaire, primes et retenues.",
+      "action": "Créer une grille"
+    },
+    "app": {
+      "title": "Installer l’application des agents",
+      "description": "Chaque agent installe PerformX, se connecte avec son numéro et autorise la localisation « Toujours ». L’étape se valide à la première connexion.",
+      "action": "Voir les agents"
+    },
+    "first_day": {
+      "title": "Lancer une première journée",
+      "description": "Un agent démarre sa journée depuis l’application : suivez-le sur la carte en temps réel. Commencez par un essai avec un ou deux agents.",
+      "action": "Ouvrir la carte"
+    }
+  }
+}

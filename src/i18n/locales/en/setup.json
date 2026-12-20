@@ -1,0 +1,103 @@
+{
+  "steps": {
+    "business": "Your business",
+    "places": "Your work places",
+    "agents": "Your agents",
+    "ready": "Ready to go"
+  },
+  "header": {
+    "quickStart": "Quick start · 2 minutes",
+    "prepare": "Let’s set up {{name}} together",
+    "intro": "Answer 3 questions: we create everything for you. You can change it all afterwards.",
+    "stepsAria": "Steps",
+    "loading": "Loading"
+  },
+  "q1": {
+    "title": "What do your agents do in the field?",
+    "hint": "Tap one or more activities.",
+    "forms_one": "The form your agents will fill in:",
+    "forms_other": "The {{count}} forms your agents will fill in:",
+    "editLater": "You can add or remove questions later."
+  },
+  "q2": {
+    "title": "Where do your agents work?",
+    "cityAria": "City",
+    "touchTowns": "Tap the towns where your agents work:",
+    "preciseTitle": "A more precise spot? (optional)",
+    "preciseHint": "Tap the map at the spot you want: a market, a neighborhood, an industrial area…",
+    "placeName": "Place name",
+    "placeNamePlaceholder": "E.g. Adjamé Market",
+    "size": "Size",
+    "radius500": "500 m around",
+    "radius1000": "1 km around",
+    "radius2000": "2 km around",
+    "radius5000": "5 km around",
+    "add": "Add",
+    "removeArea": "Remove {{name}}",
+    "mapNote": "Simplified outlines: you can adjust them on the map in “Zones”."
+  },
+  "q3": {
+    "title": "Who are your agents?",
+    "hint": "A name and a phone number are enough: the number is used to log in to the app. You can also skip this step.",
+    "fieldAria": "{{field}} of agent {{n}}",
+    "removeRow": "Remove row {{n}}",
+    "addAgent": "Add an agent",
+    "pasteList": "Paste a list",
+    "pasteLabel": "One line per agent: first name, last name and number (copied from Excel or WhatsApp)",
+    "addThese": "Add these agents"
+  },
+  "col": {
+    "firstName": "First name",
+    "lastName": "Last name",
+    "phone": "Phone",
+    "remove": "Remove"
+  },
+  "q4": {
+    "title": "Everything is ready to be created"
+  },
+  "summary": {
+    "jobs_one": "Business: {{list}}",
+    "jobs_other": "Businesses: {{list}}",
+    "jobsDetail_one": "The matching form and a “goal of the week” mission.",
+    "jobsDetail_other": "For each business: its form and a “goal of the week” mission.",
+    "places_one": "{{count}} work place",
+    "places_other": "{{count}} work places",
+    "agents_one": "{{count}} agent",
+    "agents_other": "{{count}} agents",
+    "noAgents": "No agents for now",
+    "agentsDetailNone": "You can add them later in “Team”."
+  },
+  "footer": {
+    "later": "I’ll set this up later",
+    "back": "Back",
+    "skipStep": "Skip this step",
+    "continue": "Continue",
+    "createAll": "Create everything"
+  },
+  "toast": {
+    "addedToList_one": "{{count}} agent added to the list",
+    "addedToList_other": "{{count}} agents added to the list",
+    "copied": "Copied: paste it into WhatsApp or an SMS",
+    "copyFailed": "Copy failed"
+  },
+  "done": {
+    "whatsappWelcome": "Welcome to PerformX ({{structure}})!",
+    "whatsappInstall": "Install the app then log in:",
+    "whatsappPassword": "Starting password: {{password}}",
+    "title": "All set!",
+    "subtitle": "Your agents can start their day as soon as they have installed the app.",
+    "places": "work places",
+    "formsReady_one": "form ready",
+    "formsReady_other": "forms ready",
+    "plusMissions_one": " + {{count}} mission of the week",
+    "plusMissions_other": " + {{count}} missions of the week",
+    "agents": "agents",
+    "credsTitle": "Credentials to give your agents",
+    "credsHint": "Each agent logs in with their number and this starting password, then changes it in their profile.",
+    "copyWhatsapp": "Copy for WhatsApp",
+    "print": "Print",
+    "toCheck": "To check",
+    "seeMap": "See the real-time map",
+    "guideNext": "Continue the “Getting started” guide"
+  }
+}

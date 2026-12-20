@@ -1,4 +1,5 @@
 import { CalendarClock, Clock } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { api } from '@/lib/api'
 import { useMe } from '@/lib/auth'
@@ -16,9 +17,10 @@ const CHOICES = [7, 14, 30, 60, 90]
  * fréquence propre ou celle de la structure.
  */
 export function VisitFrequency({ outlet }: { outlet: Outlet }) {
+  const { t } = useTranslation('outlets')
   const { settings } = useMe()
   const save = useApiMutation((days: number | null) => api.patch(`/outlets/${outlet.id}`, { visitFrequencyDays: days }), {
-    success: 'Fréquence de visite enregistrée',
+    success: t('toast.frequencySaved'),
     invalidate: [['outlets']],
   })
   const lateDays =
@@ -28,7 +30,7 @@ export function VisitFrequency({ outlet }: { outlet: Outlet }) {
   return (
     <section
       className={cn('flex flex-col gap-2 rounded-lg border p-3 text-sm', outlet.overdue && 'border-[#ea580c]/40 bg-[#ea580c]/5')}
-      aria-label="Visites"
+      aria-label={t('freq.sectionAria')}
     >
       <div className="flex items-start gap-2">
         {outlet.overdue ? (
@@ -37,44 +39,44 @@ export function VisitFrequency({ outlet }: { outlet: Outlet }) {
           <CalendarClock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
         )}
         <div className="flex flex-col">
-          <span className="font-medium">{visitLabel(outlet)}</span>
+          <span className="font-medium">{visitLabel(outlet, t)}</span>
           {outlet.frequencyDays === 0 ? (
-            <span className="text-xs text-muted-foreground">Fréquence de visite non suivie.</span>
+            <span className="text-xs text-muted-foreground">{t('freq.notTracked')}</span>
           ) : outlet.overdue ? (
             <span className="text-xs font-medium" style={{ color: OVERDUE_COLOR }}>
-              En retard de {lateDays} jour{lateDays > 1 ? 's' : ''} : visite attendue le {formatDate(outlet.dueAt)}
+              {t('freq.overdue', { count: lateDays, date: formatDate(outlet.dueAt) })}
             </span>
           ) : (
-            outlet.dueAt && <span className="text-xs text-muted-foreground">Prochaine visite avant le {formatDate(outlet.dueAt)}</span>
+            outlet.dueAt && <span className="text-xs text-muted-foreground">{t('freq.nextBefore', { date: formatDate(outlet.dueAt) })}</span>
           )}
         </div>
       </div>
       <div className="flex items-center gap-2">
-        <span className="text-xs text-muted-foreground">Visiter</span>
+        <span className="text-xs text-muted-foreground">{t('freq.visit')}</span>
         <Select
           value={outlet.visitFrequencyDays === null ? DEFAULT : String(outlet.visitFrequencyDays)}
           onValueChange={(v) => v && save.mutate(v === DEFAULT ? null : Number(v))}
         >
-          <SelectTrigger size="sm" className="w-48" aria-label="Fréquence de visite">
+          <SelectTrigger size="sm" className="w-48" aria-label={t('freq.frequencyAria')}>
             <SelectValue>
               {(v: string) =>
                 v === DEFAULT
                   ? settings.outletVisitFrequencyDays
-                    ? `Par défaut (${settings.outletVisitFrequencyDays} j)`
-                    : 'Par défaut (non suivi)'
-                  : `Tous les ${v} jours`
+                    ? t('freq.defaultDays', { days: settings.outletVisitFrequencyDays })
+                    : t('freq.defaultUntracked')
+                  : t('freq.everyDays', { days: v })
               }
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
             <SelectItem value={DEFAULT}>
               {settings.outletVisitFrequencyDays
-                ? `Comme la structure (tous les ${settings.outletVisitFrequencyDays} j)`
-                : 'Comme la structure (non suivi)'}
+                ? t('freq.likeOrgDays', { days: settings.outletVisitFrequencyDays })
+                : t('freq.likeOrgUntracked')}
             </SelectItem>
             {choices.map((d) => (
               <SelectItem key={d} value={String(d)}>
-                Tous les {d} jours
+                {t('freq.everyDays', { days: d })}
               </SelectItem>
             ))}
           </SelectContent>

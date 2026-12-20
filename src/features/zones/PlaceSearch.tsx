@@ -2,6 +2,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import type { Polygon } from 'geojson'
 import { Building2, Loader2, MapPin } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { SearchInput } from '@/components/app/search-input'
 import { api } from '@/lib/api'
 import { cn } from '@/lib/utils'
@@ -22,6 +23,7 @@ export interface Place {
  * clic, sans avoir à le dessiner.
  */
 export function PlaceSearch({ onPick, disabled }: { onPick: (place: Place) => void; disabled?: boolean }) {
+  const { t } = useTranslation('zones')
   const [text, setText] = useState('')
   const [q, setQ] = useState('')
   useEffect(() => {
@@ -44,19 +46,17 @@ export function PlaceSearch({ onPick, disabled }: { onPick: (place: Place) => vo
       <SearchInput
         value={text}
         onChange={setText}
-        placeholder="Créer depuis un lieu : Cocody, Riviera 3…"
-        label="Rechercher une commune ou un quartier pour créer une zone"
+        placeholder={t('place.searchPlaceholder')}
+        label={t('place.searchLabel')}
       />
       {searching && (
         <div className="mt-2" aria-live="polite">
           {query.isFetching && results.length === 0 ? (
             <p className="flex items-center gap-2 px-1 py-2 text-xs text-muted-foreground">
-              <Loader2 className="size-3.5 animate-spin" aria-hidden /> Recherche…
+              <Loader2 className="size-3.5 animate-spin" aria-hidden /> {t('place.searching')}
             </p>
           ) : results.length === 0 ? (
-            <p className="px-1 py-2 text-xs text-muted-foreground">
-              Aucun lieu trouvé. Essayez un autre nom, ou dessinez la zone sur la carte.
-            </p>
+            <p className="px-1 py-2 text-xs text-muted-foreground">{t('place.noResult')}</p>
           ) : (
             <ul className={cn('flex flex-col gap-0.5', query.isFetching && 'opacity-60')}>
               {results.map((place) => {
@@ -78,7 +78,7 @@ export function PlaceSearch({ onPick, disabled }: { onPick: (place: Place) => vo
                         <span className="block truncate text-xs text-muted-foreground">{place.detail}</span>
                         {place.trimmed && (
                           <span className="block text-xs text-status-paused">
-                            Sans la partie déjà couverte par {place.overlaps.join(', ')}
+                            {t('place.trimmedResult', { names: place.overlaps.join(', ') })}
                           </span>
                         )}
                       </span>

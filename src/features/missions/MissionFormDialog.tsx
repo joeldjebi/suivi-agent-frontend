@@ -1,6 +1,7 @@
 import { Feature, FieldType, ProgressMethod, Role, VisitMode } from '@suivi/shared'
 import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -12,7 +13,6 @@ import { Textarea } from '@/components/ui/textarea'
 import { api } from '@/lib/api'
 import { useMe } from '@/lib/auth'
 import { dateInput, dueFromInput, fullName } from '@/lib/format'
-import { progressMethodLabel } from '@/lib/labels'
 import { useAgents, useApiMutation, useGroups, useMissionTypes, useZones } from '@/lib/queries'
 import type { Mission } from '@/lib/types'
 import { useFeature } from '@/lib/subscription'
@@ -30,6 +30,7 @@ export function MissionFormDialog({ open, onOpenChange }: { open: boolean; onOpe
 }
 
 function MissionForm({ onDone }: { onDone: () => void }) {
+  const { t } = useTranslation('missions')
   const { user, settings } = useMe()
   const navigate = useNavigate()
   const types = useMissionTypes()
@@ -39,7 +40,9 @@ function MissionForm({ onDone }: { onDone: () => void }) {
   const [zoneIds, setZoneIds] = useState<string[]>([])
   const [typeId, setTypeId] = useState<string | null>(null)
   const [title, setTitle] = useState('')
+  const [titleEn, setTitleEn] = useState('')
   const [description, setDescription] = useState('')
+  const [descriptionEn, setDescriptionEn] = useState('')
   const [assignTo, setAssignTo] = useState<'agent' | 'group' | 'open'>('agent')
   const [assigneeId, setAssigneeId] = useState<string | null>(null)
   const [method, setMethod] = useState<ProgressMethod>(ProgressMethod.Count)
@@ -72,7 +75,9 @@ function MissionForm({ onDone }: { onDone: () => void }) {
       api.post<Mission>('/missions', {
         typeId,
         title: title.trim(),
+        title_en: titleEn.trim() || undefined,
         description: description.trim() || undefined,
+        description_en: descriptionEn.trim() || undefined,
         zoneIds: chosenZones,
         assigneeAgentId: assignTo === 'agent' ? assigneeId : undefined,
         assigneeGroupId: assignTo === 'group' ? assigneeId : undefined,
@@ -84,7 +89,7 @@ function MissionForm({ onDone }: { onDone: () => void }) {
         dueDate: dueDate ? dueFromInput(dueDate) : undefined,
       }),
     {
-      success: 'Mission créée, les agents ont été notifiés',
+      success: t('form.createdToast'),
       invalidate: [['missions']],
       onSuccess: (res) => {
         onDone()
@@ -95,14 +100,14 @@ function MissionForm({ onDone }: { onDone: () => void }) {
 
   const submit = () => {
     const value = Number(target.replace(',', '.'))
-    if (!typeId) return setError('Choisissez un type de mission.')
-    if (!title.trim()) return setError('Donnez un titre à la mission.')
-    if (assignTo !== 'open' && !assigneeId) return setError(assignTo === 'agent' ? 'Choisissez un agent.' : 'Choisissez un groupe.')
-    if (!chosenZones.length) return setError('Choisissez au moins une zone où la mission se fait.')
-    if (listVisits && !outletIds.length) return setError('Choisissez les points de vente à visiter.')
-    if (method !== ProgressMethod.Manual && !listVisits && !(value > 0)) return setError('L’objectif doit être un nombre supérieur à 0.')
-    if (method === ProgressMethod.FieldSum && !sumField) return setError('Choisissez le champ à additionner.')
-    if (dueDate && dueDate < dateInput()) return setError('L’échéance ne peut pas être une date passée.')
+    if (!typeId) return setError(t('form.errType'))
+    if (!title.trim()) return setError(t('form.errTitle'))
+    if (assignTo !== 'open' && !assigneeId) return setError(assignTo === 'agent' ? t('form.errAgent') : t('form.errGroup'))
+    if (!chosenZones.length) return setError(t('form.errZone'))
+    if (listVisits && !outletIds.length) return setError(t('form.errOutlets'))
+    if (method !== ProgressMethod.Manual && !listVisits && !(value > 0)) return setError(t('form.errObjective'))
+    if (method === ProgressMethod.FieldSum && !sumField) return setError(t('form.errSumField'))
+    if (dueDate && dueDate < dateInput()) return setError(t('form.errDuePast'))
     setError(null)
     create.mutate(undefined)
   }
@@ -110,12 +115,12 @@ function MissionForm({ onDone }: { onDone: () => void }) {
   return (
     <>
       <DialogHeader>
-        <DialogTitle>Nouvelle mission</DialogTitle>
-        <DialogDescription>Chaque mission a un objectif clair et mesurable.</DialogDescription>
+        <DialogTitle>{t('form.title')}</DialogTitle>
+        <DialogDescription>{t('form.desc')}</DialogDescription>
       </DialogHeader>
       <FieldGroup>
         <Field>
-          <FieldLabel>Type de mission</FieldLabel>
+          <FieldLabel>{t('form.type')}</FieldLabel>
           <Select
             value={typeId}
             onValueChange={(v) => {
@@ -123,36 +128,48 @@ function MissionForm({ onDone }: { onDone: () => void }) {
               setSumField(null)
             }}
           >
-            <SelectTrigger className="w-full" aria-label="Type de mission">
-              <SelectValue placeholder="Choisir un type">{(v: string | null) => types.data?.find((t) => t.id === v)?.name}</SelectValue>
+            <SelectTrigger className="w-full" aria-label={t('form.type')}>
+              <SelectValue placeholder={t('form.typePlaceholder')}>
+                {(v: string | null) => types.data?.find((ty) => ty.id === v)?.name}
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              {types.data?.map((t) => (
-                <SelectItem key={t.id} value={t.id}>
-                  {t.name}
+              {types.data?.map((ty) => (
+                <SelectItem key={ty.id} value={ty.id}>
+                  {ty.name}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
           {types.data?.length === 0 && (
-            <FieldDescription>
-              {user.role === Role.Admin
-                ? 'Créez d’abord un type de mission.'
-                : 'Aucun type de mission : demandez à un administrateur d’en créer.'}
-            </FieldDescription>
+            <FieldDescription>{user.role === Role.Admin ? t('form.createTypeFirst') : t('form.noTypeAskAdmin')}</FieldDescription>
           )}
         </Field>
         <Field>
-          <FieldLabel htmlFor="mission-title">Titre</FieldLabel>
-          <Input id="mission-title" placeholder="Ex. : 50 visites cette semaine" value={title} onChange={(e) => setTitle(e.target.value)} />
+          <FieldLabel htmlFor="mission-title">{t('form.titleLabel')}</FieldLabel>
+          <Input id="mission-title" placeholder={t('form.titlePlaceholder')} value={title} onChange={(e) => setTitle(e.target.value)} />
         </Field>
         <Field>
-          <FieldLabel htmlFor="mission-desc">Consignes (facultatif)</FieldLabel>
+          <FieldLabel htmlFor="mission-title-en">{t('form.titleEn')}</FieldLabel>
+          <Input id="mission-title-en" placeholder={t('form.enPlaceholder')} value={titleEn} onChange={(e) => setTitleEn(e.target.value)} />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="mission-desc">{t('form.instructions')}</FieldLabel>
           <Textarea id="mission-desc" rows={2} value={description} onChange={(e) => setDescription(e.target.value)} />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="mission-desc-en">{t('form.instructionsEn')}</FieldLabel>
+          <Textarea
+            id="mission-desc-en"
+            rows={2}
+            placeholder={t('form.enPlaceholder')}
+            value={descriptionEn}
+            onChange={(e) => setDescriptionEn(e.target.value)}
+          />
         </Field>
 
         <Field>
-          <FieldLabel>Assignée à</FieldLabel>
+          <FieldLabel>{t('form.assignedTo')}</FieldLabel>
           <Tabs
             value={assignTo}
             onValueChange={(v) => {
@@ -161,15 +178,15 @@ function MissionForm({ onDone }: { onDone: () => void }) {
             }}
           >
             <TabsList className="w-full">
-              <TabsTrigger value="agent">Un agent</TabsTrigger>
-              {canAssignGroup && <TabsTrigger value="group">Un groupe</TabsTrigger>}
-              <TabsTrigger value="open">Ouverte</TabsTrigger>
+              <TabsTrigger value="agent">{t('form.agentTab')}</TabsTrigger>
+              {canAssignGroup && <TabsTrigger value="group">{t('form.groupTab')}</TabsTrigger>}
+              <TabsTrigger value="open">{t('form.openTab')}</TabsTrigger>
             </TabsList>
           </Tabs>
           {assignTo !== 'open' && (
             <Select value={assigneeId} onValueChange={setAssigneeId}>
-              <SelectTrigger className="w-full" aria-label={assignTo === 'agent' ? 'Agent' : 'Groupe'}>
-                <SelectValue placeholder={assignTo === 'agent' ? 'Choisir un agent' : 'Choisir un groupe'}>
+              <SelectTrigger className="w-full" aria-label={assignTo === 'agent' ? t('form.agentLabel') : t('form.groupLabel')}>
+                <SelectValue placeholder={assignTo === 'agent' ? t('form.chooseAgent') : t('form.chooseGroup')}>
                   {(v: string | null) =>
                     assignTo === 'agent' ? fullName(agents.data?.find((a) => a.id === v)) : groups.data?.find((g) => g.id === v)?.name
                   }
@@ -192,74 +209,69 @@ function MissionForm({ onDone }: { onDone: () => void }) {
               </SelectContent>
             </Select>
           )}
-          {assignTo === 'group' && <FieldDescription>Objectif collectif : la contribution de chaque agent reste visible.</FieldDescription>}
-          {assignTo === 'open' && (
-            <FieldDescription>Objectif collectif ouvert à tous les agents qui choisissent une de ses zones.</FieldDescription>
-          )}
+          {assignTo === 'group' && <FieldDescription>{t('form.groupHint')}</FieldDescription>}
+          {assignTo === 'open' && <FieldDescription>{t('form.openHint')}</FieldDescription>}
         </Field>
 
         <Field>
-          <FieldLabel>Zones</FieldLabel>
+          <FieldLabel>{t('form.zones')}</FieldLabel>
           <ZonePicker
             zones={eligible}
             value={chosenZones}
             onChange={setZoneIds}
             groupName={(id) => groups.data?.find((g) => g.id === id)?.name}
           />
-          <FieldDescription>L’agent voit la mission en choisissant l’une de ces zones, et y envoie ses formulaires.</FieldDescription>
+          <FieldDescription>{t('form.zonesHint')}</FieldDescription>
         </Field>
 
         <Field>
-          <FieldLabel>Mesure de l'objectif</FieldLabel>
+          <FieldLabel>{t('form.measure')}</FieldLabel>
           <Select value={method} onValueChange={(v) => v && setMethod(v as ProgressMethod)}>
-            <SelectTrigger className="w-full" aria-label="Mesure de l'objectif">
-              <SelectValue>{(v: ProgressMethod) => progressMethodLabel[v]}</SelectValue>
+            <SelectTrigger className="w-full" aria-label={t('form.measure')}>
+              <SelectValue>{(v: ProgressMethod) => t(`common:progressMethod.${v}`)}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               {Object.values(ProgressMethod)
                 .filter((m) => m !== ProgressMethod.Outlets || outletsEnabled)
                 .map((m) => (
                   <SelectItem key={m} value={m} disabled={m === ProgressMethod.FieldSum && !numberFields.length}>
-                    {progressMethodLabel[m]}
+                    {t(`common:progressMethod.${m}`)}
                   </SelectItem>
                 ))}
             </SelectContent>
           </Select>
           <FieldDescription>
-            {method === ProgressMethod.Count && 'Chaque formulaire accepté compte pour 1.'}
-            {method === ProgressMethod.FieldSum && 'Les valeurs d’un champ numérique sont additionnées.'}
-            {method === ProgressMethod.Manual && 'Le chef d’équipe indique si l’objectif est atteint.'}
-            {visits && 'Chaque point de vente visité compte une fois, même s’il est visité plusieurs fois. L’agent doit être sur place.'}
+            {method === ProgressMethod.Count && t('form.hintCount')}
+            {method === ProgressMethod.FieldSum && t('form.hintFieldSum')}
+            {method === ProgressMethod.Manual && t('form.hintManual')}
+            {visits && t('form.hintVisits')}
           </FieldDescription>
         </Field>
         {visits && (
           <Field>
-            <FieldLabel>Points de vente à visiter</FieldLabel>
+            <FieldLabel>{t('form.outletsToVisit')}</FieldLabel>
             <Tabs value={visitMode} onValueChange={(v) => setVisitMode(v as VisitMode)}>
               <TabsList className="w-full">
-                <TabsTrigger value={VisitMode.List}>Une liste précise</TabsTrigger>
-                <TabsTrigger value={VisitMode.Free}>Un objectif libre</TabsTrigger>
+                <TabsTrigger value={VisitMode.List}>{t('form.listTab')}</TabsTrigger>
+                <TabsTrigger value={VisitMode.Free}>{t('form.freeTab')}</TabsTrigger>
               </TabsList>
             </Tabs>
             {listVisits ? (
               <>
                 <OutletPicker zoneIds={chosenZones} value={outletIds} onChange={setOutletIds} />
-                <FieldDescription>L’objectif est de tous les visiter ({outletIds.length}).</FieldDescription>
+                <FieldDescription>{t('form.listHint', { count: outletIds.length })}</FieldDescription>
               </>
             ) : (
-              <FieldDescription>
-                Un nombre de points de vente différents à visiter parmi ceux des zones de la mission ; les agents peuvent aussi en ajouter
-                sur place.
-              </FieldDescription>
+              <FieldDescription>{t('form.freeHint')}</FieldDescription>
             )}
           </Field>
         )}
         {method === ProgressMethod.FieldSum && (
           <Field>
-            <FieldLabel>Champ à additionner</FieldLabel>
+            <FieldLabel>{t('form.sumField')}</FieldLabel>
             <Select value={sumField} onValueChange={setSumField}>
-              <SelectTrigger className="w-full" aria-label="Champ à additionner">
-                <SelectValue placeholder="Choisir un champ">
+              <SelectTrigger className="w-full" aria-label={t('form.sumField')}>
+                <SelectValue placeholder={t('form.sumFieldPlaceholder')}>
                   {(v: string | null) => numberFields.find((f) => f.key === v)?.label}
                 </SelectValue>
               </SelectTrigger>
@@ -276,18 +288,18 @@ function MissionForm({ onDone }: { onDone: () => void }) {
         <div className="grid gap-4 sm:grid-cols-2">
           {method !== ProgressMethod.Manual && !listVisits && (
             <Field>
-              <FieldLabel htmlFor="mission-target">{visits ? 'Points de vente à visiter' : 'Objectif'}</FieldLabel>
+              <FieldLabel htmlFor="mission-target">{visits ? t('form.outletsToVisit') : t('form.objective')}</FieldLabel>
               <Input
                 id="mission-target"
                 inputMode="decimal"
-                placeholder="Ex. : 50"
+                placeholder={t('form.objectivePlaceholder')}
                 value={target}
                 onChange={(e) => setTarget(e.target.value)}
               />
             </Field>
           )}
           <Field>
-            <FieldLabel htmlFor="mission-due">Échéance (facultatif)</FieldLabel>
+            <FieldLabel htmlFor="mission-due">{t('form.dueDate')}</FieldLabel>
             <Input id="mission-due" type="date" min={dateInput()} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
           </Field>
         </div>
@@ -299,11 +311,11 @@ function MissionForm({ onDone }: { onDone: () => void }) {
       </FieldGroup>
       <DialogFooter>
         <Button variant="outline" onClick={onDone}>
-          Annuler
+          {t('cancel')}
         </Button>
         <Button onClick={submit} disabled={create.isPending}>
           {create.isPending && <Loader2 className="animate-spin" aria-hidden />}
-          Créer la mission
+          {t('form.createMission')}
         </Button>
       </DialogFooter>
     </>

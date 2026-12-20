@@ -1,0 +1,47 @@
+{
+  "page": {
+    "title": "Mobile app",
+    "desc": "Customize your agents’ app. The login screen stays neutral: your brand appears as soon as the agent is logged in.",
+    "platforms": "Android and iOS"
+  },
+  "preview": {
+    "aria": "Preview of the agent’s home screen",
+    "orgFallback": "Your organization",
+    "greeting": "Hello Koffi",
+    "myDay": "My day",
+    "myZone": "My zone",
+    "zoneSample": "Plateau",
+    "zoneStatus": "Approved · 2 spots left",
+    "startDay": "Start my day",
+    "navDay": "Day",
+    "navMissions": "Missions",
+    "navProfile": "Profile",
+    "caption": "Preview in the agent’s app"
+  },
+  "toast": {
+    "saved": "Customization saved: it applies the next time the app is opened",
+    "logoUpdated": "Logo updated",
+    "logoRemoved": "Logo removed"
+  },
+  "form": {
+    "logo": "Logo",
+    "logoAlt": "Current logo",
+    "replace": "Replace",
+    "addLogo": "Add a logo",
+    "removeLogo": "Remove",
+    "logoInputAria": "Logo file",
+    "logoHint": "PNG, JPEG or WebP, 512 KB maximum. A square logo on a transparent background looks best.",
+    "displayName": "Display name",
+    "displayNameHint": "Leave empty to use the organization name.",
+    "primaryColor": "Primary color",
+    "colorAria": "Color {{color}}",
+    "customColorAria": "Custom color",
+    "colorFormat": "Expected format: #RRGGBB",
+    "lowContrast": "Very light color: hard to see in full sunlight. Prefer a deeper shade.",
+    "colorHint": "Button text automatically turns white or dark to stay readable.",
+    "welcome": "Welcome message (optional)",
+    "welcomeHint": "{{count}}/160 · shown on the “My day” screen.",
+    "phone": "Manager’s phone (optional)",
+    "phoneHint": "“Call my manager” button in the app."
+  }
+}

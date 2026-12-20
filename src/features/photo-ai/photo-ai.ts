@@ -105,5 +105,3 @@ export function useShelfStats(from: string, to: string) {
 export function scoreTone(score: number): 'active' | 'paused' | 'alert' {
   return score >= 70 ? 'active' : score >= 40 ? 'paused' : 'alert'
 }
-
-export const CONFIDENCE_LABELS: Record<string, string> = { high: 'sûre', medium: 'moyenne', low: 'faible' }

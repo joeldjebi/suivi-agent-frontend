@@ -1,6 +1,8 @@
 import { Feature, OnboardingStep, type OnboardingState, type OnboardingStepState } from '@suivi/shared'
+import type { TFunction } from 'i18next'
 import { BookOpen, Check, CircleCheckBig, EyeOff, LifeBuoy, PartyPopper, Undo2, Wand2 } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Page, PageHeader, QueryState } from '@/components/app/page'
 import { Button } from '@/components/ui/button'
@@ -19,78 +21,39 @@ interface StepCopy {
   help?: string
 }
 
-function copyOf(key: OnboardingStep, teamLeads: boolean): StepCopy {
+function copyOf(key: OnboardingStep, teamLeads: boolean, t: TFunction<string>): StepCopy {
+  const tr = (suffix: string) => t(`onboarding:step.${key}.${suffix}`)
   switch (key) {
     case OnboardingStep.Prerequisites:
       return {
-        title: 'Préparer les prérequis',
-        description: 'Rassemblez le matériel et les informations nécessaires avant de lancer vos équipes.',
-        checklist: [
-          'Un smartphone par agent (Android 7 ou iOS 13 minimum), avec GPS, puce et forfait data',
-          'La liste des agents avec leur numéro de téléphone (il sert d’identifiant)',
-          'Vos secteurs de travail et, si besoin, vos chefs d’équipe',
-          'Vos horaires : heure de début, jours travaillés, fin de journée',
-        ],
-        action: { to: '/help/prerequis', label: 'Lire les prérequis' },
+        title: tr('title'),
+        description: tr('description'),
+        checklist: t('onboarding:step.prerequisites.checklist', { returnObjects: true }) as string[],
+        action: { to: '/help/prerequis', label: tr('action') },
       }
     case OnboardingStep.Settings:
-      return {
-        title: 'Vérifier les réglages',
-        description: 'Fuseau horaire, heure de début attendue, jours travaillés et alertes de votre structure.',
-        action: { to: '/settings', label: 'Ouvrir les paramètres' },
-        help: 'parametres',
-      }
+      return { title: tr('title'), description: tr('description'), action: { to: '/settings', label: tr('action') }, help: 'parametres' }
     case OnboardingStep.Zones:
-      return {
-        title: 'Dessiner vos zones',
-        description: 'Tracez sur la carte les secteurs où travaillent vos agents.',
-        action: { to: '/zones', label: 'Créer une zone' },
-        help: 'zones',
-      }
+      return { title: tr('title'), description: tr('description'), action: { to: '/zones', label: tr('action') }, help: 'zones' }
     case OnboardingStep.Teams:
       return {
-        title: 'Organiser vos équipes',
-        description: 'Nommez vos chefs d’équipe et rattachez-leur des agents et des zones.',
-        action: teamLeads ? { to: '/team-leads', label: 'Ajouter un chef d’équipe' } : { to: '/groups', label: 'Créer un groupe' },
+        title: tr('title'),
+        description: tr('description'),
+        action: teamLeads
+          ? { to: '/team-leads', label: t('onboarding:step.teams.actionLead') }
+          : { to: '/groups', label: t('onboarding:step.teams.actionGroup') },
         help: 'equipes-et-comptes',
       }
     case OnboardingStep.Agents:
-      return {
-        title: 'Ajouter vos agents',
-        description: 'Créez un compte par agent avec son numéro de téléphone.',
-        action: { to: '/users', label: 'Ajouter un agent' },
-        help: 'equipes-et-comptes',
-      }
+      return { title: tr('title'), description: tr('description'), action: { to: '/users', label: tr('action') }, help: 'equipes-et-comptes' }
     case OnboardingStep.Missions:
-      return {
-        title: 'Préparer vos formulaires',
-        description: 'Créez un type de mission avec les informations que l’agent remplit sur le terrain.',
-        action: { to: '/mission-types', label: 'Créer un type de mission' },
-        help: 'missions',
-      }
+      return { title: tr('title'), description: tr('description'), action: { to: '/mission-types', label: tr('action') }, help: 'missions' }
     case OnboardingStep.Payroll:
-      return {
-        title: 'Régler la rémunération',
-        description: 'Définissez une grille : fixe, montant par journée ou par formulaire, primes et retenues.',
-        action: { to: '/pay', label: 'Créer une grille' },
-        help: 'remuneration',
-      }
+      return { title: tr('title'), description: tr('description'), action: { to: '/pay', label: tr('action') }, help: 'remuneration' }
     case OnboardingStep.App:
-      return {
-        title: 'Installer l’application des agents',
-        description:
-          'Chaque agent installe PerformX, se connecte avec son numéro et autorise la localisation « Toujours ». L’étape se valide à la première connexion.',
-        action: { to: '/users', label: 'Voir les agents' },
-        help: 'application-agent',
-      }
+      return { title: tr('title'), description: tr('description'), action: { to: '/users', label: tr('action') }, help: 'application-agent' }
     case OnboardingStep.FirstDay:
-      return {
-        title: 'Lancer une première journée',
-        description:
-          'Un agent démarre sa journée depuis l’application : suivez-le sur la carte en temps réel. Commencez par un essai avec un ou deux agents.',
-        action: { to: '/map', label: 'Ouvrir la carte' },
-        help: 'carte-temps-reel',
-      }
+      return { title: tr('title'), description: tr('description'), action: { to: '/map', label: tr('action') }, help: 'carte-temps-reel' }
   }
 }
 
@@ -99,6 +62,7 @@ function copyOf(key: OnboardingStep, teamLeads: boolean): StepCopy {
  * ses données, avec un accès direct à chaque écran et à l'article d'aide correspondant.
  */
 export function OnboardingPage() {
+  const { t } = useTranslation('onboarding')
   const { subscription } = useMe()
   const query = useOnboarding()
   const update = useApiMutation((body: { step?: OnboardingStep; done?: boolean; dismissed?: boolean }) => api.patch('/onboarding', body), {
@@ -109,13 +73,13 @@ export function OnboardingPage() {
   return (
     <Page>
       <PageHeader
-        title="Bien démarrer"
-        description="Les étapes pour mettre en route votre structure. Elles se cochent toutes seules au fil de votre installation."
+        title={t('page.title')}
+        description={t('page.desc')}
         actions={
           query.data && (
             <Button variant="outline" disabled={update.isPending} onClick={() => update.mutate({ dismissed: !query.data.dismissed })}>
               {query.data.dismissed ? <Undo2 aria-hidden /> : <EyeOff aria-hidden />}
-              {query.data.dismissed ? 'Réafficher dans le menu' : 'Masquer du menu'}
+              {query.data.dismissed ? t('showInMenu') : t('hideFromMenu')}
             </Button>
           )
         }
@@ -128,12 +92,10 @@ export function OnboardingPage() {
           <Wand2 className="size-5" aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-semibold">Gagnez du temps : l’assistant prépare tout en 3 questions</span>
-          <span className="block text-sm text-muted-foreground">
-            Votre métier, vos communes et vos agents : zones, formulaires et première mission sont créés pour vous.
-          </span>
+          <span className="block font-semibold">{t('wizard.title')}</span>
+          <span className="block text-sm text-muted-foreground">{t('wizard.desc')}</span>
         </span>
-        <span className="text-sm font-medium text-primary">Lancer l’assistant →</span>
+        <span className="text-sm font-medium text-primary">{t('wizard.launch')}</span>
       </Link>
       <QueryState query={query}>
         {query.data && (
@@ -155,16 +117,15 @@ function Steps({
   busy: boolean
   onCheck: (step: OnboardingStep, done: boolean) => void
 }) {
+  const { t } = useTranslation('onboarding')
   const done = state.steps.filter((s) => s.done).length
   const total = state.steps.length
   const next = state.steps.find((s) => !s.done)?.key
   return (
     <div className="flex flex-col gap-5">
-      <section className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:p-5" aria-label="Avancement">
+      <section className="flex flex-col gap-3 rounded-xl border bg-card p-4 sm:p-5" aria-label={t('progress.aria')}>
         <div className="flex items-baseline justify-between gap-3">
-          <p className="text-sm font-medium">
-            {state.completed ? 'Votre structure est prête' : `${done} étape${done > 1 ? 's' : ''} sur ${total}`}
-          </p>
+          <p className="text-sm font-medium">{state.completed ? t('progress.ready') : t('progress.count', { done, total })}</p>
           <p className="text-sm text-muted-foreground tabular-nums">{Math.round((done / total) * 100)} %</p>
         </div>
         <div
@@ -173,14 +134,14 @@ function Steps({
           aria-valuemin={0}
           aria-valuemax={total}
           aria-valuenow={done}
-          aria-label="Étapes terminées"
+          aria-label={t('progress.stepsDone')}
         >
           <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${(done / total) * 100}%` }} />
         </div>
         {state.completed && (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
             <PartyPopper className="size-4 text-primary" aria-hidden />
-            Toutes les étapes sont faites. Vous pouvez masquer ce guide du menu ; il reste accessible depuis la documentation.
+            {t('progress.allDone')}
           </p>
         )}
       </section>
@@ -191,7 +152,7 @@ function Steps({
             key={step.key}
             index={i + 1}
             step={step}
-            copy={copyOf(step.key, teamLeads)}
+            copy={copyOf(step.key, teamLeads, t)}
             current={step.key === next}
             busy={busy}
             onCheck={onCheck}
@@ -201,9 +162,9 @@ function Steps({
 
       <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
         <LifeBuoy className="size-4" aria-hidden />
-        Besoin d’un coup de main pour démarrer ?
+        {t('help.needHand')}
         <Link to="/support" className="font-medium text-primary underline-offset-2 hover:underline">
-          Écrivez-nous depuis le support
+          {t('help.writeUs')}
         </Link>
       </p>
     </div>
@@ -225,6 +186,7 @@ function StepCard({
   busy: boolean
   onCheck: (step: OnboardingStep, done: boolean) => void
 }) {
+  const { t } = useTranslation('onboarding')
   return (
     <li
       className={cn(
@@ -244,7 +206,7 @@ function StepCard({
               : 'text-muted-foreground',
         )}
       >
-        {step.done ? <Check className="size-4" aria-label="Fait" /> : index}
+        {step.done ? <Check className="size-4" aria-label={t('card.done')} /> : index}
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div>
@@ -270,11 +232,11 @@ function StepCard({
           {step.manual &&
             (step.done ? (
               <Button variant="ghost" size="sm" disabled={busy} onClick={() => onCheck(step.key, false)}>
-                <Undo2 aria-hidden /> Annuler
+                <Undo2 aria-hidden /> {t('card.cancel')}
               </Button>
             ) : (
               <Button variant="outline" size="sm" disabled={busy} onClick={() => onCheck(step.key, true)}>
-                <Check aria-hidden /> C’est fait
+                <Check aria-hidden /> {t('card.markDone')}
               </Button>
             ))}
           {copy.help && (
@@ -282,7 +244,7 @@ function StepCard({
               to={`/help/${copy.help}`}
               className="inline-flex h-8 items-center gap-1.5 px-2 text-sm text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
             >
-              <BookOpen className="size-3.5" aria-hidden /> Aide
+              <BookOpen className="size-3.5" aria-hidden /> {t('card.help')}
             </Link>
           )}
         </div>

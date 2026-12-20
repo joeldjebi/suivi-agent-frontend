@@ -1,6 +1,7 @@
 import type { PayGridComponents } from '@suivi/shared'
 import { Loader2, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -27,19 +28,20 @@ export function GridDialog({ open, onOpenChange, grid }: { open: boolean; onOpen
 }
 
 function GridForm({ grid, onDone }: { grid?: PayGrid; onDone: () => void }) {
+  const { t } = useTranslation('payroll')
   const { settings } = useMe()
   const groups = useGroups()
   const agents = useAgents()
   const leads = useAllUsers(Role.TeamLead)
   const types = useMissionTypes()
   const c = grid?.components ?? {}
-  const t = grid?.targets ?? {}
+  const tgt = grid?.targets ?? {}
 
   const [name, setName] = useState(grid?.name ?? '')
   const [active, setActive] = useState(grid?.isActive ?? true)
-  const [roles, setRoles] = useState<Set<string>>(new Set(t.roles ?? (grid ? [] : ['agent'])))
-  const [groupIds, setGroupIds] = useState<Set<string>>(new Set(t.groupIds ?? []))
-  const [userIds, setUserIds] = useState<Set<string>>(new Set(t.userIds ?? []))
+  const [roles, setRoles] = useState<Set<string>>(new Set(tgt.roles ?? (grid ? [] : ['agent'])))
+  const [groupIds, setGroupIds] = useState<Set<string>>(new Set(tgt.groupIds ?? []))
+  const [userIds, setUserIds] = useState<Set<string>>(new Set(tgt.userIds ?? []))
   const [fixed, setFixed] = useState(str(c.fixed))
   const [perDay, setPerDay] = useState(str(c.perDay?.amount))
   const [minHours, setMinHours] = useState(str(c.perDay?.minHours))
@@ -96,38 +98,33 @@ function GridForm({ grid, onDone }: { grid?: PayGrid; onDone: () => void }) {
       }
       return grid ? api.put(`/pay/grids/${grid.id}`, body) : api.post('/pay/grids', body)
     },
-    { success: grid ? 'Grille mise à jour' : 'Grille créée', invalidate: [['pay']], onSuccess: onDone },
+    { success: grid ? t('toast.gridUpdated') : t('toast.gridCreated'), invalidate: [['pay']], onSuccess: onDone },
   )
   const noTarget = !roles.size && !groupIds.size && !userIds.size
 
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{grid ? 'Modifier la grille' : 'Nouvelle grille de rémunération'}</DialogTitle>
-        <DialogDescription>
-          Les gains sont calculés automatiquement à partir de l’activité. Laissez un champ vide pour ne pas l’utiliser.
-        </DialogDescription>
+        <DialogTitle>{grid ? t('gridDialog.editTitle') : t('gridDialog.newTitle')}</DialogTitle>
+        <DialogDescription>{t('gridDialog.desc')}</DialogDescription>
       </DialogHeader>
 
       <div className="flex flex-col gap-5">
         <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="grid-name">Nom</Label>
-            <Input id="grid-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex. Agents terrain" />
+            <Label htmlFor="grid-name">{t('gridDialog.name')}</Label>
+            <Input id="grid-name" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('gridDialog.namePlaceholder')} />
           </div>
           <label className="flex h-9 items-center gap-2 text-sm">
-            <Switch checked={active} onCheckedChange={setActive} /> Active
+            <Switch checked={active} onCheckedChange={setActive} /> {t('gridDialog.active')}
           </label>
         </div>
 
-        <Section
-          title="S’applique à"
-          hint="Une grille attribuée à un agent l’emporte sur celle de son groupe, qui l’emporte sur celle du rôle."
-        >
+        <Section title={t('gridDialog.appliesTo')} hint={t('gridDialog.appliesToHint')}>
           <div className="flex flex-wrap gap-4">
             {[
-              ['agent', 'Tous les agents'],
-              ['team_lead', 'Tous les chefs d’équipe'],
+              ['agent', t('gridDialog.allAgents')],
+              ['team_lead', t('gridDialog.allLeads')],
             ].map(([k, l]) => (
               <label key={k} className="flex items-center gap-2 text-sm">
                 <Checkbox checked={roles.has(k)} onCheckedChange={(v) => toggle(roles, setRoles, k, v)} /> {l}
@@ -136,41 +133,40 @@ function GridForm({ grid, onDone }: { grid?: PayGrid; onDone: () => void }) {
           </div>
           {settings.useGroups && (groups.data?.length ?? 0) > 0 && (
             <CheckList
-              title="Groupes"
+              title={t('gridDialog.groups')}
               items={(groups.data ?? []).map((g) => ({ id: g.id, label: g.name }))}
               selected={groupIds}
               onToggle={(id, v) => toggle(groupIds, setGroupIds, id, v)}
             />
           )}
           <CheckList
-            title="Personnes précises"
+            title={t('gridDialog.specificPeople')}
             items={[...(leads.data ?? []), ...(agents.data ?? [])].filter((u) => u.isActive).map((u) => ({ id: u.id, label: fullName(u) }))}
             selected={userIds}
             onToggle={(id, v) => toggle(userIds, setUserIds, id, v)}
           />
         </Section>
 
-        <Section title="Fixe et journées">
+        <Section title={t('gridDialog.fixedDays')}>
           <div className="grid gap-3 sm:grid-cols-3">
-            <MoneyField id="fixed" label="Fixe par période" value={fixed} onChange={setFixed} />
-            <MoneyField id="per-day" label="Par journée validée" value={perDay} onChange={setPerDay} />
-            <MoneyField id="min-hours" label="Heures minimum" suffix="h" value={minHours} onChange={setMinHours} />
+            <MoneyField id="fixed" label={t('gridDialog.fixedPerPeriod')} value={fixed} onChange={setFixed} />
+            <MoneyField id="per-day" label={t('gridDialog.perDayValidated')} value={perDay} onChange={setPerDay} />
+            <MoneyField id="min-hours" label={t('gridDialog.minHours')} suffix="h" value={minHours} onChange={setMinHours} />
           </div>
           <label className="flex items-center gap-2 text-sm">
-            <Switch size="sm" checked={inZone} onCheckedChange={setInZone} /> La journée ne compte que si l’agent est resté dans sa zone (80
-            % des positions)
+            <Switch size="sm" checked={inZone} onCheckedChange={setInZone} /> {t('gridDialog.inZoneNote')}
           </label>
-          <p className="text-xs text-muted-foreground">Une journée avec une position simulée ne compte jamais.</p>
+          <p className="text-xs text-muted-foreground">{t('gridDialog.mockedNote')}</p>
         </Section>
 
-        <Section title="Formulaires et commission">
+        <Section title={t('gridDialog.formsCommission')}>
           <div className="grid gap-3 sm:grid-cols-2">
-            <MoneyField id="per-form" label="Par formulaire accepté" value={perForm} onChange={setPerForm} />
-            <MoneyField id="commission" label="Commission sur les montants saisis" suffix="%" value={commission} onChange={setCommission} />
+            <MoneyField id="per-form" label={t('gridDialog.perForm')} value={perForm} onChange={setPerForm} />
+            <MoneyField id="commission" label={t('gridDialog.commission')} suffix="%" value={commission} onChange={setCommission} />
           </div>
           {(types.data?.length ?? 0) > 0 && (
             <div className="flex flex-col gap-2">
-              <p className="text-xs text-muted-foreground">Montant propre à un type de mission (sinon, le montant par formulaire) :</p>
+              <p className="text-xs text-muted-foreground">{t('gridDialog.byTypeNote')}</p>
               <div className="grid gap-2 sm:grid-cols-2">
                 {types.data?.map((ty) => (
                   <MoneyField
@@ -186,59 +182,56 @@ function GridForm({ grid, onDone }: { grid?: PayGrid; onDone: () => void }) {
           )}
         </Section>
 
-        <Section
-          title="Primes d’objectif"
-          hint="Pour chaque mission arrivée à échéance sur la période : le palier le plus haut atteint est versé."
-        >
+        <Section title={t('gridDialog.objectiveBonus')} hint={t('gridDialog.objectiveBonusHint')}>
           {tiers.map((x, i) => (
             <div key={i} className="flex items-end gap-2">
               <MoneyField
                 id={`tier-t-${i}`}
-                label="Objectif atteint à"
+                label={t('gridDialog.thresholdLabel')}
                 suffix="%"
                 value={x.threshold}
                 onChange={(v) => setTiers(tiers.map((y, j) => (j === i ? { ...y, threshold: v } : y)))}
               />
               <MoneyField
                 id={`tier-a-${i}`}
-                label="Prime"
+                label={t('gridDialog.bonusLabel')}
                 value={x.amount}
                 onChange={(v) => setTiers(tiers.map((y, j) => (j === i ? { ...y, amount: v } : y)))}
               />
-              <Button variant="ghost" size="icon" aria-label="Retirer ce palier" onClick={() => setTiers(tiers.filter((_, j) => j !== i))}>
+              <Button variant="ghost" size="icon" aria-label={t('gridDialog.removeTier')} onClick={() => setTiers(tiers.filter((_, j) => j !== i))}>
                 <Trash2 aria-hidden />
               </Button>
             </div>
           ))}
           <Button variant="outline" size="sm" className="w-fit" onClick={() => setTiers([...tiers, { threshold: '100', amount: '' }])}>
-            <Plus aria-hidden /> Ajouter un palier
+            <Plus aria-hidden /> {t('gridDialog.addTier')}
           </Button>
         </Section>
 
-        <Section title="Chef d’équipe" hint="Selon l’activité des agents de ses groupes.">
+        <Section title={t('gridDialog.teamLead')} hint={t('gridDialog.teamLeadHint')}>
           <div className="grid gap-3 sm:grid-cols-2">
-            <MoneyField id="team-day" label="Par journée de l’équipe" value={teamDay} onChange={setTeamDay} />
-            <MoneyField id="team-form" label="Par formulaire de l’équipe" value={teamForm} onChange={setTeamForm} />
+            <MoneyField id="team-day" label={t('gridDialog.perTeamDay')} value={teamDay} onChange={setTeamDay} />
+            <MoneyField id="team-form" label={t('gridDialog.perTeamForm')} value={teamForm} onChange={setTeamForm} />
           </div>
         </Section>
 
-        <Section title="Retenues et plafond">
+        <Section title={t('gridDialog.deductionsCap')}>
           <div className="grid gap-3 sm:grid-cols-2">
-            <MoneyField id="ded-closed" label="Par journée non clôturée" value={dedClosed} onChange={setDedClosed} />
-            <MoneyField id="ded-rejected" label="Par formulaire rejeté" value={dedRejected} onChange={setDedRejected} />
-            <MoneyField id="ded-mocked" label="Par journée avec position simulée" value={dedMocked} onChange={setDedMocked} />
-            <MoneyField id="cap" label="Plafond par période" value={cap} onChange={setCap} />
+            <MoneyField id="ded-closed" label={t('gridDialog.dedClosed')} value={dedClosed} onChange={setDedClosed} />
+            <MoneyField id="ded-rejected" label={t('gridDialog.dedRejected')} value={dedRejected} onChange={setDedRejected} />
+            <MoneyField id="ded-mocked" label={t('gridDialog.dedMocked')} value={dedMocked} onChange={setDedMocked} />
+            <MoneyField id="cap" label={t('gridDialog.cap')} value={cap} onChange={setCap} />
           </div>
         </Section>
       </div>
 
       <DialogFooter>
         <Button variant="outline" onClick={onDone}>
-          Annuler
+          {t('common:cancel')}
         </Button>
         <Button disabled={!name.trim() || noTarget || save.isPending} onClick={() => save.mutate(undefined)}>
           {save.isPending && <Loader2 className="animate-spin" aria-hidden />}
-          Enregistrer
+          {t('common:save')}
         </Button>
       </DialogFooter>
     </>
@@ -256,6 +249,7 @@ function CheckList({
   selected: Set<string>
   onToggle: (id: string, on: boolean) => void
 }) {
+  const { t } = useTranslation('payroll')
   const [filter, setFilter] = useState('')
   const shown = items.filter((i) => i.label.toLowerCase().includes(filter.trim().toLowerCase()))
   return (
@@ -268,8 +262,8 @@ function CheckList({
           <Input
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            placeholder="Filtrer"
-            aria-label={`Filtrer ${title}`}
+            placeholder={t('gridDialog.filter')}
+            aria-label={t('gridDialog.filterAria', { title })}
             className="h-7 w-40 text-xs"
           />
         )}
@@ -280,7 +274,7 @@ function CheckList({
             <Checkbox checked={selected.has(i.id)} onCheckedChange={(v) => onToggle(i.id, v)} /> {i.label}
           </label>
         ))}
-        {shown.length === 0 && <p className="text-xs text-muted-foreground">Aucun résultat</p>}
+        {shown.length === 0 && <p className="text-xs text-muted-foreground">{t('gridDialog.noResults')}</p>}
       </div>
     </div>
   )

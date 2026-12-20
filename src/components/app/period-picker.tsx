@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -5,10 +6,11 @@ import { PRESETS, type usePeriod } from '@/lib/period'
 
 /** Période prédéfinie ou dates précises ; l'état vit dans l'adresse de la page (voir usePeriod). */
 export function PeriodPicker({ period }: { period: ReturnType<typeof usePeriod> }) {
+  const { t } = useTranslation('shared')
   return (
     <div className="flex flex-wrap items-end gap-3">
       <div className="flex flex-col gap-1.5">
-        <Label>Période</Label>
+        <Label>{t('period.label')}</Label>
         <Select
           value={period.preset}
           onValueChange={(v) =>
@@ -19,13 +21,13 @@ export function PeriodPicker({ period }: { period: ReturnType<typeof usePeriod> 
             })
           }
         >
-          <SelectTrigger className="w-48" aria-label="Période">
-            <SelectValue>{(v: string) => PRESETS[v]?.label}</SelectValue>
+          <SelectTrigger className="w-48" aria-label={t('period.label')}>
+            <SelectValue>{(v: string) => t(`period.preset.${v}`)}</SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {Object.entries(PRESETS).map(([key, p]) => (
+            {Object.keys(PRESETS).map((key) => (
               <SelectItem key={key} value={key}>
-                {p.label}
+                {t(`period.preset.${key}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -34,7 +36,7 @@ export function PeriodPicker({ period }: { period: ReturnType<typeof usePeriod> 
       {period.preset === 'custom' && (
         <>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="period-from">Du</Label>
+            <Label htmlFor="period-from">{t('period.from')}</Label>
             <Input
               id="period-from"
               type="date"
@@ -44,7 +46,7 @@ export function PeriodPicker({ period }: { period: ReturnType<typeof usePeriod> 
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="period-to">Au</Label>
+            <Label htmlFor="period-to">{t('period.to')}</Label>
             <Input
               id="period-to"
               type="date"

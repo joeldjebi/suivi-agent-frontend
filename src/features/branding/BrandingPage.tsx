@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle, ImageUp, Loader2, MapPin, Phone, Play, Save, Smartphone, Target, Trash2, User } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Page, PageHeader, QueryState } from '@/components/app/page'
 import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldLabel } from '@/components/ui/field'
@@ -58,10 +59,11 @@ function PhonePreview({
   draft: { displayName: string; primaryColor: string; welcomeMessage: string }
   logo: string | null
 }) {
+  const { t } = useTranslation('branding')
   const color = isHex(draft.primaryColor) ? draft.primaryColor : '#2563EB'
   const on = readableOn(color)
   return (
-    <figure className="mx-auto w-[280px]" aria-label="Aperçu de l'écran d'accueil de l'agent">
+    <figure className="mx-auto w-[280px]" aria-label={t('preview.aria')}>
       <div className="overflow-hidden rounded-[2.2rem] border-[6px] border-slate-900 bg-slate-50 shadow-xl">
         <div className="flex h-6 items-center justify-center bg-slate-900">
           <span className="h-1.5 w-16 rounded-full bg-slate-700" />
@@ -75,45 +77,46 @@ function PhonePreview({
                 <MapPin className="size-4" style={{ color }} />
               )}
             </span>
-            <span className="truncate text-sm font-semibold">{draft.displayName || 'Votre structure'}</span>
+            <span className="truncate text-sm font-semibold">{draft.displayName || t('preview.orgFallback')}</span>
           </div>
-          <p className="mt-4 text-xs opacity-80">Bonjour Koffi</p>
-          <p className="text-lg font-semibold">Ma journée</p>
+          <p className="mt-4 text-xs opacity-80">{t('preview.greeting')}</p>
+          <p className="text-lg font-semibold">{t('preview.myDay')}</p>
         </div>
         <div className="-mt-3 space-y-3 px-3 pb-4">
           {draft.welcomeMessage && (
             <p className="rounded-xl bg-white p-3 text-[11px] leading-snug text-slate-600 shadow-sm">{draft.welcomeMessage}</p>
           )}
           <div className="rounded-xl bg-white p-3 shadow-sm">
-            <p className="text-[10px] font-medium tracking-wide text-slate-500 uppercase">Ma zone</p>
-            <p className="text-sm font-semibold text-slate-900">Plateau</p>
-            <p className="text-[11px] text-slate-500">Approuvée · 2 places restantes</p>
+            <p className="text-[10px] font-medium tracking-wide text-slate-500 uppercase">{t('preview.myZone')}</p>
+            <p className="text-sm font-semibold text-slate-900">{t('preview.zoneSample')}</p>
+            <p className="text-[11px] text-slate-500">{t('preview.zoneStatus')}</p>
           </div>
           <div
             className="flex h-12 items-center justify-center gap-2 rounded-xl text-sm font-semibold"
             style={{ background: color, color: on }}
           >
-            <Play className="size-4" /> Démarrer ma journée
+            <Play className="size-4" /> {t('preview.startDay')}
           </div>
           <div className="flex justify-around border-t pt-2 text-[10px] text-slate-500">
             <span className="flex flex-col items-center gap-0.5 font-semibold" style={{ color }}>
-              <MapPin className="size-4" /> Journée
+              <MapPin className="size-4" /> {t('preview.navDay')}
             </span>
             <span className="flex flex-col items-center gap-0.5">
-              <Target className="size-4" /> Missions
+              <Target className="size-4" /> {t('preview.navMissions')}
             </span>
             <span className="flex flex-col items-center gap-0.5">
-              <User className="size-4" /> Profil
+              <User className="size-4" /> {t('preview.navProfile')}
             </span>
           </div>
         </div>
       </div>
-      <figcaption className="mt-2 text-center text-xs text-muted-foreground">Aperçu dans l'app de l'agent</figcaption>
+      <figcaption className="mt-2 text-center text-xs text-muted-foreground">{t('preview.caption')}</figcaption>
     </figure>
   )
 }
 
 function BrandingForm({ branding }: { branding: Branding }) {
+  const { t } = useTranslation('branding')
   const fileInput = useRef<HTMLInputElement>(null)
   const logo = useLogoObjectUrl(branding.logoUrl)
   const [draft, setDraft] = useState({
@@ -134,7 +137,7 @@ function BrandingForm({ branding }: { branding: Branding }) {
         welcomeMessage: draft.welcomeMessage,
         supportPhone: draft.supportPhone,
       }),
-    { success: "Personnalisation enregistrée : elle s'applique à la prochaine ouverture de l'app", invalidate: [['branding']] },
+    { success: t('toast.saved'), invalidate: [['branding']] },
   )
   const upload = useApiMutation(
     (file: File) => {
@@ -142,19 +145,19 @@ function BrandingForm({ branding }: { branding: Branding }) {
       form.append('file', file)
       return api.put('/branding/logo', form)
     },
-    { success: 'Logo mis à jour', invalidate: [['branding']] },
+    { success: t('toast.logoUpdated'), invalidate: [['branding']] },
   )
-  const removeLogo = useApiMutation(() => api.delete('/branding/logo'), { success: 'Logo retiré', invalidate: [['branding']] })
+  const removeLogo = useApiMutation(() => api.delete('/branding/logo'), { success: t('toast.logoRemoved'), invalidate: [['branding']] })
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
       <div className="flex flex-col gap-5 rounded-lg border bg-card p-4 md:p-5">
         <Field>
-          <FieldLabel>Logo</FieldLabel>
+          <FieldLabel>{t('form.logo')}</FieldLabel>
           <div className="flex items-center gap-3">
             <span className="flex size-16 items-center justify-center overflow-hidden rounded-xl border bg-muted">
               {logo ? (
-                <img src={logo} alt="Logo actuel" className="size-full object-contain p-1" />
+                <img src={logo} alt={t('form.logoAlt')} className="size-full object-contain p-1" />
               ) : (
                 <ImageUp className="size-5 text-muted-foreground" aria-hidden />
               )}
@@ -162,11 +165,11 @@ function BrandingForm({ branding }: { branding: Branding }) {
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" size="sm" disabled={upload.isPending} onClick={() => fileInput.current?.click()}>
                 {upload.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <ImageUp aria-hidden />}
-                {branding.logoUrl ? 'Remplacer' : 'Ajouter un logo'}
+                {branding.logoUrl ? t('form.replace') : t('form.addLogo')}
               </Button>
               {branding.logoUrl && (
                 <Button variant="ghost" size="sm" disabled={removeLogo.isPending} onClick={() => removeLogo.mutate(undefined)}>
-                  <Trash2 aria-hidden /> Retirer
+                  <Trash2 aria-hidden /> {t('form.removeLogo')}
                 </Button>
               )}
             </div>
@@ -175,7 +178,7 @@ function BrandingForm({ branding }: { branding: Branding }) {
               type="file"
               accept="image/png,image/jpeg,image/webp"
               className="sr-only"
-              aria-label="Fichier du logo"
+              aria-label={t('form.logoInputAria')}
               onChange={(e) => {
                 const file = e.target.files?.[0]
                 if (file) upload.mutate(file)
@@ -183,23 +186,23 @@ function BrandingForm({ branding }: { branding: Branding }) {
               }}
             />
           </div>
-          <FieldDescription>PNG, JPEG ou WebP, 512 Ko maximum. Un logo carré sur fond transparent rend le mieux.</FieldDescription>
+          <FieldDescription>{t('form.logoHint')}</FieldDescription>
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="b-name">Nom affiché</FieldLabel>
+          <FieldLabel htmlFor="b-name">{t('form.displayName')}</FieldLabel>
           <Input id="b-name" maxLength={40} value={draft.displayName} onChange={(e) => set('displayName', e.target.value)} />
-          <FieldDescription>Laissez vide pour utiliser le nom de la structure.</FieldDescription>
+          <FieldDescription>{t('form.displayNameHint')}</FieldDescription>
         </Field>
 
         <Field data-invalid={!validColor}>
-          <FieldLabel htmlFor="b-color">Couleur principale</FieldLabel>
+          <FieldLabel htmlFor="b-color">{t('form.primaryColor')}</FieldLabel>
           <div className="flex flex-wrap items-center gap-2">
             {PRESETS.map((c) => (
               <button
                 key={c}
                 type="button"
-                aria-label={`Couleur ${c}`}
+                aria-label={t('form.colorAria', { color: c })}
                 aria-pressed={draft.primaryColor.toUpperCase() === c}
                 onClick={() => set('primaryColor', c)}
                 className={cn(
@@ -212,7 +215,7 @@ function BrandingForm({ branding }: { branding: Branding }) {
             <label className="flex items-center gap-2">
               <input
                 type="color"
-                aria-label="Couleur personnalisée"
+                aria-label={t('form.customColorAria')}
                 value={validColor ? draft.primaryColor : '#2563eb'}
                 onChange={(e) => set('primaryColor', e.target.value.toUpperCase())}
                 className="size-9 cursor-pointer rounded-full border bg-transparent"
@@ -227,19 +230,18 @@ function BrandingForm({ branding }: { branding: Branding }) {
             />
           </div>
           {!validColor ? (
-            <FieldDescription className="text-destructive">Format attendu : #RRGGBB</FieldDescription>
+            <FieldDescription className="text-destructive">{t('form.colorFormat')}</FieldDescription>
           ) : lowContrast ? (
             <p className="flex items-center gap-1.5 text-sm text-status-paused">
-              <AlertTriangle className="size-4" aria-hidden /> Couleur très claire : peu visible en plein soleil. Préférez une teinte plus
-              soutenue.
+              <AlertTriangle className="size-4" aria-hidden /> {t('form.lowContrast')}
             </p>
           ) : (
-            <FieldDescription>Le texte des boutons passe automatiquement en blanc ou en foncé pour rester lisible.</FieldDescription>
+            <FieldDescription>{t('form.colorHint')}</FieldDescription>
           )}
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="b-welcome">Message d'accueil (facultatif)</FieldLabel>
+          <FieldLabel htmlFor="b-welcome">{t('form.welcome')}</FieldLabel>
           <Textarea
             id="b-welcome"
             rows={2}
@@ -247,11 +249,11 @@ function BrandingForm({ branding }: { branding: Branding }) {
             value={draft.welcomeMessage}
             onChange={(e) => set('welcomeMessage', e.target.value)}
           />
-          <FieldDescription>{draft.welcomeMessage.length}/160 · affiché sur l'écran « Ma journée ».</FieldDescription>
+          <FieldDescription>{t('form.welcomeHint', { count: draft.welcomeMessage.length })}</FieldDescription>
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="b-phone">Téléphone du responsable (facultatif)</FieldLabel>
+          <FieldLabel htmlFor="b-phone">{t('form.phone')}</FieldLabel>
           <div className="relative sm:w-64">
             <Phone className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input
@@ -263,13 +265,13 @@ function BrandingForm({ branding }: { branding: Branding }) {
               placeholder="+225 07 00 00 00 00"
             />
           </div>
-          <FieldDescription>Bouton « Appeler mon responsable » dans l'app.</FieldDescription>
+          <FieldDescription>{t('form.phoneHint')}</FieldDescription>
         </Field>
 
         <div className="flex justify-end">
           <Button disabled={!validColor || save.isPending} onClick={() => save.mutate(undefined)}>
             {save.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <Save aria-hidden />}
-            Enregistrer
+            {t('common:save')}
           </Button>
         </div>
       </div>
@@ -279,15 +281,16 @@ function BrandingForm({ branding }: { branding: Branding }) {
 }
 
 export function BrandingPage() {
+  const { t } = useTranslation('branding')
   const query = useQuery({ queryKey: ['branding'], queryFn: async () => (await api.get<Branding>('/branding')).data })
   return (
     <Page>
       <PageHeader
-        title="Application mobile"
-        description="Personnalisez l'app de vos agents. L'écran de connexion reste neutre : votre marque s'affiche dès que l'agent est connecté."
+        title={t('page.title')}
+        description={t('page.desc')}
         actions={
           <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-            <Smartphone className="size-4" aria-hidden /> Android et iOS
+            <Smartphone className="size-4" aria-hidden /> {t('page.platforms')}
           </span>
         }
       />

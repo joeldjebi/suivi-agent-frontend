@@ -1,0 +1,264 @@
+{
+  "page": {
+    "title": "Subscription",
+    "desc": "Your plan, its cost and your invoices. Each plan is a monthly package that includes a number of team leads and agents."
+  },
+  "suspended": {
+    "title": "Subscription suspended",
+    "body": "Your agents and team leads no longer have access to the app. Pay the pending invoices to restore access."
+  },
+  "legacy": {
+    "title": "Your price is guaranteed until {{date}}",
+    "body": "You keep your current terms: {{current}} per month for the {{plan}} plan. After that, it will move to {{after}} per month (excluding options). Changing plan ends this guarantee."
+  },
+  "card": {
+    "currentPlan": "Current plan",
+    "estimateOf": "Estimate for {{month}}",
+    "accountsUsed": "Accounts used",
+    "toPay": "To pay"
+  },
+  "cycle": {
+    "annualEngaged": "Annual commitment (−{{percent}} %)",
+    "monthlyNoCommit": "No commitment, monthly",
+    "until": "until {{date}}",
+    "monthly": "Monthly",
+    "annualPercent": "Annual −{{percent}} %",
+    "aria": "Billing"
+  },
+  "trial": {
+    "left_one": "Free trial: {{count}} day left, all features included.",
+    "left_other": "Free trial: {{count}} days left, all features included."
+  },
+  "est": {
+    "base": "Package {{amount}}",
+    "extraAgents_one": "+ {{count}} agent × {{price}}",
+    "extraAgents_other": "+ {{count}} agents × {{price}}",
+    "discount": "− {{percent}} %",
+    "prorata": "{{percent}} % of the month (after the trial)",
+    "vans_one": "+ {{count}} active van",
+    "vans_other": "+ {{count}} active vans",
+    "photoLots_one": "+ {{count}} photo lot",
+    "photoLots_other": "+ {{count}} photo lots",
+    "setup": "+ setup",
+    "seeDetail": "See the detail"
+  },
+  "quota": {
+    "agents": "Agents",
+    "leads": "Team leads"
+  },
+  "accounts": {
+    "included": "{{count}} agents included",
+    "extra_one": "+ {{count}} extra",
+    "extra_other": "+ {{count}} extra",
+    "trialQuota": "Enterprise quotas during the trial",
+    "addAgents": "Extra agents"
+  },
+  "unpaid": {
+    "none": "No pending invoice",
+    "count_one": "{{count}} pending invoice",
+    "count_other": "{{count}} pending invoices"
+  },
+  "plans": {
+    "title": "Plans"
+  },
+  "plan": {
+    "yourPlan": "Your plan",
+    "perMonth": "/ month",
+    "includedLeads_one": "{{count}} team lead",
+    "includedLeads_other": "{{count}} team leads",
+    "includedAgents": "{{count}} agents",
+    "includedSuffix": "included",
+    "extraAgentLine": "+ {{price}} per extra agent per month",
+    "legacyNote": "You pay {{current}} until {{date}} (guaranteed price).",
+    "included": "(included)",
+    "notIncluded": "(not included)",
+    "current": "Current plan",
+    "commitmentOngoing": "Annual commitment ongoing",
+    "choose": "Choose {{name}}",
+    "quotaAria": "{{label}}: {{used}} of {{limit}}"
+  },
+  "options": {
+    "vanPrefix": "Van sales:",
+    "vanBold": "{{price}}",
+    "vanSuffix": "per van active in the month",
+    "photoPrefix": "Photo AI:",
+    "photoBold": "{{count}} photos",
+    "photoSuffix": "included per month",
+    "photoExtra": ", then {{price}} per 100"
+  },
+  "invoices": {
+    "title": "Invoices",
+    "emptyTitle": "No invoices yet",
+    "emptyDesc": "An invoice is issued at the start of each month for the past month.",
+    "payNote": "To pay an invoice (Mobile Money or transfer), contact the platform publisher; the payment is recorded within 24 h."
+  },
+  "invCol": {
+    "invoice": "Invoice",
+    "month": "Month",
+    "plan": "Plan",
+    "detail": "Detail",
+    "amount": "Amount",
+    "status": "Status",
+    "due": "Due date"
+  },
+  "inv": {
+    "annual": "annual",
+    "base": "Package {{amount}}",
+    "extraInline": "+ {{count}} × {{price}}",
+    "agents_one": "{{count}} active agent",
+    "agents_other": "{{count}} active agents",
+    "discount": "−{{percent}} %",
+    "prorata": "{{percent}} % of the month",
+    "vans_one": "{{count}} van",
+    "vans_other": "{{count}} vans",
+    "photoLots_one": "{{count}} photo lot",
+    "photoLots_other": "{{count}} photo lots",
+    "setup": "setup",
+    "paidOn": "Paid on {{date}}",
+    "before": "Before {{date}}",
+    "detail": "Detail",
+    "detailAria": "Detail of invoice {{number}}",
+    "planLine": "{{name}} plan",
+    "extraAgentsLine": "Extra agents",
+    "discountLine": "Annual discount of {{percent}} %",
+    "caption": "Invoice detail",
+    "lineHead": "Line",
+    "amountHead": "Amount"
+  },
+  "invStatus": {
+    "paid": "Paid",
+    "void": "Cancelled",
+    "overdue": "Overdue",
+    "toPay": "To pay"
+  },
+  "change": {
+    "title": "Switch to the {{name}} plan?",
+    "titleAnnual": "Switch to the {{name}} plan (annual)?",
+    "desc": "{{price}} per month for {{leads}} and {{agentCount}} agents, applied from the next invoice.",
+    "annualNote": " The annual commitment binds you for 12 months, with {{percent}} % off each invoice.",
+    "legacyWarn": "Your guaranteed price until {{date}} ends: the new plan is at the current price.",
+    "confirm": "Confirm"
+  },
+  "extra": {
+    "title": "Extra agents",
+    "desc": "Your plan includes {{count}} agents. Each extra agent costs {{price}} per month.",
+    "removeAria": "Remove an agent",
+    "countAria": "Number of extra agents",
+    "addAria": "Add an agent",
+    "summary": "That is {{total}} active agents allowed, for {{amount}} more per month."
+  },
+  "detail": {
+    "estimateTitle": "Estimate for {{month}}",
+    "invoiceTitle": "Invoice {{month}}",
+    "estimateDesc": "Vans and photos counted up to today: the final amount is known at the end of the month.",
+    "invoiceDesc": "{{number}} · issued on {{date}}",
+    "estimateTotal": "Estimate",
+    "total": "Total"
+  },
+  "blocking": {
+    "title": "Change not possible for now",
+    "desc": "This plan does not cover features you are using. Before switching:",
+    "ok": "Got it"
+  },
+  "toast": {
+    "updated": "Subscription updated"
+  },
+  "gate": {
+    "upgradeIncluded": "This feature is included in the plan",
+    "notIncluded": "This feature is not included in your plan.",
+    "yourPlan": "Your organization uses the {{plan}} plan.",
+    "seePlans": "See the plans",
+    "askAdmin": "Ask your administrator to change plan."
+  },
+  "billing": {
+    "title": "Active agents",
+    "desc": "Agents who started at least one day in the month, with their activity. Filters only change the list, not the month total.",
+    "exportBtn": "Export (CSV)",
+    "exportTooltip": "Export included from the Advanced plan",
+    "clearFilters": "Clear the filters",
+    "shown_one": "{{count}} agent shown",
+    "shown_other": "{{count}} agents shown",
+    "activeOf_one": "out of {{count}} active this month",
+    "activeOf_other": "out of {{count}} active this month"
+  },
+  "bFilter": {
+    "month": "Month",
+    "search": "Search",
+    "searchPlaceholder": "Name, email or number",
+    "group": "Group",
+    "allGroups": "All groups",
+    "zone": "Zone worked",
+    "allZones": "All zones",
+    "account": "Account",
+    "allAccounts": "All accounts",
+    "accountActive": "Active",
+    "accountInactive": "Deactivated",
+    "days": "Days",
+    "daysMinAria": "Minimum days",
+    "allDays": "All",
+    "daysAndMore": "{{count}} and more"
+  },
+  "bKpi": {
+    "activeAgents": "Active agents of the month",
+    "workedDays": "Days worked",
+    "perAgent": "{{value}} per agent",
+    "workedTime": "Time worked",
+    "perDay": "{{value}} per day",
+    "formsSent": "Forms sent"
+  },
+  "bEmpty": {
+    "noMatch": "No agent matches",
+    "noActive": "No active agent this month",
+    "modifyFilters": "Change or clear the filters."
+  },
+  "bCol": {
+    "agent": "Agent",
+    "phone": "Phone",
+    "group": "Group",
+    "mainZone": "Main zone",
+    "days": "Days",
+    "workedTime": "Time worked",
+    "period": "Period",
+    "forms": "Forms",
+    "account": "Account"
+  },
+  "bRow": {
+    "otherZones_one": "+ {{count}} other",
+    "otherZones_other": "+ {{count}} others",
+    "autoEnd_one": "{{count}} auto end",
+    "autoEnd_other": "{{count}} auto ends",
+    "autoEndTooltip": "Days not ended by the agent, closed automatically",
+    "perDay": "{{value}} / day",
+    "rejected_one": "{{count}} rejected",
+    "rejected_other": "{{count}} rejected"
+  },
+  "bStatus": {
+    "active": "Active",
+    "inactive": "Deactivated"
+  },
+  "trend": {
+    "stable": "Stable compared to {{month}}",
+    "diff": "{{sign}}{{diff}} compared to {{month}} ({{previous}})"
+  },
+  "csv": {
+    "lastName": "Last name",
+    "firstName": "First name",
+    "phone": "Phone",
+    "email": "Email",
+    "group": "Group",
+    "account": "Account",
+    "days": "Days",
+    "workedHours": "Hours worked",
+    "avgPerDay": "Average per day (h)",
+    "firstDay": "First day",
+    "lastDay": "Last day",
+    "mainZone": "Main zone",
+    "zones": "Zones",
+    "forms": "Forms",
+    "rejectedForms": "Rejected forms",
+    "autoClosed": "Automatic ends",
+    "accountActive": "Active",
+    "accountInactive": "Deactivated",
+    "filename": "active-agents-{{month}}"
+  }
+}

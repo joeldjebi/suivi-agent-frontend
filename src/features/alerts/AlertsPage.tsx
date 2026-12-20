@@ -2,6 +2,7 @@ import { AlertType, type AgentAlertInfo } from '@suivi/shared'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { CheckCircle2, ExternalLink, Hand, Loader2, Map as MapIcon, Phone, ShieldCheck, Siren } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { EmptyState, Page, PageHeader, QueryState } from '@/components/app/page'
 import { Button } from '@/components/ui/button'
@@ -11,7 +12,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
-import { ALERT_META, alertDetail, sosMapUrl, useOpenAlerts } from '@/lib/alerts'
+import { alertDetail, alertLabel, ALERT_META, sosMapUrl, useOpenAlerts } from '@/lib/alerts'
 import { api } from '@/lib/api'
 import { useMe } from '@/lib/auth'
 import { formatDateTime, formatPhone, formatRelative, formatTime, fullName } from '@/lib/format'
@@ -31,6 +32,7 @@ function duration(from: string, to: string | null, now: number) {
  * refermées automatiquement, et prises en charge par un responsable.
  */
 export function AlertsPage() {
+  const { t } = useTranslation('live')
   const { settings } = useMe()
   const [tab, setTab] = useState<'open' | 'resolved'>('open')
   const [type, setType] = useState<string>(ALL)
@@ -61,7 +63,7 @@ export function AlertsPage() {
     .sort((a, b) => Number(b.type === AlertType.Sos) - Number(a.type === AlertType.Sos))
   const [closing, setClosing] = useState<AgentAlertInfo | null>(null)
   const close = useApiMutation(() => api.post(`/alerts/${closing!.id}/close`, { note: note.trim() || undefined }), {
-    success: 'Alerte close : l’agent est informé',
+    success: t('alerts.closeSuccess'),
     invalidate: [['alerts']],
     onSuccess: () => {
       setClosing(null)
@@ -70,7 +72,7 @@ export function AlertsPage() {
   })
 
   const ack = useApiMutation(() => api.post(`/alerts/${acking!.id}/ack`, { note: note.trim() || undefined }), {
-    success: 'Alerte prise en charge',
+    success: t('alerts.ackSuccess'),
     invalidate: [['alerts']],
     onSuccess: () => {
       setAcking(null)
@@ -80,28 +82,28 @@ export function AlertsPage() {
 
   return (
     <Page>
-      <PageHeader
-        title="Alertes"
-        description="Situations à surveiller sur le terrain. Elles se referment d’elles-mêmes quand la situation se règle."
-      />
+      <PageHeader title={t('alerts.title')} description={t('alerts.desc')} />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <Tabs value={tab} onValueChange={(v) => setTab(v as 'open' | 'resolved')}>
           <TabsList>
-            <TabsTrigger value="open">En cours{open.data ? ` (${open.data.length})` : ''}</TabsTrigger>
-            <TabsTrigger value="resolved">Refermées (7 jours)</TabsTrigger>
+            <TabsTrigger value="open">
+              {t('alerts.tabOpen')}
+              {open.data ? ` (${open.data.length})` : ''}
+            </TabsTrigger>
+            <TabsTrigger value="resolved">{t('alerts.tabResolved')}</TabsTrigger>
           </TabsList>
         </Tabs>
         <div className="flex w-full flex-col gap-1.5 sm:w-60">
-          <Label>Type</Label>
+          <Label>{t('alerts.typeLabel')}</Label>
           <Select value={type} onValueChange={(v) => setType(v ?? ALL)}>
-            <SelectTrigger className="w-full" aria-label="Type d’alerte">
-              <SelectValue>{(v: string) => (v === ALL ? 'Tous les types' : ALERT_META[v as AlertType].label)}</SelectValue>
+            <SelectTrigger className="w-full" aria-label={t('alerts.typeAria')}>
+              <SelectValue>{(v: string) => (v === ALL ? t('alerts.allTypes') : alertLabel(v as AlertType, t))}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>Tous les types</SelectItem>
-              {Object.values(AlertType).map((t) => (
-                <SelectItem key={t} value={t}>
-                  {ALERT_META[t].label}
+              <SelectItem value={ALL}>{t('alerts.allTypes')}</SelectItem>
+              {Object.values(AlertType).map((at) => (
+                <SelectItem key={at} value={at}>
+                  {alertLabel(at, t)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -113,8 +115,8 @@ export function AlertsPage() {
         {items.length === 0 ? (
           <EmptyState
             icon={tab === 'open' ? CheckCircle2 : Siren}
-            title={tab === 'open' ? 'Aucune alerte en cours' : 'Aucune alerte refermée'}
-            description={tab === 'open' ? 'Tout va bien sur le terrain.' : 'Rien sur les 7 derniers jours pour ce filtre.'}
+            title={tab === 'open' ? t('alerts.emptyOpen') : t('alerts.emptyResolved')}
+            description={tab === 'open' ? t('alerts.emptyOpenDesc') : t('alerts.emptyResolvedDesc')}
           />
         ) : (
           <ul className="flex flex-col gap-2">
@@ -141,19 +143,26 @@ export function AlertsPage() {
                   </span>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <p className="text-sm font-medium">
-                      {fullName(a.agent)} · <span className={cn(!a.resolvedAt && 'text-status-alert')}>{meta.label}</span>
+                      {fullName(a.agent)} ·{' '}
+                      <span className={cn(!a.resolvedAt && 'text-status-alert')}>{alertLabel(a.type, t)}</span>
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {alertDetail(a, settings.timezone)} ·{' '}
+                      {alertDetail(a, t, settings.timezone)} ·{' '}
                       {a.resolvedAt
-                        ? `${formatDateTime(a.startedAt, settings.timezone)}, pendant ${duration(a.startedAt, a.resolvedAt, now)}`
-                        : `depuis ${duration(a.startedAt, null, now)} (${formatRelative(a.startedAt, now)})`}
+                        ? t('alerts.detailResolved', {
+                            date: formatDateTime(a.startedAt, settings.timezone),
+                            duration: duration(a.startedAt, a.resolvedAt, now),
+                          })
+                        : t('alerts.detailOpen', {
+                            duration: duration(a.startedAt, null, now),
+                            relative: formatRelative(a.startedAt, now),
+                          })}
                     </p>
                     {a.acknowledgedAt && (
                       <p className="mt-1 text-xs">
                         <Hand className="mr-1 inline size-3.5 align-[-2px] text-primary" aria-hidden />
-                        Pris en charge par {fullName(a.acknowledgedBy)} à {formatTime(a.acknowledgedAt, settings.timezone)}
-                        {a.note && ` : « ${a.note} »`}
+                        {t('alerts.ackedBy', { name: fullName(a.acknowledgedBy), time: formatTime(a.acknowledgedAt, settings.timezone) })}
+                        {a.note && t('alerts.ackedNote', { note: a.note })}
                       </p>
                     )}
                   </div>
@@ -165,22 +174,22 @@ export function AlertsPage() {
                     )}
                     {mapUrl && (
                       <Button size="sm" variant="ghost" nativeButton={false} render={<a href={mapUrl} target="_blank" rel="noreferrer" />}>
-                        <ExternalLink aria-hidden /> Position
+                        <ExternalLink aria-hidden /> {t('alerts.btnPosition')}
                       </Button>
                     )}
                     {a.dayId && !a.resolvedAt && !sos && (
                       <Button size="sm" variant="ghost" nativeButton={false} render={<Link to={`/map?agent=${a.agent.id}`} />}>
-                        <MapIcon aria-hidden /> Carte
+                        <MapIcon aria-hidden /> {t('alerts.btnMap')}
                       </Button>
                     )}
                     {!a.resolvedAt && !a.acknowledgedAt && (
                       <Button size="sm" variant="outline" onClick={() => setAcking(a)}>
-                        <Hand aria-hidden /> Je m’en occupe
+                        <Hand aria-hidden /> {t('alerts.btnAck')}
                       </Button>
                     )}
                     {sos && !a.resolvedAt && (
                       <Button size="sm" onClick={() => setClosing(a)}>
-                        <ShieldCheck aria-hidden /> Clore
+                        <ShieldCheck aria-hidden /> {t('alerts.btnClose')}
                       </Button>
                     )}
                   </div>
@@ -194,29 +203,29 @@ export function AlertsPage() {
       <Dialog open={!!acking} onOpenChange={(o) => !o && setAcking(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Prendre en charge</DialogTitle>
+            <DialogTitle>{t('alerts.ackTitle')}</DialogTitle>
             <DialogDescription>
-              {acking && `${ALERT_META[acking.type].label} · ${fullName(acking.agent)}.`} Les autres responsables verront que vous vous en
-              occupez.
+              {acking && `${t('alerts.ackDescPrefix', { type: alertLabel(acking.type, t), name: fullName(acking.agent) })} `}
+              {t('alerts.ackDescSuffix')}
             </DialogDescription>
           </DialogHeader>
           <Field>
-            <FieldLabel htmlFor="ack-note">Ce que vous avez fait (facultatif)</FieldLabel>
+            <FieldLabel htmlFor="ack-note">{t('alerts.ackNoteLabel')}</FieldLabel>
             <Textarea
               id="ack-note"
               value={note}
               maxLength={300}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Ex. Appelé : en rendez-vous client"
+              placeholder={t('alerts.ackNotePlaceholder')}
             />
           </Field>
           <DialogFooter>
             <Button variant="outline" onClick={() => setAcking(null)}>
-              Annuler
+              {t('cancel')}
             </Button>
             <Button disabled={ack.isPending} onClick={() => ack.mutate(undefined)}>
               {ack.isPending && <Loader2 className="animate-spin" aria-hidden />}
-              Je m’en occupe
+              {t('alerts.btnAck')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -224,28 +233,26 @@ export function AlertsPage() {
       <Dialog open={!!closing} onOpenChange={(o) => !o && setClosing(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Clore l’alerte sécurité</DialogTitle>
-            <DialogDescription>
-              {closing && fullName(closing.agent)} est en sécurité ? L’agent sera informé de la clôture.
-            </DialogDescription>
+            <DialogTitle>{t('alerts.closeTitle')}</DialogTitle>
+            <DialogDescription>{closing && t('alerts.closeDesc', { name: fullName(closing.agent) })}</DialogDescription>
           </DialogHeader>
           <Field>
-            <FieldLabel htmlFor="close-note">Comment la situation s’est réglée (facultatif)</FieldLabel>
+            <FieldLabel htmlFor="close-note">{t('alerts.closeNoteLabel')}</FieldLabel>
             <Textarea
               id="close-note"
               value={note}
               maxLength={300}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Ex. Agent joint, raccompagné au bureau"
+              placeholder={t('alerts.closeNotePlaceholder')}
             />
           </Field>
           <DialogFooter>
             <Button variant="outline" onClick={() => setClosing(null)}>
-              Annuler
+              {t('cancel')}
             </Button>
             <Button disabled={close.isPending} onClick={() => close.mutate(undefined)}>
               {close.isPending && <Loader2 className="animate-spin" aria-hidden />}
-              Clore l’alerte
+              {t('alerts.closeConfirm')}
             </Button>
           </DialogFooter>
         </DialogContent>

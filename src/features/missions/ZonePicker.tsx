@@ -1,4 +1,5 @@
 import { Check, MapPinned } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import type { Zone } from '@/lib/types'
 import { cn } from '@/lib/utils'
@@ -30,20 +31,21 @@ export function ZonePicker({
   onChange: (ids: string[]) => void
   groupName?: (id: string) => string | undefined
 }) {
+  const { t } = useTranslation('missions')
   const toggle = (id: string) => onChange(value.includes(id) ? value.filter((x) => x !== id) : [...value, id])
   const all = zones.length > 0 && zones.every((z) => value.includes(z.id))
   if (!zones.length)
     return (
       <p className="flex items-center gap-2 rounded-lg border border-dashed p-3 text-sm text-muted-foreground">
-        <MapPinned className="size-4" aria-hidden /> Aucune zone disponible pour cette affectation.
+        <MapPinned className="size-4" aria-hidden /> {t('zonePicker.noZone')}
       </p>
     )
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Zones de la mission">
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t('zonePicker.aria')}>
         {zones.map((z) => {
           const on = value.includes(z.id)
-          const owner = z.groupIds?.length ? groupName?.(z.groupIds[0]) : 'libre'
+          const owner = z.groupIds?.length ? groupName?.(z.groupIds[0]) : t('zonePicker.free')
           return (
             <button
               key={z.id}
@@ -64,7 +66,7 @@ export function ZonePicker({
       </div>
       {zones.length > 1 && (
         <Button type="button" variant="ghost" size="sm" className="self-start" onClick={() => onChange(all ? [] : zones.map((z) => z.id))}>
-          {all ? 'Tout désélectionner' : 'Toutes ces zones'}
+          {all ? t('zonePicker.deselectAll') : t('zonePicker.selectAll')}
         </Button>
       )}
     </div>

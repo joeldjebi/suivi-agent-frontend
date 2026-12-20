@@ -1,0 +1,290 @@
+{
+  "g": {
+    "back": "Retour",
+    "validate": "Valider",
+    "reject": "Refuser",
+    "create": "Créer",
+    "addProduct": "Ajouter un produit"
+  },
+  "locationKind": {
+    "depot": "Dépôt",
+    "van": "Camion"
+  },
+  "movementKind": {
+    "receipt": "Entrée au dépôt",
+    "load": "Chargement",
+    "unload": "Retour au dépôt",
+    "sale": "Vente",
+    "sale_cancel": "Vente annulée",
+    "loss": "Casse ou perte",
+    "adjustment": "Inventaire",
+    "transfer": "Dépannage"
+  },
+  "line": {
+    "productLabel": "Produit, ligne {{n}}",
+    "productPlaceholder": "Produit",
+    "qtyLabel": "Quantité, ligne {{n}}",
+    "qtyPlaceholder": "Qté",
+    "unitLabel": "Unité, ligne {{n}}",
+    "removeLabel": "Retirer la ligne {{n}}",
+    "defaultUnit": "Unité",
+    "available": "Disponible : {{qty}}"
+  },
+  "loc": {
+    "ellipsis": "…",
+    "noAgentInline": "sans agent",
+    "newVan": "Nouveau camion",
+    "newDepot": "Nouveau dépôt",
+    "emptyTitle": "Aucun dépôt ni camion",
+    "emptyDesc": "Commencez par le dépôt d’où partent les marchandises, puis créez un camion par agent vendeur.",
+    "emptyAction": "Créer un dépôt",
+    "removed": "Retiré",
+    "vanLabel": "Camion",
+    "agentLabel": "Agent : {{name}}",
+    "noAgentAssigned": "Aucun agent affecté",
+    "depotLabel": "Dépôt",
+    "editAria": "Modifier {{name}}",
+    "vanDesc": "L’agent affecté vend avec le stock de ce camion et confirme ses chargements sur son téléphone.",
+    "depotDesc": "Les camions se chargent depuis ce dépôt et y rapportent leurs invendus.",
+    "namePlaceholderVan": "Ex. : Camion 1",
+    "namePlaceholderDepot": "Ex. : Dépôt Yopougon",
+    "platePlaceholder": "Ex. : AB 1234 CI",
+    "noAgentYet": "Aucun pour l’instant",
+    "alreadyOn": "(déjà sur {{name}})",
+    "inService": "En service (retiré : il n’apparaît plus, son historique est conservé)"
+  },
+  "movementStatus": {
+    "pending": "À confirmer",
+    "done": "Fait",
+    "cancelled": "Annulé"
+  },
+  "route": {
+    "toClient": "{{from}} → client",
+    "fromClient": "client → {{to}}",
+    "loss": "{{from}} (sortie)",
+    "receipt": "→ {{to}}",
+    "adjustment": "{{to}}",
+    "transfer": "{{from}} → {{to}}"
+  },
+  "lines": {
+    "receivedGap": "reçu {{qty}} (écart {{gap}})"
+  },
+  "page": {
+    "stockTitle": "Stock",
+    "stockDesc": "Ce qu’il y a dans chaque dépôt et chaque camion, en temps réel : chaque vente, chargement ou casse le met à jour.",
+    "movementsTitle": "Mouvements de stock",
+    "movementsDesc": "Chaque entrée, chargement, vente, retour, casse et inventaire : qui, quand, combien, et les écarts constatés.",
+    "locationsTitle": "Dépôts et camions",
+    "locationsDesc": "Le stock vit dans ces emplacements. Chaque camion est confié à un agent : il vend avec le stock de son camion.",
+    "cashTitle": "Caisse",
+    "cashDesc": "Ventes et encaissements du jour par agent, et l’argent liquide à remettre. Enregistrez chaque remise quand vous recevez l’argent.",
+    "transfersTitle": "Dépannages",
+    "transfersDesc": "Un agent en rupture demande des produits ; ses collègues proches prennent chacun une part et la remettent sur place, en scannant son code."
+  },
+  "action": {
+    "load": "Charger un camion",
+    "receipt": "Entrée au dépôt",
+    "inventory": "Inventaire",
+    "loss": "Casse ou perte"
+  },
+  "col": {
+    "product": "Produit",
+    "total": "Total",
+    "date": "Date",
+    "movement": "Mouvement",
+    "products": "Produits",
+    "status": "Statut",
+    "agent": "Agent",
+    "sales": "Ventes",
+    "cash": "Espèces",
+    "mobile": "Mobile money",
+    "credit": "À crédit",
+    "remitted": "Remis ce jour",
+    "toRemit": "À remettre"
+  },
+  "pending": {
+    "aria": "À confirmer",
+    "title": "À confirmer ({{count}})",
+    "by": "par {{name}}",
+    "waitingAgent": "en attente de l’agent",
+    "confirmReceipt": "Confirmer la réception"
+  },
+  "empty": {
+    "noLocationsTitle": "Aucun dépôt ni camion",
+    "noLocationsDesc": "Créez au moins un dépôt et un camion, et affectez chaque camion à son agent vendeur.",
+    "noLocationsAction": "Créer les dépôts et camions",
+    "emptyStockTitle": "Le stock est vide",
+    "emptyStockDesc": "Enregistrez la marchandise reçue au dépôt, puis chargez les camions.",
+    "noMovementsTitle": "Aucun mouvement",
+    "noMovementsDesc": "Aucun mouvement de stock sur cette période avec ces filtres."
+  },
+  "stock": {
+    "noAgent": "Sans agent",
+    "unitFallback": "unités",
+    "footer": "Quantités en {{unit}}s ; entre parenthèses, en conditionnements. En rouge : stock négatif (vente enregistrée sans réseau), à vérifier."
+  },
+  "dlg": {
+    "receipt": {
+      "title": "Entrée au dépôt",
+      "desc": "Marchandise reçue au dépôt (livraison du fournisseur, production). Le stock du dépôt augmente aussitôt.",
+      "submit": "Enregistrer l’entrée",
+      "success": "Entrée enregistrée"
+    },
+    "load": {
+      "title": "Charger un camion",
+      "desc": "Le stock bouge quand l’agent confirme la réception sur son téléphone (il peut signaler un écart).",
+      "submit": "Préparer le chargement",
+      "success": "Chargement préparé : l’agent est prévenu"
+    },
+    "loss": {
+      "title": "Casse ou perte",
+      "desc": "Produits cassés, perdus, volés ou périmés : ils sortent du stock. Le motif est obligatoire.",
+      "submit": "Enregistrer la sortie",
+      "success": "Sortie enregistrée"
+    },
+    "inventory": {
+      "title": "Inventaire",
+      "desc": "Saisissez ce que vous avez compté : le stock prend ces quantités, et l’écart est enregistré.",
+      "submit": "Valider l’inventaire",
+      "success": "Inventaire enregistré"
+    }
+  },
+  "field": {
+    "fromDepot": "Depuis le dépôt",
+    "depot": "Dépôt",
+    "chooseDepot": "Choisir un dépôt",
+    "van": "Camion",
+    "chooseVan": "Choisir un camion",
+    "place": "Dépôt ou camion",
+    "choose": "Choisir",
+    "reason": "Motif",
+    "noteOptional": "Note (facultatif)",
+    "name": "Nom",
+    "plate": "Immatriculation (facultatif)",
+    "sellingAgent": "Agent vendeur"
+  },
+  "inv": {
+    "known": "Connu : {{qty}}",
+    "countedLabel": "Compté : {{name}}"
+  },
+  "lossDialog": {
+    "notePlaceholder": "Ex. : casier tombé du camion"
+  },
+  "confirm": {
+    "title": "Confirmer : {{label}}",
+    "desc": "{{route}}. Corrigez une quantité si tout n’est pas arrivé : l’écart reste visible dans l’historique.",
+    "sent": "Envoyé : {{qty}}",
+    "receivedLabel": "Reçu : {{name}}",
+    "notePlaceholder": "Ex. : 2 bouteilles cassées",
+    "success": "Réception confirmée : le stock est à jour",
+    "submit": "Confirmer la réception"
+  },
+  "cancelMove": {
+    "title": "Annuler : {{label}} ?",
+    "desc": "Le stock ne bouge pas. L’agent voit le motif.",
+    "reasonPlaceholder": "Ex. : camion en panne",
+    "success": "Mouvement annulé",
+    "submit": "Annuler le mouvement"
+  },
+  "filter": {
+    "kindLabel": "Type de mouvement",
+    "allKinds": "Tous les mouvements",
+    "locationLabel": "Dépôt ou camion",
+    "allLocations": "Tous les dépôts et camions"
+  },
+  "mov": {
+    "cancelledBy": "Annulé par {{name}}",
+    "confirmedBy": "Confirmé par {{name}}"
+  },
+  "toast": {
+    "saved": "Enregistré",
+    "vanCreated": "Camion créé",
+    "depotCreated": "Dépôt créé",
+    "approve": "Dépannage validé : le collègue est prévenu",
+    "rejectLeg": "Part refusée : la demande reste ouverte aux autres collègues"
+  },
+  "cash": {
+    "day": "Jour",
+    "emptyTitle": "Aucune vente ni encaissement",
+    "emptyDesc": "Les ventes des agents depuis leur camion et les paiements reçus apparaissent ici.",
+    "kpiSales": "Ventes du jour",
+    "salesCount_one": "{{count}} vente",
+    "salesCount_other": "{{count}} ventes",
+    "kpiCash": "Espèces encaissées",
+    "kpiMobile": "Mobile money et virements",
+    "kpiToRemit": "Espèces à remettre",
+    "creditOnSales": "{{amount}} à crédit sur les ventes du jour",
+    "noVan": "Sans camion",
+    "footer": "« À remettre » : tout l’argent liquide encaissé par l’agent et pas encore remis, jours précédents compris.",
+    "remittances": "Remises du jour",
+    "at": "à {{time}}",
+    "receivedBy": ", reçu par {{name}}",
+    "receive": "Recevoir"
+  },
+  "remit": {
+    "title": "Recevoir l’argent de {{name}}",
+    "desc": "Comptez l’argent remis. S’il en manque, l’écart reste à remettre.",
+    "amountLabel": "Montant reçu (FCFA)",
+    "expected": "Attendu : {{amount}}",
+    "remaining": "reste {{amount}} à remettre",
+    "success": "Remise enregistrée",
+    "submit": "Enregistrer la remise"
+  },
+  "credit": {
+    "aria": "Crédit et paiements",
+    "title": "Crédit et paiements",
+    "collect": "Encaisser un paiement",
+    "owes": "Doit",
+    "limit": "Plafond",
+    "possible": "Crédit possible",
+    "noCredit": "Pas de crédit",
+    "advance": "Avance versée, pas encore utilisée : {{amount}}",
+    "allowCredit": "Autoriser le crédit…",
+    "editLimit": "Modifier le plafond…",
+    "limitLabel": "Plafond de crédit (FCFA)",
+    "limitPlaceholder": "Ex. : 50000",
+    "removeCredit": "Retirer le crédit",
+    "remaining": "reste {{amount}}",
+    "total": "total {{amount}}"
+  },
+  "pay": {
+    "title": "Paiement de {{name}}",
+    "desc": "Il règle ses ventes dues, les plus anciennes d’abord. Doit : {{amount}}.",
+    "amountLabel": "Montant reçu (FCFA)",
+    "method": "Moyen de paiement",
+    "success": "Paiement enregistré",
+    "submit": "Enregistrer le paiement"
+  },
+  "toastCredit": {
+    "limitSaved": "Plafond de crédit enregistré"
+  },
+  "tr": {
+    "kpiSearching": "En recherche",
+    "kpiReserved": "Tout réservé, en route",
+    "kpiToApprove": "Parts à valider",
+    "kpiDone": "Terminés (30 jours)",
+    "approveCard": "Parts à valider (collègue d’une autre équipe)",
+    "proposesVerb": " propose de dépanner ",
+    "proposesColon": " : ",
+    "tabsOpen": "En cours",
+    "tabsAll": "30 derniers jours",
+    "mostHelped": "Les plus dépannés : {{list}}",
+    "emptyOpenTitle": "Aucun dépannage en cours",
+    "emptyAllTitle": "Aucun dépannage ces 30 derniers jours",
+    "emptyDesc": "Depuis l’app, un agent en rupture liste ce qu’il lui faut : ses collègues proches qui ont ces produits sont prévenus.",
+    "requestedOn": "Demandé le {{date}}",
+    "widened": "élargi aux autres équipes",
+    "colRequested": "Demandé",
+    "colReserved": "Réservé",
+    "colGiven": "Remis",
+    "colRemaining": "Reste",
+    "noLegs": "Aucun collègue n’a encore pris de part.",
+    "otherTeam": "(autre équipe)",
+    "gave": "a remis {{lines}}",
+    "reservedUntil": "réservé jusqu’à {{time}}",
+    "rejectTitle": "Refuser la part de {{name}} ?",
+    "rejectDesc": "Le collègue et le demandeur sont prévenus ; la demande reste ouverte aux autres collègues.",
+    "reasonOptional": "Motif (facultatif)",
+    "rejectPlaceholder": "Ex. : il a sa tournée à finir"
+  }
+}

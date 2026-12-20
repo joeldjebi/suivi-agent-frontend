@@ -1,4 +1,5 @@
 import { Plus, Trash2 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { MoneyField, Section } from './fields'
 import { draftInvalid, type PayDraft } from './pay-draft'
@@ -22,17 +23,18 @@ export function PayFields({
   lead: boolean
   id: string
 }) {
+  const { t } = useTranslation('payroll')
   const set = (patch: Partial<PayDraft>) => onChange({ ...draft, ...patch })
-  const invalid = draftInvalid(draft)
+  const invalid = draftInvalid(draft, t)
   return (
     <div className="flex flex-col gap-4">
-      <Section title="Formulaires">
+      <Section title={t('payFields.forms')}>
         <div className="grid gap-3 sm:grid-cols-2">
-          <MoneyField id={`${id}-form`} label="Par formulaire accepté" value={draft.perForm} onChange={(v) => set({ perForm: v })} />
+          <MoneyField id={`${id}-form`} label={t('payFields.perForm')} value={draft.perForm} onChange={(v) => set({ perForm: v })} />
           {commission && (
             <MoneyField
               id={`${id}-commission`}
-              label="Commission sur les montants"
+              label={t('payFields.commission')}
               suffix="%"
               value={draft.commission}
               onChange={(v) => set({ commission: v })}
@@ -41,26 +43,26 @@ export function PayFields({
         </div>
         {invalid && <p className="text-xs text-destructive">{invalid}</p>}
       </Section>
-      <Section title="Primes d’objectif" hint="À l’échéance de la mission : le palier le plus haut atteint est versé.">
+      <Section title={t('payFields.objectiveBonus')} hint={t('payFields.objectiveBonusHint')}>
         {draft.tiers.map((x, i) => (
           <div key={i} className="flex items-end gap-2">
             <MoneyField
               id={`${id}-tier-t-${i}`}
-              label="Objectif atteint à"
+              label={t('payFields.threshold')}
               suffix="%"
               value={x.threshold}
               onChange={(v) => set({ tiers: draft.tiers.map((y, j) => (j === i ? { ...y, threshold: v } : y)) })}
             />
             <MoneyField
               id={`${id}-tier-a-${i}`}
-              label="Prime"
+              label={t('payFields.bonus')}
               value={x.amount}
               onChange={(v) => set({ tiers: draft.tiers.map((y, j) => (j === i ? { ...y, amount: v } : y)) })}
             />
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Retirer ce palier"
+              aria-label={t('payFields.removeTier')}
               onClick={() => set({ tiers: draft.tiers.filter((_, j) => j !== i) })}
             >
               <Trash2 aria-hidden />
@@ -74,17 +76,12 @@ export function PayFields({
           disabled={draft.tiers.length >= 5}
           onClick={() => set({ tiers: [...draft.tiers, { threshold: '100', amount: '' }] })}
         >
-          <Plus aria-hidden /> Ajouter un palier
+          <Plus aria-hidden /> {t('payFields.addTier')}
         </Button>
       </Section>
       {lead && (
-        <Section title="Chef d’équipe" hint="Pour les missions de groupe.">
-          <MoneyField
-            id={`${id}-lead`}
-            label="Par formulaire accepté de son équipe"
-            value={draft.lead}
-            onChange={(v) => set({ lead: v })}
-          />
+        <Section title={t('payFields.teamLead')} hint={t('payFields.teamLeadHint')}>
+          <MoneyField id={`${id}-lead`} label={t('payFields.leadPerForm')} value={draft.lead} onChange={(v) => set({ lead: v })} />
         </Section>
       )}
     </div>

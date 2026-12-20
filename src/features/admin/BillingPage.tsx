@@ -18,6 +18,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { EmptyState, Page, PageHeader, QueryState } from '@/components/app/page'
 import { StatusPill } from '@/components/app/status'
 import { Button } from '@/components/ui/button'
@@ -49,32 +51,25 @@ const sorters: Record<SortKey, (a: BillingAgent, b: BillingAgent) => number> = {
   lastDay: (a, b) => a.lastDay.localeCompare(b.lastDay),
 }
 
-/** « 18 sept. » : l'année est déjà celle du mois choisi. */
-const shortDay = (day: string) =>
-  new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))
-
-const monthLabel = (month: string) =>
-  new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' }).format(new Date(`${month}-15T12:00:00Z`))
-
 /** Export pour la comptabilité : séparateur « ; » et BOM pour Excel en français. */
-function exportCsv(data: ActiveAgents, rows: BillingAgent[]) {
+function exportCsv(data: ActiveAgents, rows: BillingAgent[], t: TFunction<'subscription'>) {
   const header = [
-    'Nom',
-    'Prénom',
-    'Téléphone',
-    'Email',
-    'Groupe',
-    'Compte',
-    'Journées',
-    'Heures travaillées',
-    'Moyenne par journée (h)',
-    'Premier jour',
-    'Dernier jour',
-    'Zone principale',
-    'Zones',
-    'Formulaires',
-    'Formulaires rejetés',
-    'Fins automatiques',
+    t('csv.lastName'),
+    t('csv.firstName'),
+    t('csv.phone'),
+    t('csv.email'),
+    t('csv.group'),
+    t('csv.account'),
+    t('csv.days'),
+    t('csv.workedHours'),
+    t('csv.avgPerDay'),
+    t('csv.firstDay'),
+    t('csv.lastDay'),
+    t('csv.mainZone'),
+    t('csv.zones'),
+    t('csv.forms'),
+    t('csv.rejectedForms'),
+    t('csv.autoClosed'),
   ]
   const hours = (s: number) => (s / 3600).toFixed(2).replace('.', ',')
   const lines = rows.map((a) =>
@@ -84,7 +79,7 @@ function exportCsv(data: ActiveAgents, rows: BillingAgent[]) {
       a.phone ?? '',
       a.email,
       a.groupName ?? '',
-      a.isActive ? 'Actif' : 'Désactivé',
+      a.isActive ? t('csv.accountActive') : t('csv.accountInactive'),
       a.days,
       hours(a.workedSeconds),
       hours(a.workedSeconds / a.days),
@@ -103,12 +98,17 @@ function exportCsv(data: ActiveAgents, rows: BillingAgent[]) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = `agents-actifs-${data.month}.csv`
+  link.download = `${t('csv.filename', { month: data.month })}.csv`
   link.click()
   URL.revokeObjectURL(url)
 }
 
 export function BillingPage() {
+  const { t, i18n } = useTranslation('subscription')
+  const shortDay = (day: string) =>
+    new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))
+  const monthLabel = (month: string) =>
+    new Intl.DateTimeFormat(i18n.language, { month: 'long', year: 'numeric' }).format(new Date(`${month}-15T12:00:00Z`))
   const { settings } = useMe()
   const canExport = useFeature(Feature.Exports)
   const groups = useGroups(true)
@@ -168,33 +168,33 @@ export function BillingPage() {
   return (
     <Page>
       <PageHeader
-        title="Agents actifs"
-        description="Agents ayant démarré au moins une journée dans le mois, avec leur activité. Les filtres ne changent que la liste, pas le total du mois."
+        title={t('billing.title')}
+        description={t('billing.desc')}
         actions={
           <Button
             variant="outline"
             disabled={!data || rows.length === 0 || !canExport}
-            title={canExport ? undefined : 'Export inclus à partir de la formule Avancée'}
-            onClick={() => data && exportCsv(data, rows)}
+            title={canExport ? undefined : t('billing.exportTooltip')}
+            onClick={() => data && exportCsv(data, rows, t)}
           >
-            <Download aria-hidden /> Exporter (CSV)
+            <Download aria-hidden /> {t('billing.exportBtn')}
           </Button>
         }
       />
 
       <div className="grid gap-3 rounded-lg border bg-card p-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-[11rem_minmax(0,1.4fr)_repeat(4,minmax(0,1fr))]">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="month">Mois</Label>
+          <Label htmlFor="month">{t('bFilter.month')}</Label>
           <Input id="month" type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
         </div>
         <div className="flex flex-col gap-1.5 lg:col-span-2 xl:col-span-1">
-          <Label htmlFor="billing-search">Recherche</Label>
+          <Label htmlFor="billing-search">{t('bFilter.search')}</Label>
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input
               id="billing-search"
               type="search"
-              placeholder="Nom, email ou numéro"
+              placeholder={t('bFilter.searchPlaceholder')}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               className="pl-8"
@@ -203,13 +203,13 @@ export function BillingPage() {
         </div>
         {settings.useGroups && (
           <div className="flex flex-col gap-1.5">
-            <Label>Groupe</Label>
+            <Label>{t('bFilter.group')}</Label>
             <Select value={groupId} onValueChange={(v) => setGroupId(v ?? ALL)}>
-              <SelectTrigger className="w-full" aria-label="Groupe">
-                <SelectValue>{(v: string) => (v === ALL ? 'Tous les groupes' : groups.data?.find((g) => g.id === v)?.name)}</SelectValue>
+              <SelectTrigger className="w-full" aria-label={t('bFilter.group')}>
+                <SelectValue>{(v: string) => (v === ALL ? t('bFilter.allGroups') : groups.data?.find((g) => g.id === v)?.name)}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={ALL}>Tous les groupes</SelectItem>
+                <SelectItem value={ALL}>{t('bFilter.allGroups')}</SelectItem>
                 {groups.data?.map((g) => (
                   <SelectItem key={g.id} value={g.id}>
                     {g.name}
@@ -220,13 +220,13 @@ export function BillingPage() {
           </div>
         )}
         <div className="flex flex-col gap-1.5">
-          <Label>Zone travaillée</Label>
+          <Label>{t('bFilter.zone')}</Label>
           <Select value={zoneId} onValueChange={(v) => setZoneId(v ?? ALL)}>
-            <SelectTrigger className="w-full" aria-label="Zone travaillée">
-              <SelectValue>{(v: string) => (v === ALL ? 'Toutes les zones' : zones.data?.find((z) => z.id === v)?.name)}</SelectValue>
+            <SelectTrigger className="w-full" aria-label={t('bFilter.zone')}>
+              <SelectValue>{(v: string) => (v === ALL ? t('bFilter.allZones') : zones.data?.find((z) => z.id === v)?.name)}</SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>Toutes les zones</SelectItem>
+              <SelectItem value={ALL}>{t('bFilter.allZones')}</SelectItem>
               {zones.data?.map((z) => (
                 <SelectItem key={z.id} value={z.id}>
                   {z.name}
@@ -236,28 +236,32 @@ export function BillingPage() {
           </Select>
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label>Compte</Label>
+          <Label>{t('bFilter.account')}</Label>
           <Select value={account} onValueChange={(v) => setAccount(v ?? ALL)}>
-            <SelectTrigger className="w-full" aria-label="Compte">
-              <SelectValue>{(v: string) => ({ [ALL]: 'Tous les comptes', active: 'Actifs', inactive: 'Désactivés' })[v]}</SelectValue>
+            <SelectTrigger className="w-full" aria-label={t('bFilter.account')}>
+              <SelectValue>
+                {(v: string) =>
+                  ({ [ALL]: t('bFilter.allAccounts'), active: t('bFilter.accountActive'), inactive: t('bFilter.accountInactive') })[v]
+                }
+              </SelectValue>
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={ALL}>Tous les comptes</SelectItem>
-              <SelectItem value="active">Actifs</SelectItem>
-              <SelectItem value="inactive">Désactivés</SelectItem>
+              <SelectItem value={ALL}>{t('bFilter.allAccounts')}</SelectItem>
+              <SelectItem value="active">{t('bFilter.accountActive')}</SelectItem>
+              <SelectItem value="inactive">{t('bFilter.accountInactive')}</SelectItem>
             </SelectContent>
           </Select>
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label>Journées</Label>
+          <Label>{t('bFilter.days')}</Label>
           <Select value={minDays} onValueChange={(v) => setMinDays(v ?? '1')}>
-            <SelectTrigger className="w-full" aria-label="Journées minimum">
-              <SelectValue>{(v: string) => (v === '1' ? 'Toutes' : `${v} et plus`)}</SelectValue>
+            <SelectTrigger className="w-full" aria-label={t('bFilter.daysMinAria')}>
+              <SelectValue>{(v: string) => (v === '1' ? t('bFilter.allDays') : t('bFilter.daysAndMore', { count: Number(v) }))}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               {MIN_DAYS.map((n) => (
                 <SelectItem key={n} value={String(n)}>
-                  {n === 1 ? 'Toutes' : `${n} et plus`}
+                  {n === 1 ? t('bFilter.allDays') : t('bFilter.daysAndMore', { count: n })}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -271,28 +275,28 @@ export function BillingPage() {
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               <Kpi
                 icon={Receipt}
-                label="Agents actifs du mois"
+                label={t('bKpi.activeAgents')}
                 sub={monthLabel(data.month)}
                 value={formatNumber(data.activeAgents)}
                 hint={<Trend current={data.activeAgents} previous={data.previous.activeAgents} month={data.previous.month} />}
               />
               <Kpi
                 icon={CalendarDays}
-                label="Journées travaillées"
+                label={t('bKpi.workedDays')}
                 value={formatNumber(data.shown.days)}
-                hint={data.shown.agents ? `${formatNumber(data.shown.days / data.shown.agents)} par agent` : undefined}
+                hint={data.shown.agents ? t('bKpi.perAgent', { value: formatNumber(data.shown.days / data.shown.agents) }) : undefined}
               />
               <Kpi
                 icon={Clock}
-                label="Temps travaillé"
+                label={t('bKpi.workedTime')}
                 value={formatDuration(data.shown.workedSeconds)}
-                hint={data.shown.days ? `${formatDuration(data.shown.workedSeconds / data.shown.days)} par journée` : undefined}
+                hint={data.shown.days ? t('bKpi.perDay', { value: formatDuration(data.shown.workedSeconds / data.shown.days) }) : undefined}
               />
               <Kpi
                 icon={FileText}
-                label="Formulaires envoyés"
+                label={t('bKpi.formsSent')}
                 value={formatNumber(data.shown.forms)}
-                hint={data.shown.days ? `${formatNumber(data.shown.forms / data.shown.days)} par journée` : undefined}
+                hint={data.shown.days ? t('bKpi.perDay', { value: formatNumber(data.shown.forms / data.shown.days) }) : undefined}
               />
             </div>
 
@@ -300,11 +304,10 @@ export function BillingPage() {
               <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                 <Users className="size-4" aria-hidden />
                 <span>
-                  {data.shown.agents} agent{data.shown.agents > 1 ? 's' : ''} affiché{data.shown.agents > 1 ? 's' : ''} sur{' '}
-                  {data.activeAgents} actif{data.activeAgents > 1 ? 's' : ''} ce mois-ci
+                  {t('billing.shown', { count: data.shown.agents })} {t('billing.activeOf', { count: data.activeAgents })}
                 </span>
                 <Button variant="ghost" size="sm" onClick={resetFilters}>
-                  <X aria-hidden /> Effacer les filtres
+                  <X aria-hidden /> {t('billing.clearFilters')}
                 </Button>
               </div>
             )}
@@ -312,12 +315,12 @@ export function BillingPage() {
             {rows.length === 0 ? (
               <EmptyState
                 icon={Receipt}
-                title={filtersActive ? 'Aucun agent ne correspond' : 'Aucun agent actif ce mois-ci'}
-                description={filtersActive ? 'Modifiez ou effacez les filtres.' : undefined}
+                title={filtersActive ? t('bEmpty.noMatch') : t('bEmpty.noActive')}
+                description={filtersActive ? t('bEmpty.modifyFilters') : undefined}
                 action={
                   filtersActive ? (
                     <Button variant="outline" size="sm" onClick={resetFilters}>
-                      Effacer les filtres
+                      {t('billing.clearFilters')}
                     </Button>
                   ) : undefined
                 }
@@ -327,15 +330,15 @@ export function BillingPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <SortHead label="Agent" sortKey="name" sort={sort} onSort={toggleSort} />
-                      <TableHead>Téléphone</TableHead>
-                      {settings.useGroups && <TableHead>Groupe</TableHead>}
-                      <TableHead>Zone principale</TableHead>
-                      <SortHead label="Journées" sortKey="days" sort={sort} onSort={toggleSort} align="right" />
-                      <SortHead label="Temps travaillé" sortKey="worked" sort={sort} onSort={toggleSort} align="right" />
-                      <SortHead label="Période" sortKey="lastDay" sort={sort} onSort={toggleSort} />
-                      <SortHead label="Formulaires" sortKey="forms" sort={sort} onSort={toggleSort} align="right" />
-                      <TableHead>Compte</TableHead>
+                      <SortHead label={t('bCol.agent')} sortKey="name" sort={sort} onSort={toggleSort} />
+                      <TableHead>{t('bCol.phone')}</TableHead>
+                      {settings.useGroups && <TableHead>{t('bCol.group')}</TableHead>}
+                      <TableHead>{t('bCol.mainZone')}</TableHead>
+                      <SortHead label={t('bCol.days')} sortKey="days" sort={sort} onSort={toggleSort} align="right" />
+                      <SortHead label={t('bCol.workedTime')} sortKey="worked" sort={sort} onSort={toggleSort} align="right" />
+                      <SortHead label={t('bCol.period')} sortKey="lastDay" sort={sort} onSort={toggleSort} />
+                      <SortHead label={t('bCol.forms')} sortKey="forms" sort={sort} onSort={toggleSort} align="right" />
+                      <TableHead>{t('bCol.account')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -358,9 +361,7 @@ export function BillingPage() {
                         <TableCell>
                           {a.mainZone ?? '—'}
                           {a.zones > 1 && (
-                            <span className="block text-xs text-muted-foreground">
-                              + {a.zones - 1} autre{a.zones > 2 ? 's' : ''}
-                            </span>
+                            <span className="block text-xs text-muted-foreground">{t('bRow.otherZones', { count: a.zones - 1 })}</span>
                           )}
                         </TableCell>
                         <TableCell className="text-right">
@@ -376,17 +377,17 @@ export function BillingPage() {
                                 render={
                                   <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-status-paused">
                                     <AlertTriangle className="size-3" aria-hidden />
-                                    {a.autoClosedDays} fin{a.autoClosedDays > 1 ? 's' : ''} auto
+                                    {t('bRow.autoEnd', { count: a.autoClosedDays })}
                                   </span>
                                 }
                               />
-                              <TooltipContent>Journées non terminées par l'agent, clôturées automatiquement</TooltipContent>
+                              <TooltipContent>{t('bRow.autoEndTooltip')}</TooltipContent>
                             </Tooltip>
                           )}
                         </TableCell>
                         <TableCell className="text-right tabular-nums">
                           <div className="font-medium">{formatDuration(a.workedSeconds)}</div>
-                          <div className="text-xs text-muted-foreground">{formatDuration(a.workedSeconds / a.days)} / jour</div>
+                          <div className="text-xs text-muted-foreground">{t('bRow.perDay', { value: formatDuration(a.workedSeconds / a.days) })}</div>
                         </TableCell>
                         <TableCell className="whitespace-nowrap">
                           <div className="tabular-nums">
@@ -396,16 +397,14 @@ export function BillingPage() {
                         <TableCell className="text-right tabular-nums">
                           <div className="font-medium">{a.forms}</div>
                           {a.rejectedForms > 0 && (
-                            <div className="text-xs text-status-alert">
-                              {a.rejectedForms} rejeté{a.rejectedForms > 1 ? 's' : ''}
-                            </div>
+                            <div className="text-xs text-status-alert">{t('bRow.rejected', { count: a.rejectedForms })}</div>
                           )}
                         </TableCell>
                         <TableCell>
                           {a.isActive ? (
-                            <StatusPill tone="active" icon={CheckCircle2} label="Actif" />
+                            <StatusPill tone="active" icon={CheckCircle2} label={t('bStatus.active')} />
                           ) : (
-                            <StatusPill tone="ended" icon={UserX} label="Désactivé" />
+                            <StatusPill tone="ended" icon={UserX} label={t('bStatus.inactive')} />
                           )}
                         </TableCell>
                       </TableRow>
@@ -437,13 +436,13 @@ function Kpi({ icon: Icon, label, sub, value, hint }: { icon: LucideIcon; label:
 
 /** Évolution du nombre d'agents actifs par rapport au mois précédent. */
 function Trend({ current, previous, month }: { current: number; previous: number; month: string }) {
+  const { t, i18n } = useTranslation('subscription')
   const diff = current - previous
-  const name = new Intl.DateTimeFormat('fr-FR', { month: 'long' }).format(new Date(`${month}-15T12:00:00Z`))
-  if (diff === 0) return <>Stable par rapport à {name}</>
+  const name = new Intl.DateTimeFormat(i18n.language, { month: 'long' }).format(new Date(`${month}-15T12:00:00Z`))
+  if (diff === 0) return <>{t('trend.stable', { month: name })}</>
   return (
     <span className={diff > 0 ? 'text-status-active' : 'text-status-alert'}>
-      {diff > 0 ? '+' : ''}
-      {diff} par rapport à {name} ({previous})
+      {t('trend.diff', { sign: diff > 0 ? '+' : '', diff, month: name, previous })}
     </span>
   )
 }

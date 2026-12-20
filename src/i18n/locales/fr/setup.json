@@ -1,0 +1,103 @@
+{
+  "steps": {
+    "business": "Votre métier",
+    "places": "Vos lieux de travail",
+    "agents": "Vos agents",
+    "ready": "C’est parti"
+  },
+  "header": {
+    "quickStart": "Démarrage rapide · 2 minutes",
+    "prepare": "Préparons {{name}} ensemble",
+    "intro": "Répondez à 3 questions : nous créons tout pour vous. Vous pourrez tout modifier ensuite.",
+    "stepsAria": "Étapes",
+    "loading": "Chargement"
+  },
+  "q1": {
+    "title": "Que font vos agents sur le terrain ?",
+    "hint": "Touchez une ou plusieurs activités.",
+    "forms_one": "Le formulaire que vos agents rempliront :",
+    "forms_other": "Les {{count}} formulaires que vos agents rempliront :",
+    "editLater": "Vous pourrez ajouter ou retirer des questions plus tard."
+  },
+  "q2": {
+    "title": "Où travaillent vos agents ?",
+    "cityAria": "Ville",
+    "touchTowns": "Touchez les communes où vos agents travaillent :",
+    "preciseTitle": "Un endroit plus précis ? (facultatif)",
+    "preciseHint": "Touchez la carte à l’endroit voulu : un marché, un quartier, une zone industrielle…",
+    "placeName": "Nom de l’endroit",
+    "placeNamePlaceholder": "Ex. Marché d’Adjamé",
+    "size": "Taille",
+    "radius500": "500 m autour",
+    "radius1000": "1 km autour",
+    "radius2000": "2 km autour",
+    "radius5000": "5 km autour",
+    "add": "Ajouter",
+    "removeArea": "Retirer {{name}}",
+    "mapNote": "Contours simplifiés : vous pourrez les ajuster sur la carte dans « Zones »."
+  },
+  "q3": {
+    "title": "Qui sont vos agents ?",
+    "hint": "Un nom et un numéro de téléphone suffisent : le numéro sert à se connecter à l’application. Vous pouvez aussi passer cette étape.",
+    "fieldAria": "{{field}} de l’agent {{n}}",
+    "removeRow": "Retirer la ligne {{n}}",
+    "addAgent": "Ajouter un agent",
+    "pasteList": "Coller une liste",
+    "pasteLabel": "Une ligne par agent : prénom, nom et numéro (copié depuis Excel ou WhatsApp)",
+    "addThese": "Ajouter ces agents"
+  },
+  "col": {
+    "firstName": "Prénom",
+    "lastName": "Nom",
+    "phone": "Téléphone",
+    "remove": "Retirer"
+  },
+  "q4": {
+    "title": "Tout est prêt à être créé"
+  },
+  "summary": {
+    "jobs_one": "Métier : {{list}}",
+    "jobs_other": "Métiers : {{list}}",
+    "jobsDetail_one": "Le formulaire adapté et une mission « objectif de la semaine ».",
+    "jobsDetail_other": "Pour chaque métier : son formulaire et une mission « objectif de la semaine ».",
+    "places_one": "{{count}} lieu de travail",
+    "places_other": "{{count}} lieux de travail",
+    "agents_one": "{{count}} agent",
+    "agents_other": "{{count}} agents",
+    "noAgents": "Aucun agent pour l’instant",
+    "agentsDetailNone": "Vous pourrez les ajouter plus tard dans « Équipe »."
+  },
+  "footer": {
+    "later": "Je configurerai plus tard",
+    "back": "Retour",
+    "skipStep": "Passer cette étape",
+    "continue": "Continuer",
+    "createAll": "Tout créer"
+  },
+  "toast": {
+    "addedToList_one": "{{count}} agent ajouté à la liste",
+    "addedToList_other": "{{count}} agents ajoutés à la liste",
+    "copied": "Copié : collez-le dans WhatsApp ou un SMS",
+    "copyFailed": "Copie impossible"
+  },
+  "done": {
+    "whatsappWelcome": "Bienvenue sur PerformX ({{structure}}) !",
+    "whatsappInstall": "Installez l’application puis connectez-vous :",
+    "whatsappPassword": "Mot de passe de départ : {{password}}",
+    "title": "C’est prêt !",
+    "subtitle": "Vos agents peuvent démarrer leur journée dès qu’ils ont installé l’application.",
+    "places": "lieux de travail",
+    "formsReady_one": "formulaire prêt",
+    "formsReady_other": "formulaires prêts",
+    "plusMissions_one": " + {{count}} mission de la semaine",
+    "plusMissions_other": " + {{count}} missions de la semaine",
+    "agents": "agents",
+    "credsTitle": "Identifiants à remettre à vos agents",
+    "credsHint": "Chaque agent se connecte avec son numéro et ce mot de passe de départ, puis le change dans son profil.",
+    "copyWhatsapp": "Copier pour WhatsApp",
+    "print": "Imprimer",
+    "toCheck": "À vérifier",
+    "seeMap": "Voir la carte en temps réel",
+    "guideNext": "Suite du guide « Bien démarrer »"
+  }
+}

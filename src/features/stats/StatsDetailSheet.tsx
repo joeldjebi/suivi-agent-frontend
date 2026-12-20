@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { AlarmClock, AlertTriangle, CalendarDays, Clock, FileText, Footprints, Filter } from 'lucide-react'
 import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { QueryState } from '@/components/app/page'
 import { Pagination } from '@/components/app/pagination'
 import { Button } from '@/components/ui/button'
@@ -34,6 +35,7 @@ export function StatsDetailSheet({
   /** Filtrer toute la page sur cet élément. */
   onApply?: (target: StatsTarget) => void
 }) {
+  const { t } = useTranslation('stats')
   const query = useQuery({
     queryKey: ['stats', 'detail', target],
     enabled: !!target,
@@ -63,7 +65,7 @@ export function StatsDetailSheet({
         <div className="flex flex-col gap-4 px-4 pb-6">
           {target && onApply && (target.groupId || target.agentId || target.zoneId) && (
             <Button variant="outline" size="sm" className="w-fit" onClick={() => onApply(target)}>
-              <Filter aria-hidden /> Filtrer toute la page sur cet élément
+              <Filter aria-hidden /> {t('sheet.applyFilter')}
             </Button>
           )}
           <QueryState query={query} rows={6}>
@@ -72,59 +74,59 @@ export function StatsDetailSheet({
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Kpi
                     icon={CalendarDays}
-                    label="Journées"
+                    label={t('sheet.kpiDays')}
                     value={formatNumber(k.days)}
-                    hint={`${k.activeAgents} agent${k.activeAgents > 1 ? 's' : ''} actif${k.activeAgents > 1 ? 's' : ''}`}
+                    hint={t('activeAgentsCount', { count: k.activeAgents })}
                   />
                   <Kpi
                     icon={Clock}
-                    label="Temps travaillé"
+                    label={t('sheet.kpiWorked')}
                     value={formatDuration(k.workedSeconds)}
-                    hint={`${k.days ? formatDuration(k.workedSeconds / k.days) : '—'} par journée`}
+                    hint={t('kpiWorkedHint', { value: k.days ? formatDuration(k.workedSeconds / k.days) : '—' })}
                   />
                   <Kpi
                     icon={FileText}
-                    label="Formulaires"
+                    label={t('sheet.kpiForms')}
                     value={formatNumber(k.forms)}
-                    hint={`${k.formsRejected} rejeté${k.formsRejected > 1 ? 's' : ''}`}
+                    hint={t('formsRejectedCount', { count: k.formsRejected })}
                   />
                   <Kpi
                     icon={Footprints}
-                    label="Distance"
+                    label={t('sheet.kpiDistance')}
                     value={`${formatNumber(k.distanceKm)} km`}
-                    hint={`${k.days ? formatNumber(Math.round((k.distanceKm / k.days) * 10) / 10) : 0} km par journée`}
+                    hint={t('kpiDistanceHint', { value: k.days ? formatNumber(Math.round((k.distanceKm / k.days) * 10) / 10) : 0 })}
                   />
                   <Kpi
                     icon={AlarmClock}
-                    label="Début moyen"
+                    label={t('sheet.kpiAvgStart')}
                     value={clock(k.avgStartMinutes)}
-                    hint={`${k.autoClosedDays} journée${k.autoClosedDays > 1 ? 's' : ''} non clôturée${k.autoClosedDays > 1 ? 's' : ''}`}
+                    hint={t('autoClosedCount', { count: k.autoClosedDays })}
                   />
                   <Kpi
                     icon={AlertTriangle}
-                    label="Hors zone"
+                    label={t('sheet.kpiOutside')}
                     value={`${formatNumber(percent(k.outsidePositions, k.positions))} %`}
-                    hint={`${formatNumber(k.mockedPositions)} position${k.mockedPositions > 1 ? 's' : ''} simulée${k.mockedPositions > 1 ? 's' : ''}`}
+                    hint={t('mockedPositionsCount', { count: k.mockedPositions })}
                   />
                 </div>
 
                 {daily.length > 1 && (
                   <section className="rounded-lg border bg-card p-4">
-                    <h3 className="mb-2 text-sm font-semibold">Heures travaillées par jour</h3>
-                    <Chart data={daily} dataKey="hours" name="Heures travaillées" height={200} />
+                    <h3 className="mb-2 text-sm font-semibold">{t('sheet.dailyTitle')}</h3>
+                    <Chart data={daily} dataKey="hours" name={t('metricHours')} height={200} />
                   </section>
                 )}
 
                 {!target?.agentId && d.agents.length > 0 && (
                   <section className="rounded-lg border bg-card">
-                    <h3 className="border-b px-4 py-3 text-sm font-semibold">Agents ({d.agents.length})</h3>
+                    <h3 className="border-b px-4 py-3 text-sm font-semibold">{t('sheet.agentsTitle', { count: d.agents.length })}</h3>
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Agent</TableHead>
-                          <TableHead className="text-right">Journées</TableHead>
-                          <TableHead className="text-right">Temps</TableHead>
-                          <TableHead className="text-right">Formulaires</TableHead>
+                          <TableHead>{t('sheet.colAgent')}</TableHead>
+                          <TableHead className="text-right">{t('sheet.colDays')}</TableHead>
+                          <TableHead className="text-right">{t('sheet.colTime')}</TableHead>
+                          <TableHead className="text-right">{t('sheet.colForms')}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -152,13 +154,13 @@ export function StatsDetailSheet({
 
                 {!target?.zoneId && zones.total > 0 && (
                   <section className="rounded-lg border bg-card">
-                    <h3 className="border-b px-4 py-3 text-sm font-semibold">Zones travaillées ({zones.total})</h3>
+                    <h3 className="border-b px-4 py-3 text-sm font-semibold">{t('sheet.zonesTitle', { count: zones.total })}</h3>
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Zone</TableHead>
-                          <TableHead className="text-right">Journées</TableHead>
-                          <TableHead className="text-right">Temps</TableHead>
+                          <TableHead>{t('sheet.colZone')}</TableHead>
+                          <TableHead className="text-right">{t('sheet.colDays')}</TableHead>
+                          <TableHead className="text-right">{t('sheet.colTime')}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>

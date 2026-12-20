@@ -1,0 +1,150 @@
+{
+  "logout": "Se déconnecter",
+  "close": "Fermer",
+  "period": {
+    "label": "Période",
+    "from": "Du",
+    "to": "Au",
+    "preset": {
+      "7d": "7 derniers jours",
+      "30d": "30 derniers jours",
+      "month": "Ce mois-ci",
+      "lastMonth": "Mois dernier",
+      "custom": "Personnalisée"
+    }
+  },
+  "pagination": {
+    "aria": "Pagination",
+    "range": "{{from}}–{{to}} sur {{total}}",
+    "prev": "Page précédente",
+    "next": "Page suivante"
+  },
+  "duration": {
+    "aria": "Durée de travail par jour"
+  },
+  "map": {
+    "collapse": "Replier le panneau",
+    "fullscreen": "Carte en plein écran",
+    "mapAria": "Carte"
+  },
+  "suspended": {
+    "title": "Abonnement suspendu",
+    "body": "Une facture n’a pas été réglée à temps. Les agents et les chefs d’équipe n’ont plus accès à l’application jusqu’au paiement.",
+    "seeInvoices": "Voir les factures",
+    "contactAdmin": "Contactez l’administrateur de votre structure."
+  },
+  "pending": {
+    "rejectedTitle": "Inscription non retenue",
+    "pendingTitle": "Compte en attente de validation",
+    "rejectedBody": "Votre inscription pour « {{tenant}} » n’a pas été retenue.",
+    "rejectedReason": " Motif : {{reason}}",
+    "pendingBody": "Votre inscription pour « {{tenant}} » a bien été reçue. Notre équipe valide votre compte sous peu — vous pourrez accéder à l’application dès qu’il est activé.",
+    "loggedAs": "Connecté en tant que {{email}}"
+  },
+  "agentNotice": {
+    "title": "Utilisez l’application mobile",
+    "desc": "La plateforme web est réservée aux administrateurs et chefs d’équipe.",
+    "body": "Choisissez votre zone, démarrez votre journée et réalisez vos missions depuis l’application PerformX sur votre téléphone."
+  },
+  "routeError": {
+    "chunkTitle": "Cette page n’a pas pu être chargée",
+    "errorTitle": "Cette page a rencontré un problème",
+    "chunkBody": "Une nouvelle version de l’application est peut-être disponible. Rechargez pour continuer.",
+    "errorBody": "Rechargez la page. Si le problème persiste, contactez le support.",
+    "reload": "Recharger"
+  },
+  "importDlg": {
+    "skipped_one": ", {{count}} ligne écartée",
+    "skipped_other": ", {{count}} lignes écartées",
+    "colRow": "Ligne",
+    "colName": "Nom",
+    "colReason": "Motif",
+    "downloadTemplate": "Télécharger le modèle Excel",
+    "chooseFile": "Choisir un fichier Excel (.xlsx) ou CSV",
+    "import": "Importer"
+  },
+  "fe": {
+    "addField": "Ajouter un champ",
+    "title": "Champs du formulaire",
+    "label": "Libellé",
+    "labelPlaceholder": "Ex. : Montant collecté (FCFA)",
+    "identifier": "Identifiant : {{key}}",
+    "type": "Type",
+    "typeAria": "Type du champ {{n}}",
+    "shelfPhoto": "Photo de rayon, analysée par l’IA",
+    "shelfPhotoDesc": "L’IA y repère nos produits et ceux de la concurrence, compte les faces et lit les prix ; dans l’app, le relevé des produits est pré-rempli.",
+    "options": "Options (une par ligne)",
+    "required": "Obligatoire",
+    "moveUp": "Monter",
+    "moveDown": "Descendre",
+    "removeField": "Supprimer le champ",
+    "recorded": "Produits relevés",
+    "scopeAll": "Tous les produits",
+    "scopeOwn": "Nos produits",
+    "scopeCompetitor": "Les concurrents",
+    "scopeSelected": "Une sélection",
+    "categoryAria": "Catégorie",
+    "categoryValue": "Catégorie : {{category}}",
+    "allCategories": "Toutes les catégories",
+    "competitor": "concurrent",
+    "catalogEmpty": "Le catalogue est vide.",
+    "concerned_one": "{{count}} produit aujourd’hui : {{list}}{{more}}. Les produits ajoutés au catalogue y entrent d’eux-mêmes.",
+    "concerned_other": "{{count}} produits aujourd’hui : {{list}}{{more}}. Les produits ajoutés au catalogue y entrent d’eux-mêmes.",
+    "noneMatch": "Aucun produit du catalogue ne correspond pour le moment.",
+    "eachProduct": "Pour chaque produit, l’agent relève",
+    "errProductsMeasures": "Le relevé « {{name}} » doit avoir des produits et au moins une mesure.",
+    "errProductsDefault": "par produit",
+    "errFieldLabel": "Chaque champ doit avoir un libellé.",
+    "errDuplicateKey": "Deux champs ont le même identifiant : renommez l’un d’eux.",
+    "errSelectOptions": "Les listes de choix doivent proposer au moins une option.",
+    "labelEn": "Libellé (anglais)",
+    "labelEnPlaceholder": "Traduction anglaise (facultative)",
+    "optionsEn": "Options (anglais, une par ligne)",
+    "optionsEnPlaceholder": "Traduction anglaise (facultative)"
+  },
+  "remove": {
+    "deactivateToast": "Désactivation effectuée : « {{name}} ». Elle est réversible.",
+    "removeToast": "Suppression définitive effectuée : « {{name}} ».",
+    "chooseTitle": "Retirer {{noun}} « {{name}} »",
+    "chooseDesc": "Choisissez comment retirer cet élément.",
+    "deactivate": "Désactiver",
+    "recommended": "Recommandé",
+    "deactivateEffectSuffix": "L’historique est conservé et l’opération est réversible.",
+    "deleteForever": "Supprimer définitivement",
+    "deleteDesc": "Supprime l’élément et, en cascade, les données qui lui sont liées. Irréversible.",
+    "deleteTitle": "Supprimer définitivement {{noun}} « {{name}} » ?",
+    "irreversible": "Cette action est irréversible.",
+    "analyzing": "Analyse des données liées…",
+    "noLinked": "Aucune donnée n’est liée à cet élément.",
+    "cascade": "Suppression en cascade",
+    "linkedFallback": "élément(s) lié(s)",
+    "confirmLabel": "Pour confirmer, saisissez « {{name}} »",
+    "confirmHint": "La désactivation reste possible si vous voulez conserver l’historique.",
+    "back": "Retour"
+  },
+  "impact": {
+    "zone": {
+      "requests": "demande(s) de zone supprimée(s) de l’historique",
+      "days": "journée(s) passée(s) n’auront plus de zone",
+      "groups": "groupe(s) perdront cette zone"
+    },
+    "group": {
+      "agents": "agent(s) ne seront plus rattachés à aucun groupe",
+      "missions": "mission(s) du groupe supprimée(s), avec leurs formulaires",
+      "zones": "attribution(s) de zone retirée(s)"
+    },
+    "user": {
+      "days": "journée(s) de travail supprimée(s)",
+      "positions": "position(s) GPS supprimée(s)",
+      "submissions": "formulaire(s) de mission supprimé(s)",
+      "missions": "mission(s) individuelle(s) supprimée(s)",
+      "ledGroups": "groupe(s) perdront leur chef d’équipe"
+    },
+    "missionType": {
+      "missions": "mission(s) de ce type supprimée(s), avec leurs formulaires"
+    },
+    "mission": {
+      "submissions": "formulaire(s) reçu(s) supprimé(s)"
+    }
+  }
+}
