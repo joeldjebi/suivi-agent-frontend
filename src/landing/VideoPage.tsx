@@ -108,11 +108,11 @@ export function VideoPage() {
   const video = portrait
     ? {
         src: en ? '/media/performx-presentation-en-vertical.mp4' : '/media/performx-presentation-vertical.mp4',
-        poster: '/media/performx-poster-vertical.jpg',
+        poster: en ? '/media/performx-poster-en-vertical.jpg' : '/media/performx-poster-vertical.jpg',
       }
     : {
         src: en ? '/media/performx-presentation-en.mp4' : '/media/performx-presentation.mp4',
-        poster: '/media/performx-poster.jpg',
+        poster: en ? '/media/performx-poster-en.jpg' : '/media/performx-poster.jpg',
       }
 
   useEffect(() => {
