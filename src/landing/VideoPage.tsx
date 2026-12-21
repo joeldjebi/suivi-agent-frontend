@@ -2,6 +2,7 @@ import { MapPin, ClipboardCheck, BarChart3 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { LanguageSwitcher } from '@/components/app/language-switcher'
 
 /** Téléphone (écran étroit) : on sert la vidéo verticale, plein cadre et immersive. */
 const PORTRAIT_QUERY = '(max-width: 640px)'
@@ -125,10 +126,11 @@ export function VideoPage() {
   return (
     <div className="min-h-svh bg-[#f5f5f7] text-[#1d1d1f]">
       <header className="border-b border-black/10 bg-white px-5 py-4">
-        <div className="mx-auto max-w-[860px]">
+        <div className="mx-auto flex max-w-[860px] items-center justify-between">
           <Link to="/" className="text-[15px] font-semibold tracking-tight">
             PerformX
           </Link>
+          <LanguageSwitcher />
         </div>
       </header>
 
