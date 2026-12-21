@@ -61,7 +61,10 @@
     "colReason": "Motif",
     "downloadTemplate": "Télécharger le modèle Excel",
     "chooseFile": "Choisir un fichier Excel (.xlsx) ou CSV",
-    "import": "Importer"
+    "import": "Importer",
+    "warnings_one": "{{count}} ligne importée avec un avertissement",
+    "warnings_other": "{{count}} lignes importées avec un avertissement",
+    "warnInvalidPhone": "Téléphone invalide « {{value}} » : importé sans numéro"
   },
   "fe": {
     "addField": "Ajouter un champ",

@@ -61,7 +61,10 @@
     "colReason": "Reason",
     "downloadTemplate": "Download the Excel template",
     "chooseFile": "Choose an Excel (.xlsx) or CSV file",
-    "import": "Import"
+    "import": "Import",
+    "warnings_one": "{{count}} row imported with a warning",
+    "warnings_other": "{{count}} rows imported with a warning",
+    "warnInvalidPhone": "Invalid phone number “{{value}}”: imported without a number"
   },
   "fe": {
     "addField": "Add a field",

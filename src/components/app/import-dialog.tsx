@@ -1,4 +1,4 @@
-import { CheckCircle2, Download, FileSpreadsheet, Loader2, Upload } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, Loader2, Upload } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
@@ -7,13 +7,52 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { api, errorMessage } from '@/lib/api'
 import { useApiMutation } from '@/lib/queries'
 
+interface ImportLine {
+  row: number
+  name: string | null
+  reason: string
+  /** Avertissement : code stable traduit ici (le motif serveur reste en français). */
+  code?: string
+  value?: string
+}
+
 interface ImportResult {
   created: number
   skippedCount: number
-  skipped: { row: number; name: string | null; reason: string }[]
+  skipped: ImportLine[]
+  /** Lignes importées malgré une donnée écartée (ex. téléphone invalide) */
+  warningCount?: number
+  warnings?: ImportLine[]
 }
 
-/** Import d'une liste Excel ou CSV à partir d'un modèle : les lignes écartées sont listées avec leur motif. */
+function ImportLines({ lines, reason }: { lines: ImportLine[]; reason: (l: ImportLine) => string }) {
+  const { t } = useTranslation('shared')
+  return (
+    <div className="max-h-64 overflow-y-auto rounded-md border">
+      <table className="w-full text-sm">
+        <thead className="sticky top-0 bg-muted text-left text-xs text-muted-foreground">
+          <tr>
+            <th className="px-3 py-2 font-medium">{t('importDlg.colRow')}</th>
+            <th className="px-3 py-2 font-medium">{t('importDlg.colName')}</th>
+            <th className="px-3 py-2 font-medium">{t('importDlg.colReason')}</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y">
+          {lines.map((s) => (
+            <tr key={`${s.row}-${s.reason}`}>
+              <td className="px-3 py-1.5 tabular-nums">{s.row}</td>
+              <td className="px-3 py-1.5">{s.name ?? '—'}</td>
+              <td className="px-3 py-1.5 text-muted-foreground">{reason(s)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/** Import d'une liste Excel ou CSV à partir d'un modèle : les lignes écartées sont listées avec leur motif,
+ *  les lignes importées avec une donnée écartée (avertissements) à part. */
 export function ImportDialog({
   open,
   onOpenChange,
@@ -92,27 +131,20 @@ export function ImportDialog({
                 {result.skippedCount > 0 && t('importDlg.skipped', { count: result.skippedCount })}.
               </span>
             </p>
-            {result.skipped.length > 0 && (
-              <div className="max-h-64 overflow-y-auto rounded-md border">
-                <table className="w-full text-sm">
-                  <thead className="sticky top-0 bg-muted text-left text-xs text-muted-foreground">
-                    <tr>
-                      <th className="px-3 py-2 font-medium">{t('importDlg.colRow')}</th>
-                      <th className="px-3 py-2 font-medium">{t('importDlg.colName')}</th>
-                      <th className="px-3 py-2 font-medium">{t('importDlg.colReason')}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y">
-                    {result.skipped.map((s) => (
-                      <tr key={`${s.row}-${s.reason}`}>
-                        <td className="px-3 py-1.5 tabular-nums">{s.row}</td>
-                        <td className="px-3 py-1.5">{s.name ?? '—'}</td>
-                        <td className="px-3 py-1.5 text-muted-foreground">{s.reason}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+            {result.skipped.length > 0 && <ImportLines lines={result.skipped} reason={(s) => s.reason} />}
+            {!!result.warningCount && (
+              <section className="flex flex-col gap-2" aria-labelledby="import-warnings">
+                <h3 id="import-warnings" className="flex items-center gap-2 text-sm font-medium text-status-paused">
+                  <AlertTriangle className="size-4 shrink-0" aria-hidden />
+                  {t('importDlg.warnings', { count: result.warningCount })}
+                </h3>
+                <ImportLines
+                  lines={result.warnings ?? []}
+                  reason={(w) =>
+                    w.code === 'invalid_phone' ? t('importDlg.warnInvalidPhone', { value: w.value ?? '' }) : w.reason
+                  }
+                />
+              </section>
             )}
           </div>
         ) : (
