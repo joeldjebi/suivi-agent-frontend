@@ -14,16 +14,17 @@ export function useLanguage() {
   const { i18n } = useTranslation()
   const me = useOptionalAuth()?.me ?? null
 
-  const current = (SUPPORTED_LOCALES.find((l) => l === i18n.language) ?? DEFAULT_LOCALE) as Locale
+  // Langue réellement servie : « fr-FR » détecté sur le navigateur donne « fr ».
+  const current = (SUPPORTED_LOCALES.find((l) => l === i18n.resolvedLanguage) ?? DEFAULT_LOCALE) as Locale
 
   const change = useCallback(
     async (locale: Locale) => {
-      if (locale === i18n.language) return
+      if (locale === current) return
       await i18n.changeLanguage(locale)
       // L'échec de l'enregistrement serveur ne doit pas annuler le changement local.
       if (me) await api.patch('/auth/me', { locale }).catch(() => undefined)
     },
-    [i18n, me],
+    [i18n, me, current],
   )
 
   return { current, change, locales: SUPPORTED_LOCALES }

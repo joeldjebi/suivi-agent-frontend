@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+import { LanguageSwitcher } from '@/components/app/language-switcher'
 import { buildPresentation, frenchSpaces, type PresentationModel, type Slide } from './model'
 import type { PresentationContent } from './types'
 import './presentation.css'
@@ -243,6 +244,7 @@ export function PresentationView({ content, forPresenter = true }: { content: Pr
           ))}
         </div>
         <div className="pxp-actions">
+          <LanguageSwitcher />
           <button type="button" className="pxp-primary" onClick={() => setPresenting(true)}>
             ▶ {t('present')}
           </button>

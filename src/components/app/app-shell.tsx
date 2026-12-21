@@ -414,7 +414,7 @@ function OnboardingLink({ collapsed, onNavigate }: { collapsed: boolean; onNavig
     <NavLink
       to="/start"
       onClick={onNavigate}
-      aria-label={collapsed ? `${tNav('getStarted')} · ${progress}` : undefined}
+      aria-label={collapsed ? `${tNav('items.getStarted')} · ${progress}` : undefined}
       className={({ isActive }) =>
         cn(
           'flex h-10 w-full items-center gap-2.5 rounded-lg border border-primary/30 bg-primary/5 px-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10',
@@ -426,7 +426,7 @@ function OnboardingLink({ collapsed, onNavigate }: { collapsed: boolean; onNavig
       <Rocket className="size-4 shrink-0" aria-hidden />
       {!collapsed && (
         <>
-          <span className="flex-1 truncate">{tNav('getStarted')}</span>
+          <span className="flex-1 truncate">{tNav('items.getStarted')}</span>
           <span className="text-xs tabular-nums">{progress}</span>
         </>
       )}
@@ -435,7 +435,7 @@ function OnboardingLink({ collapsed, onNavigate }: { collapsed: boolean; onNavig
   return collapsed ? (
     <Tooltip>
       <TooltipTrigger render={<div />}>{link}</TooltipTrigger>
-      <TooltipContent side="right">{tNav('getStarted')} · {progress}</TooltipContent>
+      <TooltipContent side="right">{tNav('items.getStarted')} · {progress}</TooltipContent>
     </Tooltip>
   ) : (
     link

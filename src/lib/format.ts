@@ -1,27 +1,30 @@
-const LOCALE = 'fr-FR'
+import i18n from '@/i18n'
+
+/** Format des dates et nombres : suit la langue de l'interface (fr-FR ou en-GB). */
+const locale = () => (i18n.language?.startsWith('en') ? 'en-GB' : 'fr-FR')
 
 export function formatDateTime(value: string | Date | null | undefined, timeZone?: string): string {
   if (!value) return '—'
-  return new Intl.DateTimeFormat(LOCALE, { dateStyle: 'short', timeStyle: 'short', timeZone }).format(new Date(value))
+  return new Intl.DateTimeFormat(locale(), { dateStyle: 'short', timeStyle: 'short', timeZone }).format(new Date(value))
 }
 
 export function formatTime(value: string | Date | null | undefined, timeZone?: string): string {
   if (!value) return '—'
-  return new Intl.DateTimeFormat(LOCALE, { timeStyle: 'short', timeZone }).format(new Date(value))
+  return new Intl.DateTimeFormat(locale(), { timeStyle: 'short', timeZone }).format(new Date(value))
 }
 
 export function formatDate(value: string | Date | null | undefined, timeZone?: string): string {
   if (!value) return '—'
   // Une date de travail AAAA-MM-JJ est affichée telle quelle, sans décalage horaire.
   const date = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00Z`) : new Date(value)
-  return new Intl.DateTimeFormat(LOCALE, { dateStyle: 'medium', timeZone: timeZone ?? 'UTC' }).format(date)
+  return new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeZone: timeZone ?? 'UTC' }).format(date)
 }
 
 /** « il y a 3 min », « dans 12 min » */
 export function formatRelative(value: string | Date | null | undefined, now = Date.now()): string {
   if (!value) return '—'
   const seconds = Math.round((new Date(value).getTime() - now) / 1000)
-  const rtf = new Intl.RelativeTimeFormat(LOCALE, { numeric: 'auto' })
+  const rtf = new Intl.RelativeTimeFormat(locale(), { numeric: 'auto' })
   const abs = Math.abs(seconds)
   if (abs < 60) return rtf.format(seconds, 'second')
   if (abs < 3600) return rtf.format(Math.round(seconds / 60), 'minute')
@@ -38,7 +41,7 @@ export function formatDuration(seconds: number): string {
 }
 
 export function formatNumber(value: number): string {
-  return new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 }).format(value)
+  return new Intl.NumberFormat(locale(), { maximumFractionDigits: 2 }).format(value)
 }
 
 export function fullName(user: { firstName: string; lastName: string } | null | undefined): string {
