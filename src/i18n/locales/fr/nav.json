@@ -58,6 +58,8 @@
     "accountMenu": "Menu du compte",
     "mainNav": "Navigation principale",
     "openMenu": "Ouvrir le menu",
-    "logout": "Se déconnecter"
+    "logout": "Se déconnecter",
+    "realtimeActive": "Temps réel actif",
+    "reconnecting": "Reconnexion…"
   }
 }

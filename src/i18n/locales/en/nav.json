@@ -58,6 +58,8 @@
     "accountMenu": "Account menu",
     "mainNav": "Main navigation",
     "openMenu": "Open menu",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "realtimeActive": "Real-time active",
+    "reconnecting": "Reconnecting…"
   }
 }

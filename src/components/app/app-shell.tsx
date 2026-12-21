@@ -405,6 +405,7 @@ function SectionTabs() {
 
 /** Guide « Bien démarrer » en tête du menu, tant qu'il n'est ni terminé ni masqué. */
 function OnboardingLink({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: () => void }) {
+  const { t: tNav } = useTranslation('nav')
   const { data } = useOnboarding()
   if (!data || data.dismissed || data.completed) return null
   const done = data.steps.filter((s) => s.done).length
@@ -413,7 +414,7 @@ function OnboardingLink({ collapsed, onNavigate }: { collapsed: boolean; onNavig
     <NavLink
       to="/start"
       onClick={onNavigate}
-      aria-label={collapsed ? `Bien démarrer, ${done} étapes sur ${data.steps.length}` : undefined}
+      aria-label={collapsed ? `${tNav('getStarted')} · ${progress}` : undefined}
       className={({ isActive }) =>
         cn(
           'flex h-10 w-full items-center gap-2.5 rounded-lg border border-primary/30 bg-primary/5 px-2 text-sm font-medium text-primary transition-colors hover:bg-primary/10',
@@ -425,7 +426,7 @@ function OnboardingLink({ collapsed, onNavigate }: { collapsed: boolean; onNavig
       <Rocket className="size-4 shrink-0" aria-hidden />
       {!collapsed && (
         <>
-          <span className="flex-1 truncate">Bien démarrer</span>
+          <span className="flex-1 truncate">{tNav('getStarted')}</span>
           <span className="text-xs tabular-nums">{progress}</span>
         </>
       )}
@@ -434,7 +435,7 @@ function OnboardingLink({ collapsed, onNavigate }: { collapsed: boolean; onNavig
   return collapsed ? (
     <Tooltip>
       <TooltipTrigger render={<div />}>{link}</TooltipTrigger>
-      <TooltipContent side="right">Bien démarrer · {progress}</TooltipContent>
+      <TooltipContent side="right">{tNav('getStarted')} · {progress}</TooltipContent>
     </Tooltip>
   ) : (
     link
@@ -459,6 +460,7 @@ function PendingAlert() {
 }
 
 function ConnectionIndicator() {
+  const { t: tNav } = useTranslation('nav')
   const connected = useSocketConnected()
   return (
     <span
@@ -472,7 +474,7 @@ function ConnectionIndicator() {
         {connected && <span className="absolute inline-flex size-full animate-ping rounded-full bg-status-active opacity-60" />}
         <span className={cn('relative inline-flex size-2 rounded-full', connected ? 'bg-status-active' : 'bg-status-paused')} />
       </span>
-      {connected ? 'Temps réel actif' : 'Reconnexion…'}
+      {connected ? tNav('chrome.realtimeActive') : tNav('chrome.reconnecting')}
     </span>
   )
 }
