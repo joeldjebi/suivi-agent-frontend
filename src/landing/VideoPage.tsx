@@ -99,12 +99,20 @@ function usePortrait() {
  * Sur téléphone, la version verticale ; sur ordinateur, la version horizontale.
  */
 export function VideoPage() {
-  const { t } = useTranslation('landing')
+  const { t, i18n } = useTranslation('landing')
   const portrait = usePortrait()
   const videoRef = useVideoTracking(portrait)
+  // Vidéo à voix off anglaise quand l'interface est en anglais ; sinon la version française.
+  const en = i18n.language?.startsWith('en')
   const video = portrait
-    ? { src: '/media/performx-presentation-vertical.mp4', poster: '/media/performx-poster-vertical.jpg' }
-    : { src: '/media/performx-presentation.mp4', poster: '/media/performx-poster.jpg' }
+    ? {
+        src: en ? '/media/performx-presentation-en-vertical.mp4' : '/media/performx-presentation-vertical.mp4',
+        poster: '/media/performx-poster-vertical.jpg',
+      }
+    : {
+        src: en ? '/media/performx-presentation-en.mp4' : '/media/performx-presentation.mp4',
+        poster: '/media/performx-poster.jpg',
+      }
 
   useEffect(() => {
     const previous = document.title
