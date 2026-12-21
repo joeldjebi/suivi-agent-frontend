@@ -13,7 +13,9 @@ export default defineConfig({
     // Le temps réel (Socket.IO) se connecte directement à l'API en développement
     // (voir src/lib/socket.tsx) : pas de WebSocket relayé par Vite.
     proxy: {
-      '/api': 'http://localhost:3000',
+      // Cible de l'API : localhost:3000 par défaut, surchargeable (VITE_API_TARGET) quand le
+      // port 3000 est déjà pris par un autre projet.
+      '/api': process.env.VITE_API_TARGET ?? 'http://localhost:3000',
     },
   },
 })
