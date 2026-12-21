@@ -22,6 +22,10 @@ interface Article {
   title: string
   summary: string
   body: string
+  sectionEn: string | null
+  titleEn: string | null
+  summaryEn: string | null
+  bodyEn: string | null
   audience: Audience[]
   position: number
   published: boolean
@@ -115,6 +119,10 @@ function ArticleForm({ article, onDone }: { article: Article | null; onDone: () 
   const [title, setTitle] = useState(article?.title ?? '')
   const [summary, setSummary] = useState(article?.summary ?? '')
   const [body, setBody] = useState(article?.body ?? '')
+  const [sectionEn, setSectionEn] = useState(article?.sectionEn ?? '')
+  const [titleEn, setTitleEn] = useState(article?.titleEn ?? '')
+  const [summaryEn, setSummaryEn] = useState(article?.summaryEn ?? '')
+  const [bodyEn, setBodyEn] = useState(article?.bodyEn ?? '')
   const [audience, setAudience] = useState<Set<Audience>>(new Set(article?.audience ?? ['admin', 'team_lead']))
   const [published, setPublished] = useState(article?.published ?? true)
   const valid =
@@ -122,7 +130,19 @@ function ArticleForm({ article, onDone }: { article: Article | null; onDone: () 
 
   const save = useApiMutation(
     () => {
-      const dto = { slug, section: section.trim(), title: title.trim(), summary: summary.trim(), body, audience: [...audience], published }
+      const dto = {
+        slug,
+        section: section.trim(),
+        title: title.trim(),
+        summary: summary.trim(),
+        body,
+        sectionEn: sectionEn.trim(),
+        titleEn: titleEn.trim(),
+        summaryEn: summaryEn.trim(),
+        bodyEn,
+        audience: [...audience],
+        published,
+      }
       return article ? platformApi.patch(`/documentation/${article.id}`, dto) : platformApi.post('/documentation', dto)
     },
     { success: article ? 'Article enregistré' : 'Article créé', invalidate: [['platform', 'docs']], onSuccess: onDone },
@@ -170,6 +190,34 @@ function ArticleForm({ article, onDone }: { article: Article | null; onDone: () 
             <FieldLabel htmlFor="doc-body">Contenu</FieldLabel>
             <Textarea id="doc-body" rows={16} className="font-mono text-xs" value={body} onChange={(e) => setBody(e.target.value)} />
           </Field>
+
+          <div className="mt-1 flex flex-col gap-3 rounded-lg border border-dashed p-3">
+            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+              Traduction anglaise (facultative)
+            </p>
+            <FieldDescription>
+              Laissez vide pour qu’un lecteur en anglais retombe sur le texte français.
+            </FieldDescription>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="doc-section-en">Section (EN)</FieldLabel>
+                <Input id="doc-section-en" value={sectionEn} maxLength={60} onChange={(e) => setSectionEn(e.target.value)} placeholder="e.g. Field" />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="doc-title-en">Titre (EN)</FieldLabel>
+                <Input id="doc-title-en" value={titleEn} maxLength={120} onChange={(e) => setTitleEn(e.target.value)} />
+              </Field>
+            </div>
+            <Field>
+              <FieldLabel htmlFor="doc-summary-en">Résumé (EN)</FieldLabel>
+              <Input id="doc-summary-en" value={summaryEn} maxLength={240} onChange={(e) => setSummaryEn(e.target.value)} />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="doc-body-en">Contenu (EN)</FieldLabel>
+              <Textarea id="doc-body-en" rows={16} className="font-mono text-xs" value={bodyEn} onChange={(e) => setBodyEn(e.target.value)} />
+            </Field>
+          </div>
+
           <Field>
             <FieldLabel>Lu par</FieldLabel>
             <div className="flex flex-wrap gap-4">

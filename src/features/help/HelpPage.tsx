@@ -19,20 +19,23 @@ import { cn } from '@/lib/utils'
  * connectés ; le contenu est rédigé par l'éditeur.
  */
 export function HelpPage() {
-  const { t } = useTranslation('support')
+  const { t, i18n } = useTranslation('support')
+  const lang = i18n.language?.startsWith('en') ? 'en' : 'fr'
   const { slug } = useParams<{ slug: string }>()
   const { user } = useMe()
   const [search, setSearch] = useState('')
   const list = useQuery({
-    queryKey: ['docs'],
-    queryFn: async () => (await api.get<DocArticleSummary[]>('/documentation')).data,
+    queryKey: ['docs', lang],
+    queryFn: async () =>
+      (await api.get<DocArticleSummary[]>('/documentation', { params: { lang } })).data,
     staleTime: 5 * 60_000,
   })
   const current = slug ?? list.data?.[0]?.slug
   const article = useQuery({
-    queryKey: ['docs', current],
+    queryKey: ['docs', lang, current],
     enabled: !!current,
-    queryFn: async () => (await api.get<DocArticle>(`/documentation/${current}`)).data,
+    queryFn: async () =>
+      (await api.get<DocArticle>(`/documentation/${current}`, { params: { lang } })).data,
   })
 
   const term = search.trim().toLowerCase()
