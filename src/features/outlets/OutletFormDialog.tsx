@@ -52,6 +52,8 @@ export function OutletFormDialog({
   const [managerName, setManagerName] = useState('')
   const [phone, setPhone] = useState('')
   const [landmark, setLandmark] = useState('')
+  const [city, setCity] = useState('')
+  const [district, setDistrict] = useState('')
   const [status, setStatus] = useState<OutletStatus>(OutletStatus.New)
   const [comment, setComment] = useState('')
   const [data, setData] = useState<Record<string, unknown>>({})
@@ -65,6 +67,8 @@ export function OutletFormDialog({
     setManagerName(outlet?.managerName ?? '')
     setPhone(outlet?.phone ? formatPhone(outlet.phone) : '')
     setLandmark(outlet?.landmark ?? '')
+    setCity(outlet?.city ?? '')
+    setDistrict(outlet?.district ?? '')
     setStatus(OutletStatus.New)
     setComment('')
     setData(outlet?.data ?? {})
@@ -80,6 +84,8 @@ export function OutletFormDialog({
         managerName: managerName.trim() || null,
         phone: phone.trim() || null,
         landmark: landmark.trim() || null,
+        city: city.trim() || null,
+        district: district.trim() || null,
         data: Object.fromEntries(Object.entries(data).filter(([, v]) => v !== '' && v !== undefined)),
         ...(position ? { lat: position.lat, lng: position.lng } : {}),
       }
@@ -226,6 +232,14 @@ export function OutletFormDialog({
                 value={landmark}
                 onChange={(e) => setLandmark(e.target.value)}
               />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor={`${id}-district`}>{t('field.district')}</FieldLabel>
+              <Input id={`${id}-district`} value={district} onChange={(e) => setDistrict(e.target.value)} />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor={`${id}-city`}>{t('field.city')}</FieldLabel>
+              <Input id={`${id}-city`} value={city} onChange={(e) => setCity(e.target.value)} />
             </Field>
             {!outlet && (
               <Field className="sm:col-span-2">

@@ -64,7 +64,10 @@
     "import": "Import",
     "warnings_one": "{{count}} row imported with a warning",
     "warnings_other": "{{count}} rows imported with a warning",
-    "warnInvalidPhone": "Invalid phone number “{{value}}”: imported without a number"
+    "warnInvalidPhone": "Invalid phone number “{{value}}”: imported without a number",
+    "warnInvalidAgentPhone": "Invalid sales rep phone “{{value}}”: outlet imported without a sales rep",
+    "warnAgentNotAgent": "Number {{value}} does not belong to an agent: outlet without an assignee",
+    "warnAgentInactive": "Account {{value}} is deactivated: outlet without an assignee"
   },
   "fe": {
     "addField": "Add a field",

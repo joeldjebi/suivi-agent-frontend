@@ -64,7 +64,10 @@
     "import": "Importer",
     "warnings_one": "{{count}} ligne importée avec un avertissement",
     "warnings_other": "{{count}} lignes importées avec un avertissement",
-    "warnInvalidPhone": "Téléphone invalide « {{value}} » : importé sans numéro"
+    "warnInvalidPhone": "Téléphone invalide « {{value}} » : importé sans numéro",
+    "warnInvalidAgentPhone": "Téléphone du commercial invalide « {{value}} » : point de vente importé sans commercial",
+    "warnAgentNotAgent": "Le numéro {{value}} n’est pas celui d’un agent : point de vente sans responsable",
+    "warnAgentInactive": "Le compte {{value}} est désactivé : point de vente sans responsable"
   },
   "fe": {
     "addField": "Ajouter un champ",

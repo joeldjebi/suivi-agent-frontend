@@ -2,6 +2,7 @@ import { OutletStatus, Role } from '@suivi/shared'
 import { useQuery } from '@tanstack/react-query'
 import {
   ArrowRight,
+  Building2,
   ClipboardCheck,
   Combine,
   ImageOff,
@@ -12,6 +13,7 @@ import {
   PenLine,
   Phone,
   Trash2,
+  UserPlus,
   UserRound,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -105,8 +107,13 @@ export function OutletSheet({
                       <span className="text-xs text-muted-foreground">{t('sheet.since', { time: formatRelative(outlet.statusChangedAt) })}</span>
                     </div>
                     {outlet.lat == null && (
-                      <p className="flex items-center gap-1.5 text-xs text-status-paused">
-                        <MapPin className="size-3.5" aria-hidden /> {t('sheet.toLocateNote')}
+                      <p className="flex items-start gap-1.5 text-xs text-status-paused">
+                        <MapPin className="mt-px size-3.5 shrink-0" aria-hidden />
+                        <span>
+                          {t('sheet.toLocateNote')}
+                          {outlet.approx &&
+                            ` ${t(outlet.approx.source === 'district' ? 'sheet.approxDistrict' : 'sheet.approxCity')}`}
+                        </span>
                       </p>
                     )}
                   </div>
@@ -167,6 +174,30 @@ export function OutletSheet({
                         <MapPin className="size-3.5" aria-hidden /> {t('field.landmark')}
                       </dt>
                       <dd>{outlet.landmark}</dd>
+                    </>
+                  )}
+                  {(outlet.district || outlet.city) && (
+                    <>
+                      <dt className="flex items-center gap-1.5 text-muted-foreground">
+                        <Building2 className="size-3.5" aria-hidden /> {t('field.place')}
+                      </dt>
+                      <dd>{[outlet.district, outlet.city].filter(Boolean).join(', ')}</dd>
+                    </>
+                  )}
+                  {outlet.pendingAgent && (
+                    <>
+                      <dt className="flex items-center gap-1.5 text-muted-foreground">
+                        <UserPlus className="size-3.5" aria-hidden /> {t('field.pendingAgent')}
+                      </dt>
+                      <dd>
+                        {[
+                          outlet.pendingAgent.name,
+                          outlet.pendingAgent.phone && formatPhone(outlet.pendingAgent.phone),
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}{' '}
+                        <span className="text-muted-foreground">{t('sheet.noAccountYet')}</span>
+                      </dd>
                     </>
                   )}
                   {form.data?.fields

@@ -29,7 +29,11 @@
     "phone": "Téléphone",
     "landmark": "Repère",
     "added": "Ajouté",
-    "status": "Statut"
+    "status": "Statut",
+    "place": "Quartier, ville",
+    "pendingAgent": "Commercial du fichier",
+    "district": "Quartier",
+    "city": "Ville"
   },
   "visit": {
     "never": "Jamais visité",
@@ -147,7 +151,10 @@
     "history": "Historique",
     "historyAdded": "Ajouté · {{status}}",
     "note": "Note",
-    "becomes": "devient"
+    "becomes": "devient",
+    "approxDistrict": "Sur la carte, il est placé au centre de son quartier en attendant.",
+    "approxCity": "Sur la carte, il est placé au centre de sa ville en attendant.",
+    "noAccountYet": "(pas encore de compte)"
   },
   "statusForm": {
     "title": "Changer le statut",
@@ -222,14 +229,24 @@
   },
   "import": {
     "title": "Importer des points de vente",
-    "desc": "Une ligne par point de vente. La position (latitude, longitude) est facultative : sans elle, le point de vente est « à localiser » et le premier agent sur place l’enregistre.",
+    "desc": "Une ligne par point de vente. La position (latitude, longitude) est facultative : sans elle, le point de vente est « à localiser », placé sur la carte au centre de son quartier ou de sa ville, et le premier agent sur place enregistre sa vraie position.",
     "noun": {
       "one": "point de vente",
       "many": "points de vente",
       "added": "ajouté",
       "addedMany": "ajoutés"
     },
-    "hint": "Colonnes reconnues : Nom, Type, Gérant, Téléphone, Repère, Latitude, Longitude, Statut et les champs de la fiche."
+    "hint": "Colonnes reconnues : Nom, Type, Gérant, Téléphone, Repère, Latitude, Longitude, Statut, Ville, Quartier, Commercial (nom), Commercial (téléphone) et les champs de la fiche.",
+    "assigned_one": "{{count}} point de vente rattaché à son commercial (retrouvé par son téléphone).",
+    "assigned_other": "{{count}} points de vente rattachés à leur commercial (retrouvé par son téléphone).",
+    "approx_one": "{{count}} point de vente sans coordonnées placé à une position approximative : il reste « à localiser ».",
+    "approx_other": "{{count}} points de vente sans coordonnées placés à une position approximative : ils restent « à localiser ».",
+    "approxCity_one": "Dont {{count}} au centre de la ville (quartier introuvable sur la carte).",
+    "approxCity_other": "Dont {{count}} au centre de la ville (quartier introuvable sur la carte).",
+    "unknownAgents_one": "{{count}} commercial du fichier n’a pas encore de compte : ses points de vente l’attendent.",
+    "unknownAgents_other": "{{count}} commerciaux du fichier n’ont pas encore de compte : leurs points de vente les attendent.",
+    "createAgents_one": "Créer ce compte",
+    "createAgents_other": "Créer ces {{count}} comptes"
   },
   "visitForms": {
     "title": "Formulaires de visite",
@@ -259,5 +276,51 @@
     "shelfScore": "Rayon : {{score}} / 100",
     "analyze": "Analyser avec l’IA",
     "shelfAnalysis": "Analyse des rayons par l’IA"
+  },
+  "map": {
+    "approxOne": "à localiser",
+    "approxDistrict": "position du quartier",
+    "approxCity": "centre de la ville",
+    "approxGroup_one": "{{count}} point de vente à localiser ({{where}})",
+    "approxGroup_other": "{{count}} points de vente à localiser ({{where}}) : cliquez pour les lister"
+  },
+  "pendingAgents": {
+    "hint_one": "{{count}} commercial d’un import n’a pas encore de compte ({{outlets}} points de vente en attente).",
+    "hint_other": "{{count}} commerciaux d’un import n’ont pas encore de compte ({{outlets}} points de vente en attente).",
+    "open": "Voir",
+    "title": "Créer les comptes des commerciaux",
+    "desc": "Chaque commercial se connecte à l’app avec son téléphone. Vérifiez son nom : ses points de vente lui sont rattachés dès la création.",
+    "loading": "Chargement",
+    "none": "Aucun commercial en attente.",
+    "colCreate": "Créer",
+    "colLastName": "Nom",
+    "colFirstName": "Prénom",
+    "colPhone": "Téléphone",
+    "colOutlets": "Points de vente",
+    "colAgent": "Agent",
+    "colPassword": "Mot de passe provisoire",
+    "select": "Créer le compte de {{name}}",
+    "lastNameOf": "Nom de {{name}}",
+    "firstNameOf": "Prénom de {{name}}",
+    "existing": "compte déjà créé : ses points de vente lui seront rattachés",
+    "noPhoneTitle_one": "{{count}} commercial sans téléphone",
+    "noPhoneTitle_other": "{{count}} commerciaux sans téléphone",
+    "noPhoneDesc": "Leur compte ne peut pas être créé sans numéro. Complétez la colonne « Commercial (téléphone) » et réimportez, ou transférez leurs points de vente à un agent.",
+    "nameWithOutlets_one": "{{name}} : {{count}} point de vente",
+    "nameWithOutlets_other": "{{name}} : {{count}} points de vente",
+    "create_one": "Créer {{count}} compte",
+    "create_other": "Créer {{count}} comptes",
+    "done_one": "{{count}} compte prêt, {{outlets}} points de vente rattachés.",
+    "done_other": "{{count}} comptes prêts, {{outlets}} points de vente rattachés.",
+    "passwordsOnce": "Notez ces mots de passe provisoires et transmettez-les aux agents : ils ne seront plus affichés.",
+    "shareLine": "{{name}} · {{phone}} · mot de passe : {{password}}",
+    "copyAll": "Copier les identifiants",
+    "copied": "Identifiants copiés",
+    "copyFailed": "Copie impossible : sélectionnez le tableau à la main.",
+    "attached_one": "{{phone}} : compte existant, {{count}} point de vente rattaché.",
+    "attached_other": "{{phone}} : compte existant, {{count}} points de vente rattachés.",
+    "failed_one": "{{count}} compte non créé",
+    "failed_other": "{{count}} comptes non créés",
+    "notAnAgent": "ce numéro appartient à un compte qui n’est pas un agent actif"
   }
 }

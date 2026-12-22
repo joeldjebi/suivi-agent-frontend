@@ -17,9 +17,19 @@ export interface Outlet {
   managerName: string | null
   phone: string | null
   landmark: string | null
+  city: string | null
+  /** Quartier */
+  district: string | null
   lat: number | null
   lng: number | null
   accuracy: number | null
+  /**
+   * Position approximative (quartier ou ville) d'un point de vente importé sans coordonnées :
+   * carte seulement, il reste « à localiser ». null dès que la vraie position est connue.
+   */
+  approx: { lat: number; lng: number; source: 'district' | 'city' } | null
+  /** Commercial du fichier d'import encore sans compte */
+  pendingAgent: { name: string | null; phone: string | null } | null
   status: OutletStatus
   statusChangedAt: string
   photoId: string | null
@@ -101,6 +111,8 @@ export interface OutletPoint {
   lat: number
   lng: number
   overdue: boolean
+  /** Point « à localiser » placé à sa position approximative (carte avec withApprox) */
+  approx?: 'district' | 'city' | null
 }
 
 export interface OutletForm {
@@ -157,4 +169,24 @@ export function visitLabel(o: Pick<Outlet, 'daysSinceVisit' | 'lastVisitAt'>, t:
   if (!o.lastVisitAt || o.daysSinceVisit === null) return t('outlets:visit.never')
   if (o.daysSinceVisit === 0) return t('outlets:visit.today')
   return t('outlets:visit.daysAgo', { days: o.daysSinceVisit })
+}
+
+/** Commercial d'un fichier d'import encore sans compte (GET /outlets/import/agents). */
+export interface PendingAgent {
+  /** null : le fichier ne donnait que son nom */
+  phone: string | null
+  name: string | null
+  outlets: number
+  firstName: string
+  lastName: string
+  /** Un compte agent porte déjà ce numéro : il suffit de rattacher */
+  existingAgentId: string | null
+}
+
+export function usePendingAgents(enabled = true) {
+  return useQuery({
+    queryKey: ['outlets', 'pending-agents'],
+    enabled,
+    queryFn: async () => (await api.get<PendingAgent[]>('/outlets/import/agents')).data,
+  })
 }

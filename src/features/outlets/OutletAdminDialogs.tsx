@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react'
+import { Loader2, MapPin, UserCheck, UserPlus } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,9 +8,9 @@ import { FieldsEditor, fieldsError, fromDrafts, toDrafts, type DraftField } from
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { api } from '@/lib/api'
-import { ImportDialog } from '@/components/app/import-dialog'
+import { ImportDialog, type ImportResult } from '@/components/app/import-dialog'
 import { useApiMutation, useMissionTypes } from '@/lib/queries'
-import { useOutletForm } from './outlets'
+import { type PendingAgent, useOutletForm } from './outlets'
 
 /** Champs de la fiche des points de vente, propres à la structure. */
 export function OutletFieldsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -69,8 +69,24 @@ export function OutletFieldsDialog({ open, onOpenChange }: { open: boolean; onOp
   )
 }
 
+/** Compléments de l'import des points de vente (voir POST /outlets/import). */
+interface OutletImportExtra {
+  assigned?: number
+  unknownAgents?: Pick<PendingAgent, 'name' | 'phone' | 'outlets'>[]
+  approx?: { district: number; city: number }
+}
+
 /** Import d'une liste Excel ou CSV, à partir du modèle (champs de la fiche compris). */
-export function OutletImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function OutletImportDialog({
+  open,
+  onOpenChange,
+  onCreateAgents,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  /** « Créer ces agents » : ouvre la création des comptes des commerciaux inconnus */
+  onCreateAgents: () => void
+}) {
   const { t } = useTranslation('outlets')
   return (
     <ImportDialog
@@ -88,7 +104,63 @@ export function OutletImportDialog({ open, onOpenChange }: { open: boolean; onOp
         addedMany: t('import.noun.addedMany'),
       }}
       hint={t('import.hint')}
+      summary={(result) => (
+        <OutletImportSummary
+          result={result as ImportResult & OutletImportExtra}
+          onCreateAgents={() => {
+            onOpenChange(false)
+            onCreateAgents()
+          }}
+        />
+      )}
     />
+  )
+}
+
+/** Commerciaux retrouvés ou à créer, positions approximatives posées. */
+function OutletImportSummary({
+  result,
+  onCreateAgents,
+}: {
+  result: OutletImportExtra
+  onCreateAgents: () => void
+}) {
+  const { t } = useTranslation('outlets')
+  const approx = (result.approx?.district ?? 0) + (result.approx?.city ?? 0)
+  const unknown = result.unknownAgents ?? []
+  const creatable = unknown.filter((a) => a.phone)
+  if (!result.assigned && !approx && !unknown.length) return null
+  return (
+    <ul className="flex flex-col gap-2 text-sm">
+      {!!result.assigned && (
+        <li className="flex items-start gap-2">
+          <UserCheck className="mt-0.5 size-4 shrink-0 text-status-active" aria-hidden />
+          {t('import.assigned', { count: result.assigned })}
+        </li>
+      )}
+      {approx > 0 && (
+        <li className="flex items-start gap-2">
+          <MapPin className="mt-0.5 size-4 shrink-0 text-status-paused" aria-hidden />
+          <span>
+            {t('import.approx', { count: approx })}
+            {!!result.approx?.city && ` ${t('import.approxCity', { count: result.approx.city })}`}
+          </span>
+        </li>
+      )}
+      {unknown.length > 0 && (
+        <li className="flex flex-col gap-2 rounded-lg border border-status-paused/30 bg-status-paused/5 p-3">
+          <span className="flex items-start gap-2">
+            <UserPlus className="mt-0.5 size-4 shrink-0 text-status-paused" aria-hidden />
+            {t('import.unknownAgents', { count: unknown.length })}
+          </span>
+          {creatable.length > 0 && (
+            <Button size="sm" className="self-start" onClick={onCreateAgents}>
+              <UserPlus aria-hidden /> {t('import.createAgents', { count: creatable.length })}
+            </Button>
+          )}
+        </li>
+      )}
+    </ul>
   )
 }
 

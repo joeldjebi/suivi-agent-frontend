@@ -21,6 +21,7 @@ import { useMe } from '@/lib/auth'
 import { useAgents, useZones } from '@/lib/queries'
 import { cn } from '@/lib/utils'
 import { OutletFieldsDialog, OutletImportDialog, VisitFormsDialog } from './OutletAdminDialogs'
+import { PendingAgentsDialog, PendingAgentsHint } from './PendingAgents'
 import { type TransferTarget, TransferOutletsDialog } from './OutletAgent'
 import { OutletFormDialog } from './OutletFormDialog'
 import { OutletSheet, OutletStatusPill } from './OutletSheet'
@@ -61,6 +62,7 @@ export function OutletsPage() {
   const [placing, setPlacing] = useState<{ outlet?: Outlet } | null>(null)
   const [form, setForm] = useState<{ outlet?: Outlet; position?: { lat: number; lng: number } } | null>(null)
   const [importing, setImporting] = useState(false)
+  const [creatingAgents, setCreatingAgents] = useState(false)
   const [editingFields, setEditingFields] = useState(false)
   const [visitForms, setVisitForms] = useState(false)
   const [map, setMap] = useState<L.Map | null>(null)
@@ -94,7 +96,7 @@ export function OutletsPage() {
     queryFn: async () =>
       (
         await api.get<OutletPoint[]>('/outlets/map', {
-          params: { status: filters.status, zoneId: filters.zoneId, agentId: filters.agentId },
+          params: { status: filters.status, zoneId: filters.zoneId, agentId: filters.agentId, withApprox: true },
         })
       ).data,
   })
@@ -163,6 +165,7 @@ export function OutletsPage() {
         panel={
           <>
             {isAdmin && <VisitFormsHint onChoose={() => setVisitForms(true)} />}
+            {isAdmin && <PendingAgentsHint onOpen={() => setCreatingAgents(true)} />}
             <div className="flex flex-col gap-2 border-b px-3 py-2">
               <SearchInput value={q} onChange={setQ} placeholder={t('filter.searchPlaceholder')} label={t('g.searchLabel')} />
               <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('g.filterByStatus')}>
@@ -383,8 +386,14 @@ export function OutletsPage() {
                 interactive={false}
               />
             ))}
+            <ApproxMarkers
+              points={(points.data ?? []).filter((p) => p.approx && (!overdue || p.overdue))}
+              onSelect={setSelected}
+              onShowAll={() => setUnlocated(true)}
+              placing={!!placing}
+            />
             <OutletMarkers
-              points={(points.data ?? []).filter((p) => !overdue || p.overdue)}
+              points={(points.data ?? []).filter((p) => !p.approx && (!overdue || p.overdue))}
               selected={selected}
               hovered={hovered}
               onSelect={setSelected}
@@ -422,7 +431,12 @@ export function OutletsPage() {
       <TransferOutletsDialog target={transfer} onClose={() => setTransfer(null)} />
       {isAdmin && (
         <>
-          <OutletImportDialog open={importing} onOpenChange={setImporting} />
+          <OutletImportDialog
+            open={importing}
+            onOpenChange={setImporting}
+            onCreateAgents={() => setCreatingAgents(true)}
+          />
+          <PendingAgentsDialog open={creatingAgents} onOpenChange={setCreatingAgents} />
           <OutletFieldsDialog open={editingFields} onOpenChange={setEditingFields} />
           <VisitFormsDialog open={visitForms} onOpenChange={setVisitForms} />
         </>
@@ -548,6 +562,53 @@ function OutletMarkers({
       >
         {tooltip}
       </Marker>
+    )
+  })
+}
+
+/**
+ * Points « à localiser » à leur position approximative (quartier ou centre-ville) : cercles en
+ * pointillés, regroupés quand plusieurs partagent la même position. Ce n'est pas leur vraie place.
+ */
+function ApproxMarkers({
+  points,
+  onSelect,
+  onShowAll,
+  placing,
+}: {
+  points: OutletPoint[]
+  onSelect: (id: string) => void
+  /** Plusieurs au même endroit : afficher la liste des points de vente à localiser */
+  onShowAll: () => void
+  placing: boolean
+}) {
+  const { t } = useTranslation('outlets')
+  const groups = useMemo(() => {
+    const byPlace = new Map<string, OutletPoint[]>()
+    for (const p of points) {
+      const key = `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`
+      byPlace.set(key, [...(byPlace.get(key) ?? []), p])
+    }
+    return [...byPlace.entries()]
+  }, [points])
+  return groups.map(([key, group]) => {
+    const first = group[0]
+    const where = t(first.approx === 'district' ? 'map.approxDistrict' : 'map.approxCity')
+    return (
+      <CircleMarker
+        key={`approx-${key}`}
+        center={[first.lat, first.lng]}
+        radius={Math.min(9 + Math.sqrt(group.length) * 2, 22)}
+        interactive={!placing}
+        pathOptions={{ color: '#d97706', weight: 2, dashArray: '4 4', fillColor: '#d97706', fillOpacity: 0.12 }}
+        eventHandlers={{ click: () => (group.length === 1 ? onSelect(first.id) : onShowAll()) }}
+      >
+        <Tooltip direction="top">
+          {group.length === 1
+            ? `${first.name} · ${t('map.approxOne')} (${where})`
+            : t('map.approxGroup', { count: group.length, where })}
+        </Tooltip>
+      </CircleMarker>
     )
   })
 }

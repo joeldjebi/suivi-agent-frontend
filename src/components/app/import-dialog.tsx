@@ -1,5 +1,5 @@
 import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, Loader2, Upload } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -16,13 +16,23 @@ interface ImportLine {
   value?: string
 }
 
-interface ImportResult {
+export interface ImportResult {
   created: number
   skippedCount: number
   skipped: ImportLine[]
   /** Lignes importées malgré une donnée écartée (ex. téléphone invalide) */
   warningCount?: number
   warnings?: ImportLine[]
+  /** Compléments propres à l'import (ex. points de vente : commerciaux, positions) */
+  [extra: string]: unknown
+}
+
+/** Avertissements à code stable, traduits ici ; sinon le motif du serveur. */
+const WARNING_KEYS: Record<string, string> = {
+  invalid_phone: 'importDlg.warnInvalidPhone',
+  invalid_agent_phone: 'importDlg.warnInvalidAgentPhone',
+  agent_not_agent: 'importDlg.warnAgentNotAgent',
+  agent_inactive: 'importDlg.warnAgentInactive',
 }
 
 function ImportLines({ lines, reason }: { lines: ImportLine[]; reason: (l: ImportLine) => string }) {
@@ -63,6 +73,7 @@ export function ImportDialog({
   invalidate,
   noun,
   hint,
+  summary,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -76,6 +87,8 @@ export function ImportDialog({
   noun: { one: string; many: string; added: string; addedMany: string }
   /** Colonnes reconnues */
   hint: string
+  /** Compte rendu complémentaire, sous le résultat */
+  summary?: (result: ImportResult) => ReactNode
 }) {
   const { t } = useTranslation('shared')
   const input = useRef<HTMLInputElement>(null)
@@ -141,11 +154,12 @@ export function ImportDialog({
                 <ImportLines
                   lines={result.warnings ?? []}
                   reason={(w) =>
-                    w.code === 'invalid_phone' ? t('importDlg.warnInvalidPhone', { value: w.value ?? '' }) : w.reason
+                    w.code && WARNING_KEYS[w.code] ? t(WARNING_KEYS[w.code], { value: w.value ?? '' }) : w.reason
                   }
                 />
               </section>
             )}
+            {summary?.(result)}
           </div>
         ) : (
           <div className="flex flex-col gap-3">

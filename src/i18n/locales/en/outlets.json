@@ -29,7 +29,11 @@
     "phone": "Phone",
     "landmark": "Landmark",
     "added": "Added",
-    "status": "Status"
+    "status": "Status",
+    "place": "District, city",
+    "pendingAgent": "Sales rep from the file",
+    "district": "District",
+    "city": "City"
   },
   "visit": {
     "never": "Never visited",
@@ -147,7 +151,10 @@
     "history": "History",
     "historyAdded": "Added · {{status}}",
     "note": "Note",
-    "becomes": "becomes"
+    "becomes": "becomes",
+    "approxDistrict": "On the map, it is placed at the center of its district in the meantime.",
+    "approxCity": "On the map, it is placed at the center of its city in the meantime.",
+    "noAccountYet": "(no account yet)"
   },
   "statusForm": {
     "title": "Change the status",
@@ -222,14 +229,24 @@
   },
   "import": {
     "title": "Import outlets",
-    "desc": "One row per outlet. The position (latitude, longitude) is optional: without it, the outlet is “to locate” and the first agent on site records it.",
+    "desc": "One row per outlet. The position (latitude, longitude) is optional: without it, the outlet is “to locate”, placed on the map at the center of its district or city, and the first agent on site records its real position.",
     "noun": {
       "one": "outlet",
       "many": "outlets",
       "added": "added",
       "addedMany": "added"
     },
-    "hint": "Recognized columns: Name, Type, Manager, Phone, Landmark, Latitude, Longitude, Status and the record fields."
+    "hint": "Recognized columns: Name, Type, Manager, Phone, Landmark, Latitude, Longitude, Status, City, District, Sales rep (name), Sales rep (phone) and the record fields.",
+    "assigned_one": "{{count}} outlet assigned to its sales rep (found by phone number).",
+    "assigned_other": "{{count}} outlets assigned to their sales rep (found by phone number).",
+    "approx_one": "{{count}} outlet without coordinates placed at an approximate position: it stays “to locate”.",
+    "approx_other": "{{count}} outlets without coordinates placed at an approximate position: they stay “to locate”.",
+    "approxCity_one": "Including {{count}} at the city center (district not found on the map).",
+    "approxCity_other": "Including {{count}} at the city center (district not found on the map).",
+    "unknownAgents_one": "{{count}} sales rep from the file has no account yet: their outlets are waiting.",
+    "unknownAgents_other": "{{count}} sales reps from the file have no account yet: their outlets are waiting.",
+    "createAgents_one": "Create this account",
+    "createAgents_other": "Create these {{count}} accounts"
   },
   "visitForms": {
     "title": "Visit forms",
@@ -259,5 +276,51 @@
     "shelfScore": "Shelf: {{score}} / 100",
     "analyze": "Analyze with AI",
     "shelfAnalysis": "Shelf analysis by AI"
+  },
+  "map": {
+    "approxOne": "to locate",
+    "approxDistrict": "district position",
+    "approxCity": "city center",
+    "approxGroup_one": "{{count}} outlet to locate ({{where}})",
+    "approxGroup_other": "{{count}} outlets to locate ({{where}}): click to list them"
+  },
+  "pendingAgents": {
+    "hint_one": "{{count}} sales rep from an import has no account yet ({{outlets}} outlets waiting).",
+    "hint_other": "{{count}} sales reps from an import have no account yet ({{outlets}} outlets waiting).",
+    "open": "View",
+    "title": "Create sales rep accounts",
+    "desc": "Each sales rep signs in to the app with their phone number. Check their name: their outlets are assigned to them as soon as the account is created.",
+    "loading": "Loading",
+    "none": "No sales rep waiting.",
+    "colCreate": "Create",
+    "colLastName": "Last name",
+    "colFirstName": "First name",
+    "colPhone": "Phone",
+    "colOutlets": "Outlets",
+    "colAgent": "Agent",
+    "colPassword": "Temporary password",
+    "select": "Create the account of {{name}}",
+    "lastNameOf": "Last name of {{name}}",
+    "firstNameOf": "First name of {{name}}",
+    "existing": "account already created: their outlets will be assigned to them",
+    "noPhoneTitle_one": "{{count}} sales rep without a phone number",
+    "noPhoneTitle_other": "{{count}} sales reps without a phone number",
+    "noPhoneDesc": "Their account cannot be created without a number. Fill in the “Sales rep (phone)” column and import again, or transfer their outlets to an agent.",
+    "nameWithOutlets_one": "{{name}}: {{count}} outlet",
+    "nameWithOutlets_other": "{{name}}: {{count}} outlets",
+    "create_one": "Create {{count}} account",
+    "create_other": "Create {{count}} accounts",
+    "done_one": "{{count}} account ready, {{outlets}} outlets assigned.",
+    "done_other": "{{count}} accounts ready, {{outlets}} outlets assigned.",
+    "passwordsOnce": "Write down these temporary passwords and give them to the agents: they will not be shown again.",
+    "shareLine": "{{name}} · {{phone}} · password: {{password}}",
+    "copyAll": "Copy credentials",
+    "copied": "Credentials copied",
+    "copyFailed": "Could not copy: select the table manually.",
+    "attached_one": "{{phone}}: existing account, {{count}} outlet assigned.",
+    "attached_other": "{{phone}}: existing account, {{count}} outlets assigned.",
+    "failed_one": "{{count}} account not created",
+    "failed_other": "{{count}} accounts not created",
+    "notAnAgent": "this number belongs to an account that is not an active agent"
   }
 }
