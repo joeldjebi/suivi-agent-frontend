@@ -1,7 +1,7 @@
 import { OutletStatus, Role } from '@suivi/shared'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import L from 'leaflet'
-import { ClipboardList, Clock, FileUp, ListChecks, MapPin, MoreHorizontal, Plus, Store, UserRoundCheck, X } from 'lucide-react'
+import { ClipboardList, Clock, FileUp, ListChecks, MapPin, MoreHorizontal, Plus, Store, Trash2, UserRoundCheck, X } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CircleMarker, Marker, Polygon, Tooltip, useMap, useMapEvents } from 'react-leaflet'
@@ -14,13 +14,13 @@ import { toLatLngs } from '@/components/map/geo'
 import { LegendSection, MapTools } from '@/components/map/map-tools'
 import { MapSplitLayout } from '@/components/map/split-layout'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { api } from '@/lib/api'
 import { useMe } from '@/lib/auth'
 import { useAgents, useZones } from '@/lib/queries'
 import { cn } from '@/lib/utils'
-import { OutletFieldsDialog, OutletImportDialog, VisitFormsDialog } from './OutletAdminDialogs'
+import { OutletFieldsDialog, OutletImportDialog, PurgeOutletsDialog, VisitFormsDialog } from './OutletAdminDialogs'
 import { PendingAgentsDialog, PendingAgentsHint } from './PendingAgents'
 import { type TransferTarget, TransferOutletsDialog } from './OutletAgent'
 import { OutletFormDialog } from './OutletFormDialog'
@@ -65,6 +65,7 @@ export function OutletsPage() {
   const [creatingAgents, setCreatingAgents] = useState(false)
   const [editingFields, setEditingFields] = useState(false)
   const [visitForms, setVisitForms] = useState(false)
+  const [purging, setPurging] = useState(false)
   const [map, setMap] = useState<L.Map | null>(null)
   const zones = (useZones().data ?? []).filter((z) => z.isActive)
 
@@ -156,6 +157,10 @@ export function OutletsPage() {
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setVisitForms(true)}>
                     <ClipboardList aria-hidden /> {t('menu.visitForms')}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem variant="destructive" onClick={() => setPurging(true)}>
+                    <Trash2 aria-hidden /> {t('menu.purge')}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -439,6 +444,7 @@ export function OutletsPage() {
           <PendingAgentsDialog open={creatingAgents} onOpenChange={setCreatingAgents} />
           <OutletFieldsDialog open={editingFields} onOpenChange={setEditingFields} />
           <VisitFormsDialog open={visitForms} onOpenChange={setVisitForms} />
+          <PurgeOutletsDialog open={purging} onOpenChange={setPurging} />
         </>
       )}
     </>

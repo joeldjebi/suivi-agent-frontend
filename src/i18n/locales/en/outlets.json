@@ -53,7 +53,9 @@
     "updated": "Outlet updated",
     "added": "Outlet added",
     "sheetSaved": "Record saved",
-    "visitFormsSaved": "Visit forms saved"
+    "visitFormsSaved": "Visit forms saved",
+    "purged_one": "{{count}} outlet deleted",
+    "purged_other": "{{count}} outlets deleted"
   },
   "freq": {
     "sectionAria": "Visits",
@@ -96,7 +98,8 @@
   "menu": {
     "import": "Import a list…",
     "fields": "Record fields…",
-    "visitForms": "Visit forms…"
+    "visitForms": "Visit forms…",
+    "purge": "Clear all outlets…"
   },
   "filter": {
     "searchPlaceholder": "Name, manager, phone, landmark",
@@ -322,5 +325,12 @@
     "failed_one": "{{count}} account not created",
     "failed_other": "{{count}} accounts not created",
     "notAnAgent": "this number belongs to an account that is not an active agent"
+  },
+  "purge": {
+    "title": "Clear all outlets?",
+    "desc": "Every outlet of the organization is deleted, with its orders, payments and history. Visits stay in missions and agents’ pay, without an outlet.",
+    "warning": "This cannot be undone: only last night’s backup could bring them back. For a single duplicate, use “Merge” on its sheet instead.",
+    "label": "To confirm, type the organization name:",
+    "confirm": "Delete everything"
   }
 }

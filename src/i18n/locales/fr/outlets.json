@@ -53,7 +53,9 @@
     "updated": "Point de vente mis à jour",
     "added": "Point de vente ajouté",
     "sheetSaved": "Fiche enregistrée",
-    "visitFormsSaved": "Formulaires de visite enregistrés"
+    "visitFormsSaved": "Formulaires de visite enregistrés",
+    "purged_one": "{{count}} point de vente supprimé",
+    "purged_other": "{{count}} points de vente supprimés"
   },
   "freq": {
     "sectionAria": "Visites",
@@ -96,7 +98,8 @@
   "menu": {
     "import": "Importer une liste…",
     "fields": "Champs de la fiche…",
-    "visitForms": "Formulaires de visite…"
+    "visitForms": "Formulaires de visite…",
+    "purge": "Vider les points de vente…"
   },
   "filter": {
     "searchPlaceholder": "Nom, gérant, téléphone, repère",
@@ -322,5 +325,12 @@
     "failed_one": "{{count}} compte non créé",
     "failed_other": "{{count}} comptes non créés",
     "notAnAgent": "ce numéro appartient à un compte qui n’est pas un agent actif"
+  },
+  "purge": {
+    "title": "Vider tous les points de vente ?",
+    "desc": "Toutes les fiches de la structure sont supprimées, avec leurs commandes, leurs paiements et leur historique. Les visites restent dans les missions et la paie des agents, sans point de vente.",
+    "warning": "Irréversible : seule la sauvegarde de la nuit permettrait de les retrouver. Pour un seul doublon, préférez « Fusionner » sur sa fiche.",
+    "label": "Pour confirmer, tapez le nom de la structure :",
+    "confirm": "Tout supprimer"
   }
 }

@@ -1,13 +1,17 @@
-import { Loader2, MapPin, UserCheck, UserPlus } from 'lucide-react'
+import { Loader2, MapPin, Trash2, UserCheck, UserPlus } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { toast } from 'sonner'
 import { Checkbox } from '@/components/ui/checkbox'
 import { FieldsEditor, fieldsError, fromDrafts, toDrafts, type DraftField } from '@/components/app/fields-editor'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Field, FieldLabel } from '@/components/ui/field'
+import { Input } from '@/components/ui/input'
 import { api } from '@/lib/api'
+import { useMe } from '@/lib/auth'
 import { ImportDialog, type ImportResult } from '@/components/app/import-dialog'
 import { useApiMutation, useMissionTypes } from '@/lib/queries'
 import { type PendingAgent, useOutletForm } from './outlets'
@@ -235,6 +239,68 @@ export function VisitFormsDialog({ open, onOpenChange }: { open: boolean; onOpen
           <Button onClick={() => save.mutate(undefined)} disabled={save.isPending || !current.data}>
             {save.isPending && <Loader2 className="animate-spin" aria-hidden />}
             {t('common:save')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** Nom comparé sans majuscules, accents ni espaces autour, comme côté serveur. */
+const plain = (s: string) =>
+  s
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+
+/**
+ * Vide tous les points de vente de la structure (administrateur). Irréversible : commandes,
+ * paiements et historique partent avec eux ; confirmation en retapant le nom de la structure.
+ */
+export function PurgeOutletsDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const { t } = useTranslation('outlets')
+  const { tenant } = useMe()
+  const id = useId()
+  const [confirm, setConfirm] = useState('')
+  const nameOk = plain(confirm) === plain(tenant.name)
+  const close = () => {
+    setConfirm('')
+    onOpenChange(false)
+  }
+  const purge = useApiMutation(
+    async () =>
+      (await api.post<{ deleted: number; orders: number; payments: number; visits: number }>('/outlets/purge', { confirm })).data,
+    {
+      invalidate: [['outlets']],
+      onSuccess: (r) => {
+        toast.success(t('toast.purged', { count: r.deleted }))
+        close()
+      },
+    },
+  )
+
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && close()}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{t('purge.title')}</DialogTitle>
+          <DialogDescription>{t('purge.desc')}</DialogDescription>
+        </DialogHeader>
+        <p className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{t('purge.warning')}</p>
+        <Field data-invalid={confirm !== '' && !nameOk}>
+          <FieldLabel htmlFor={`${id}-name`}>
+            {t('purge.label')} <span className="font-semibold">{tenant.name}</span>
+          </FieldLabel>
+          <Input id={`${id}-name`} value={confirm} autoComplete="off" onChange={(e) => setConfirm(e.target.value)} />
+        </Field>
+        <DialogFooter>
+          <Button variant="outline" onClick={close}>
+            {t('common:cancel')}
+          </Button>
+          <Button variant="destructive" disabled={!nameOk || purge.isPending} onClick={() => purge.mutate(undefined)}>
+            {purge.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <Trash2 aria-hidden />}
+            {t('purge.confirm')}
           </Button>
         </DialogFooter>
       </DialogContent>
