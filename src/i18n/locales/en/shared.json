@@ -106,7 +106,14 @@
     "labelEn": "Label (English)",
     "labelEnPlaceholder": "English translation (optional)",
     "optionsEn": "Options (English, one per line)",
-    "optionsEnPlaceholder": "English translation (optional)"
+    "optionsEnPlaceholder": "English translation (optional)",
+    "purchases": "This reading counts the outlet’s purchases",
+    "purchasesDesc": "Ordered quantities are what the shop buys. They feed the sales indicators (outlets that bought, new customers, average quantity), and a prospect that buys becomes an active customer.",
+    "purchaseOption": "Choice meaning “the shop bought”",
+    "purchaseOptionNone": "None",
+    "purchaseOptionDesc": "Checked on entry: this choice requires at least one purchased quantity, the other choices accept none.",
+    "errPurchasesTwice": "Only one reading can count the outlet’s purchases",
+    "errPurchaseOptionTwice": "Only one list can say that the shop bought"
   },
   "remove": {
     "deactivateToast": "Deactivated: “{{name}}”. It is reversible.",

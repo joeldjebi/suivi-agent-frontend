@@ -47,6 +47,18 @@ interface FormStats {
   submissions: number
   outlets: number
   fields: { key: string; label: string; type: string; stats: FieldStats }[]
+  purchases: PurchaseStats | null
+}
+
+/** Indicateurs de ventes d'un formulaire qui porte un relevé « Achats » (calculés par le serveur). */
+interface PurchaseStats {
+  fieldKey: string
+  buyers: number
+  newClients: number
+  total: number
+  avgPerBuyer: number | null
+  conversionRate: number | null
+  products: { productId: string; name: string; format: string | null; unit: string; total: number; buyers: number; avgPerBuyer: number | null }[]
 }
 
 /**
@@ -106,6 +118,7 @@ export function FormStatsPage() {
                   {t('submissionsCount', { count: stats.data.submissions })}
                   {stats.data.outlets > 0 && t('outletsCount', { count: stats.data.outlets })}
                 </p>
+                {stats.data.purchases && <PurchasesCard stats={stats.data.purchases} />}
                 <div className="grid gap-3 md:grid-cols-2">
                   {stats.data.fields.map((f) => (
                     <FieldCard key={f.key} label={f.label} stats={f.stats} total={stats.data.submissions} />
@@ -125,6 +138,62 @@ function Bar({ value }: { value: number }) {
     <div className="h-2 overflow-hidden rounded-full bg-muted" aria-hidden>
       <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(0, Math.min(100, value))}%` }} />
     </div>
+  )
+}
+
+function Kpi({ label, value, hint }: { label: string; value: string; hint?: string }) {
+  return (
+    <div className="flex flex-col gap-0.5 rounded-md bg-muted/40 p-3">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className="text-2xl font-semibold tabular-nums">{value}</span>
+      {hint && <span className="text-xs text-muted-foreground">{hint}</span>}
+    </div>
+  )
+}
+
+/** Les ventes : points de vente qui ont acheté, nouveaux clients, quantité moyenne par point de vente. */
+function PurchasesCard({ stats: p }: { stats: PurchaseStats }) {
+  const { t } = useTranslation('formStats')
+  const units = new Set(p.products.map((x) => x.unit))
+  const unit = units.size === 1 ? ` ${[...units][0]}` : ''
+  return (
+    <section className="flex flex-col gap-3 rounded-lg border bg-card p-4" aria-label={t('sales.title')}>
+      <h2 className="font-medium">{t('sales.title')}</h2>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Kpi
+          label={t('sales.buyers')}
+          value={formatNumber(p.buyers)}
+          hint={p.conversionRate === null ? undefined : t('sales.conversion', { rate: formatNumber(p.conversionRate) })}
+        />
+        <Kpi label={t('sales.newClients')} value={formatNumber(p.newClients)} hint={t('sales.newClientsHint')} />
+        <Kpi label={t('sales.avgPerBuyer')} value={p.avgPerBuyer === null ? '—' : `${formatNumber(p.avgPerBuyer)}${unit}`} />
+        <Kpi label={t('sales.total')} value={`${formatNumber(p.total)}${unit}`} />
+      </div>
+      {p.products.length > 0 && (
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs text-muted-foreground">
+              <tr>
+                <th className="py-1 pr-3 font-medium">{t('colProduct')}</th>
+                <th className="py-1 pr-3 font-medium">{t('sales.colTotal')}</th>
+                <th className="py-1 pr-3 font-medium">{t('sales.colBuyers')}</th>
+                <th className="py-1 font-medium">{t('sales.colAvg')}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {p.products.map((x) => (
+                <tr key={x.productId}>
+                  <td className="py-1.5 pr-3">{productName(x)}</td>
+                  <td className="py-1.5 pr-3 tabular-nums">{x.total ? `${formatNumber(x.total)} ${x.unit}` : '—'}</td>
+                  <td className="py-1.5 pr-3 tabular-nums">{x.buyers}</td>
+                  <td className="py-1.5 tabular-nums">{x.avgPerBuyer === null ? '—' : `${formatNumber(x.avgPerBuyer)} ${x.unit}`}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   )
 }
 

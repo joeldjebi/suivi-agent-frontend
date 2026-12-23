@@ -30,6 +30,11 @@ export interface MissionField {
   products?: import('./products').ProductFieldConfig;
   /** Photo : photo de rayon, analysée par l'IA photo (formule qui l'inclut) */
   shelf?: boolean;
+  /**
+   * Liste de choix « résultat de la visite » : l'option qui signifie que la boutique a acheté.
+   * Contrôle de cohérence avec le relevé des achats (cette option ⇔ au moins une quantité).
+   */
+  purchaseOption?: string;
 }
 
 /** Position diffusée en temps réel à la carte web. */

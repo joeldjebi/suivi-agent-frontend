@@ -25,5 +25,17 @@
   "colAvgPrice": "Prix moyen",
   "colSold": "Vendu",
   "competitor": "concurrent",
-  "textNote": "{{replies}} · réponses libres, à lire dans les formulaires reçus."
+  "textNote": "{{replies}} · réponses libres, à lire dans les formulaires reçus.",
+  "sales": {
+    "title": "Ventes",
+    "buyers": "Points de vente qui ont acheté",
+    "conversion": "{{rate}} % des points de vente visités",
+    "newClients": "Nouveaux clients",
+    "newClientsHint": "premier achat d'un prospect",
+    "avgPerBuyer": "Quantité moyenne par point de vente",
+    "total": "Total vendu",
+    "colTotal": "Vendu",
+    "colBuyers": "Acheteurs",
+    "colAvg": "Moyenne par acheteur"
+  }
 }

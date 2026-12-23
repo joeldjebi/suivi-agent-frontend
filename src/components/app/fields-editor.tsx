@@ -57,8 +57,13 @@ export const fromDrafts = (drafts: DraftField[]): MissionField[] =>
       shelf: f.type === FieldType.Photo && f.shelf ? true : undefined,
       options: isSelect ? splitLines(optionsText) : undefined,
       options_en: isSelect && optionsEn.length ? optionsEn : undefined,
+      purchaseOption: isSelect && f.purchaseOption && splitLines(optionsText).includes(f.purchaseOption) ? f.purchaseOption : undefined,
+      products: f.products ? { ...f.products, purchases: f.products.purchases || undefined } : undefined,
     }
   })
+
+/** Relevé qui compte les achats du point de vente (au plus un par formulaire). */
+const isPurchases = (f: MissionField) => f.type === FieldType.Products && !!f.products?.purchases
 
 /** Ce qui empêche d'enregistrer les champs, ou null. */
 export function fieldsError(drafts: DraftField[], t: TFunction<string>): string | null {
@@ -72,6 +77,8 @@ export function fieldsError(drafts: DraftField[], t: TFunction<string>): string 
   if (drafts.some((f) => !f.label.trim())) return t('shared:fe.errFieldLabel')
   if (new Set(keys).size !== keys.length) return t('shared:fe.errDuplicateKey')
   if (drafts.some((f) => f.type === FieldType.Select && !f.optionsText.trim())) return t('shared:fe.errSelectOptions')
+  if (drafts.filter(isPurchases).length > 1) return t('shared:fe.errPurchasesTwice')
+  if (drafts.filter((f) => f.type === FieldType.Select && f.purchaseOption).length > 1) return t('shared:fe.errPurchaseOptionTwice')
   return null
 }
 
@@ -176,7 +183,11 @@ export function FieldsEditor({
             />
           </Field>
           {f.type === FieldType.Products && f.products && (
-            <ProductFieldEditor config={f.products} onChange={(products) => update(i, { products })} />
+            <ProductFieldEditor
+              config={f.products}
+              onChange={(products) => update(i, { products })}
+              purchasesTaken={fields.some((o, j) => j !== i && isPurchases(o))}
+            />
           )}
           {f.type === FieldType.Photo && allowProducts && photoAi && (
             <label className="flex items-start gap-2 rounded-md border p-3 text-sm">
@@ -192,6 +203,14 @@ export function FieldsEditor({
               <Field>
                 <FieldLabel htmlFor={`f-${i}-options`}>{t('fe.options')}</FieldLabel>
                 <Textarea id={`f-${i}-options`} rows={3} value={f.optionsText} onChange={(e) => update(i, { optionsText: e.target.value })} />
+                {fields.some(isPurchases) && (
+                  <PurchaseOptionPicker
+                    id={`f-${i}-purchase`}
+                    options={splitLines(f.optionsText)}
+                    value={f.purchaseOption}
+                    onChange={(purchaseOption) => update(i, { purchaseOption })}
+                  />
+                )}
               </Field>
               <Field>
                 <FieldLabel htmlFor={`f-${i}-options-en`}>{t('fe.optionsEn')}</FieldLabel>
@@ -254,7 +273,16 @@ const SCOPES: [ProductScope, string][] = [
 ]
 
 /** Relevé par produit : les produits concernés et ce que l'agent relève pour chacun. */
-function ProductFieldEditor({ config, onChange }: { config: ProductFieldConfig; onChange: (config: ProductFieldConfig) => void }) {
+function ProductFieldEditor({
+  config,
+  onChange,
+  purchasesTaken,
+}: {
+  config: ProductFieldConfig
+  onChange: (config: ProductFieldConfig) => void
+  /** Un autre relevé du formulaire compte déjà les achats */
+  purchasesTaken: boolean
+}) {
   const { t } = useTranslation('shared')
   const products = useProducts()
   const all = products.data ?? []
@@ -354,6 +382,65 @@ function ProductFieldEditor({ config, onChange }: { config: ProductFieldConfig; 
           ))}
         </div>
       </div>
+      {(!purchasesTaken || config.purchases) && (
+        <label className="flex items-start gap-2 rounded-md border bg-background p-3 text-sm">
+          <Checkbox
+            className="mt-0.5"
+            checked={!!config.purchases}
+            onCheckedChange={(c) =>
+              set(
+                c === true
+                  ? {
+                      purchases: true,
+                      measures: config.measures.includes(ProductMeasure.Ordered) ? config.measures : [...config.measures, ProductMeasure.Ordered],
+                    }
+                  : { purchases: undefined },
+              )
+            }
+          />
+          <span>
+            {t('fe.purchases')}
+            <span className="block text-xs text-muted-foreground">{t('fe.purchasesDesc')}</span>
+          </span>
+        </label>
+      )}
+    </div>
+  )
+}
+
+const NO_PURCHASE_OPTION = '__none__'
+
+/** Liste « résultat de la visite » : le choix qui signifie que la boutique a acheté. */
+function PurchaseOptionPicker({
+  id,
+  options,
+  value,
+  onChange,
+}: {
+  id: string
+  options: string[]
+  value: string | undefined
+  onChange: (value: string | undefined) => void
+}) {
+  const { t } = useTranslation('shared')
+  const current = value && options.includes(value) ? value : NO_PURCHASE_OPTION
+  return (
+    <div className="mt-2 flex flex-col gap-1">
+      <FieldLabel htmlFor={id}>{t('fe.purchaseOption')}</FieldLabel>
+      <Select value={current} onValueChange={(v) => onChange(v && v !== NO_PURCHASE_OPTION ? v : undefined)}>
+        <SelectTrigger id={id} size="sm" className="w-full">
+          <SelectValue>{(v: string) => (v === NO_PURCHASE_OPTION ? t('fe.purchaseOptionNone') : v)}</SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={NO_PURCHASE_OPTION}>{t('fe.purchaseOptionNone')}</SelectItem>
+          {options.map((o) => (
+            <SelectItem key={o} value={o}>
+              {o}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <FieldDescription>{t('fe.purchaseOptionDesc')}</FieldDescription>
     </div>
   )
 }

@@ -25,5 +25,17 @@
   "colAvgPrice": "Average price",
   "colSold": "Sold",
   "competitor": "competitor",
-  "textNote": "{{replies}} · free text answers, to read in the received forms."
+  "textNote": "{{replies}} · free text answers, to read in the received forms.",
+  "sales": {
+    "title": "Sales",
+    "buyers": "Outlets that bought",
+    "conversion": "{{rate}}% of visited outlets",
+    "newClients": "New customers",
+    "newClientsHint": "a prospect's first purchase",
+    "avgPerBuyer": "Average quantity per outlet",
+    "total": "Total sold",
+    "colTotal": "Sold",
+    "colBuyers": "Buyers",
+    "colAvg": "Average per buyer"
+  }
 }

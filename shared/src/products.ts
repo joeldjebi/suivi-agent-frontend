@@ -45,6 +45,12 @@ export interface ProductFieldConfig {
   /** Limiter à une catégorie du catalogue */
   category?: string | null;
   measures: ProductMeasure[];
+  /**
+   * Relevé des achats du point de vente : ses « quantités commandées » sont ce que la boutique
+   * achète. Sert aux indicateurs de ventes (points de vente acheteurs, nouveaux clients,
+   * quantité moyenne) ; un prospect qui achète devient client actif. Un seul par formulaire.
+   */
+  purchases?: boolean;
 }
 
 /** Conditionnement : « Casier = 12 bouteilles ». */

@@ -106,7 +106,14 @@
     "labelEn": "Libellé (anglais)",
     "labelEnPlaceholder": "Traduction anglaise (facultative)",
     "optionsEn": "Options (anglais, une par ligne)",
-    "optionsEnPlaceholder": "Traduction anglaise (facultative)"
+    "optionsEnPlaceholder": "Traduction anglaise (facultative)",
+    "purchases": "Ce relevé compte les achats du point de vente",
+    "purchasesDesc": "Les quantités commandées sont ce que la boutique achète. Elles donnent les indicateurs de ventes (points de vente qui ont acheté, nouveaux clients, quantité moyenne), et un prospect qui achète devient client actif.",
+    "purchaseOption": "Choix qui signifie « la boutique a acheté »",
+    "purchaseOptionNone": "Aucun",
+    "purchaseOptionDesc": "Contrôle à la saisie : ce choix exige au moins une quantité achetée, les autres choix n’en acceptent aucune.",
+    "errPurchasesTwice": "Un seul relevé peut compter les achats du point de vente",
+    "errPurchaseOptionTwice": "Une seule liste peut indiquer que la boutique a acheté"
   },
   "remove": {
     "deactivateToast": "Désactivation effectuée : « {{name}} ». Elle est réversible.",
